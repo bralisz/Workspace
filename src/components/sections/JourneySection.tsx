@@ -1,82 +1,170 @@
 import { useSiteSettings, useJourney } from "@/hooks/useSiteData";
 import { ArrowUpRight } from "lucide-react";
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AccentLine } from "@/components/AccentLine";
+
+const TimelineCard = ({ item, side, index }: { item: any; side: "left" | "right"; index: number }) => {
+  const ref = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const obs = new IntersectionObserver(
+      ([e]) => { if (e.isIntersecting) { setVisible(true); obs.disconnect(); } },
+      { threshold: 0.25 }
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
+
+  const isLeft = side === "left";
+
+  return (
+    <div
+      ref={ref}
+      className={`relative flex w-full items-center md:my-16 my-10 ${isLeft ? "md:justify-start" : "md:justify-end"}`}
+    >
+      {/* Connector line */}
+      <div
+        className={`pointer-events-none absolute top-1/2 hidden h-px md:block ${
+          isLeft ? "right-1/2 mr-4" : "left-1/2 ml-4"
+        }`}
+        style={{
+          width: visible ? "calc(50% - 2.5rem - 380px)" : 0,
+          maxWidth: "120px",
+          background: "linear-gradient(90deg, hsl(var(--neon)/0.7), hsl(var(--neon)/0))",
+          boxShadow: "0 0 8px hsl(var(--neon)/0.6)",
+          transition: "width 700ms cubic-bezier(0.22,1,0.36,1) 200ms",
+          [isLeft ? "right" : "left" as any]: "50%",
+        }}
+      />
+
+      {/* Node dot on the central line */}
+      <div
+        className="absolute left-8 md:left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-10"
+      >
+        <div
+          className={`h-3 w-3 rounded-full border border-white bg-background transition-all duration-700 ${
+            visible ? "opacity-100 scale-100" : "opacity-0 scale-50"
+          }`}
+          style={{ boxShadow: "0 0 14px hsl(var(--neon)/0.9), 0 0 28px hsl(var(--neon)/0.4)" }}
+        />
+      </div>
+
+      {/* Card */}
+      <article
+        data-interactive
+        className={`neon-border group relative ml-16 w-[calc(100%-4rem)] p-5 md:ml-0 md:w-[380px] md:p-6
+          ${isLeft ? "md:mr-[calc(50%+2.5rem)]" : "md:ml-[calc(50%+2.5rem)]"}
+          transition-all duration-[800ms] ease-[cubic-bezier(0.22,1,0.36,1)]
+          ${visible ? "opacity-100 translate-x-0 translate-y-0" : `opacity-0 translate-y-4 ${isLeft ? "md:-translate-x-6" : "md:translate-x-6"}`}
+        `}
+      >
+        <div className="absolute -top-2 left-5 rounded-full border border-white/30 bg-background px-3 py-0.5 text-[10px] uppercase tracking-[0.3em] text-white/70">
+          {item.period}
+        </div>
+
+        {item.image_url && (
+          <div className="mb-4 mt-2 overflow-hidden rounded-xl border border-white/10">
+            <img
+              src={item.image_url}
+              alt={item.title}
+              className="h-40 w-full object-cover transition-transform duration-700 group-hover:scale-105"
+              loading="lazy"
+            />
+          </div>
+        )}
+
+        <h3 className="mt-2 text-lg font-medium text-white">{item.title}</h3>
+        <p className="mt-2 text-sm leading-relaxed text-white/65">{item.description}</p>
+
+        {item.link_url && (
+          <a
+            href={item.link_url}
+            target="_blank"
+            rel="noreferrer"
+            className="btn-neon-mini mt-4"
+          >
+            {item.link_label || "Ver mais"}
+            <ArrowUpRight className="h-3 w-3" />
+          </a>
+        )}
+      </article>
+    </div>
+  );
+};
 
 export const JourneySection = () => {
   const { data: settings } = useSiteSettings();
   const { data: journey } = useJourney();
-  const scrollerRef = useRef<HTMLDivElement>(null);
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const [progress, setProgress] = useState(0);
+
+  useEffect(() => {
+    const onScroll = () => {
+      const el = wrapRef.current;
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      const vh = window.innerHeight;
+      const total = rect.height + vh * 0.4;
+      const scrolled = vh * 0.6 - rect.top;
+      const p = Math.max(0, Math.min(1, scrolled / total));
+      setProgress(p);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, [journey]);
 
   return (
-    <section id="trajetoria" className="relative px-4 py-32">
+    <section id="trajetoria" className="relative px-4 py-24">
       <div className="mx-auto max-w-6xl">
-        <div className="mb-14 text-center animate-fade-in-up">
+        <div className="mb-20 text-center animate-fade-in-up">
           <p className="text-xs uppercase tracking-[0.4em] text-white/50">Minha Trajetória</p>
           <AccentLine className="mt-4" />
           <h2 className="mt-4 neon-text text-3xl font-light md:text-5xl">Cada passo da jornada</h2>
-          <p className="mt-4 text-white/60">{settings?.journey_intro}</p>
+          <p className="mx-auto mt-4 max-w-xl text-white/60">{settings?.journey_intro}</p>
         </div>
 
-        <div className="relative">
-          {/* Animated neon line */}
-          <svg
-            className="pointer-events-none absolute left-0 right-0 top-1/2 -z-10 h-6 w-full -translate-y-1/2"
-            preserveAspectRatio="none"
-            viewBox="0 0 1000 20"
-          >
-            <defs>
-              <linearGradient id="lineGrad" x1="0" x2="1">
-                <stop offset="0%" stopColor="rgba(255,255,255,0)" />
-                <stop offset="50%" stopColor="rgba(255,255,255,0.7)" />
-                <stop offset="100%" stopColor="rgba(255,255,255,0)" />
-              </linearGradient>
-            </defs>
-            <line
-              x1="0" y1="10" x2="1000" y2="10"
-              stroke="url(#lineGrad)"
-              strokeWidth="1.5"
-              strokeDasharray="4 8"
-              style={{ animation: "dash-flow 6s linear infinite", filter: "drop-shadow(0 0 6px rgba(255,255,255,0.6))" }}
-            />
-          </svg>
-
+        <div ref={wrapRef} className="relative">
+          {/* Central vertical track (faint base) */}
           <div
-            ref={scrollerRef}
-            className="flex snap-x snap-mandatory gap-6 overflow-x-auto pb-6 [scrollbar-width:thin]"
+            className="pointer-events-none absolute left-8 top-0 bottom-0 w-px md:left-1/2 md:-translate-x-1/2"
+            style={{ background: "linear-gradient(180deg, transparent, hsl(var(--neon)/0.12), transparent)" }}
+          />
+          {/* Animated growing line */}
+          <div
+            className="pointer-events-none absolute left-8 top-0 w-px md:left-1/2 md:-translate-x-1/2 transition-[height] duration-300 ease-out"
+            style={{
+              height: `${progress * 100}%`,
+              background: "linear-gradient(180deg, hsl(var(--neon)/0.9), hsl(var(--neon)/0.3))",
+              boxShadow: "0 0 10px hsl(var(--neon)/0.7), 0 0 24px hsl(var(--neon)/0.35)",
+            }}
+          />
+          {/* Glowing leading dot */}
+          <div
+            className="pointer-events-none absolute left-8 -translate-x-1/2 -translate-y-1/2 md:left-1/2"
+            style={{
+              top: `${progress * 100}%`,
+              opacity: progress > 0.01 && progress < 0.99 ? 1 : 0,
+              transition: "opacity 300ms",
+            }}
           >
-            {journey?.map((j, i) => (
-              <article
-                key={j.id}
-                className="neon-border group relative w-[85vw] flex-shrink-0 snap-center p-6 md:w-[380px] animate-fade-in-up"
-                style={{ animationDelay: `${i * 120}ms` }}
-                data-interactive
-              >
-                <div className="absolute -top-2 left-6 rounded-full border border-white/30 bg-background px-3 py-0.5 text-[10px] uppercase tracking-[0.3em] text-white/70">
-                  {j.period}
-                </div>
+            <div
+              className="h-2 w-2 rounded-full bg-white animate-glow-pulse"
+              style={{ boxShadow: "0 0 16px hsl(var(--neon)), 0 0 32px hsl(var(--neon)/0.6)" }}
+            />
+          </div>
 
-                {j.image_url && (
-                  <div className="mb-4 overflow-hidden rounded-xl border border-white/10">
-                    <img src={j.image_url} alt={j.title} className="h-40 w-full object-cover transition-transform duration-700 group-hover:scale-105" />
-                  </div>
-                )}
-
-                <h3 className="text-lg font-medium text-white">{j.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-white/65">{j.description}</p>
-
-                {j.link_url && (
-                  <a
-                    href={j.link_url}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="btn-neon-mini mt-5"
-                  >
-                    {j.link_label || "Ver mais"}
-                    <ArrowUpRight className="h-3 w-3" />
-                  </a>
-                )}
-              </article>
+          {/* Cards */}
+          <div className="relative">
+            {journey?.map((item, i) => (
+              <TimelineCard key={item.id} item={item} side={i % 2 === 0 ? "left" : "right"} index={i} />
             ))}
           </div>
         </div>

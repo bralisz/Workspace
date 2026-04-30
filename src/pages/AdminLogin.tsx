@@ -10,10 +10,18 @@ const AdminLogin = () => {
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
+    const meta = document.createElement("meta");
+    meta.name = "robots";
+    meta.content = "noindex, nofollow, noarchive";
+    document.head.appendChild(meta);
+    const prevTitle = document.title;
+    document.title = "—";
     supabase.auth.getSession().then(({ data }) => {
       if (data.session) nav("/miguel/painel", { replace: true });
     });
+    return () => { document.head.removeChild(meta); document.title = prevTitle; };
   }, [nav]);
+
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
