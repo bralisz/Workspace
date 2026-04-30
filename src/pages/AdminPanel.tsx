@@ -156,6 +156,43 @@ const AdminPanel = () => {
           </div>
 
           <div className="neon-divider my-6" />
+          <h3 className="mb-3 text-sm font-medium text-white/80">Fechamento da Trajetória (CTA)</h3>
+          <div className="grid gap-4 md:grid-cols-2">
+            <Field label="Título" value={s.journey_cta_title || ""} onChange={(e: any) => setS({ ...s, journey_cta_title: e.target.value })} />
+            <Field label="Texto do botão" value={s.journey_cta_button || ""} onChange={(e: any) => setS({ ...s, journey_cta_button: e.target.value })} />
+            <label className="block">
+              <span className="text-[11px] uppercase tracking-widest text-white/60">Ação do botão</span>
+              <select
+                value={s.journey_cta_action || "top"}
+                onChange={(e) => setS({ ...s, journey_cta_action: e.target.value })}
+                className="mt-1 w-full rounded-lg border border-white/15 bg-white/5 px-3 py-2 text-sm text-white outline-none focus:border-white/60"
+              >
+                <option value="top">Voltar para o topo (Início)</option>
+                <option value="link">Abrir link externo</option>
+              </select>
+            </label>
+            <Field label="Link externo (se ação = link)" value={s.journey_cta_link || ""} onChange={(e: any) => setS({ ...s, journey_cta_link: e.target.value })} />
+          </div>
+          <div className="mt-4">
+            <Area label="Frase / chamada" value={s.journey_cta_text || ""} onChange={(e: any) => setS({ ...s, journey_cta_text: e.target.value })} />
+          </div>
+
+          <div className="neon-divider my-6" />
+          <h3 className="mb-3 text-sm font-medium text-white/80">Redes Sociais (deixe em branco para ocultar)</h3>
+          <div className="grid gap-4 md:grid-cols-2">
+            <Field label="Instagram (URL)" value={s.social_instagram || ""} onChange={(e: any) => setS({ ...s, social_instagram: e.target.value })} />
+            <Field label="YouTube (URL)" value={s.social_youtube || ""} onChange={(e: any) => setS({ ...s, social_youtube: e.target.value })} />
+            <Field label="X / Twitter (URL)" value={s.social_twitter || ""} onChange={(e: any) => setS({ ...s, social_twitter: e.target.value })} />
+            <Field label="TikTok (URL)" value={s.social_tiktok || ""} onChange={(e: any) => setS({ ...s, social_tiktok: e.target.value })} />
+            <Field label="GitHub (URL)" value={s.social_github || ""} onChange={(e: any) => setS({ ...s, social_github: e.target.value })} />
+            <Field label="LinkedIn (URL)" value={s.social_linkedin || ""} onChange={(e: any) => setS({ ...s, social_linkedin: e.target.value })} />
+            <Field label="Discord (URL)" value={s.social_discord || ""} onChange={(e: any) => setS({ ...s, social_discord: e.target.value })} />
+            <Field label="WhatsApp (número c/ DDI, ex: 5511999999999)" value={s.social_whatsapp || ""} onChange={(e: any) => setS({ ...s, social_whatsapp: e.target.value })} />
+            <Field label="Email" value={s.social_email || ""} onChange={(e: any) => setS({ ...s, social_email: e.target.value })} />
+            <Field label="Site / Outro link" value={s.social_website || ""} onChange={(e: any) => setS({ ...s, social_website: e.target.value })} />
+          </div>
+
+          <div className="neon-divider my-6" />
           <h3 className="mb-3 text-sm font-medium text-white/80">Seção Produtos</h3>
           <div className="grid gap-4 md:grid-cols-2">
             <Field label="Texto introdutório" value={s.products_intro || ""} onChange={(e: any) => setS({ ...s, products_intro: e.target.value })} />
