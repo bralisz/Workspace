@@ -84,6 +84,11 @@ export type Database = {
           hero_button_link: string
           hero_button_text: string
           id: string
+          journey_cta_action: string
+          journey_cta_button: string
+          journey_cta_link: string
+          journey_cta_text: string
+          journey_cta_title: string
           journey_intro: string
           name: string
           particles_enabled: boolean
@@ -91,6 +96,16 @@ export type Database = {
           products_cta_link: string
           products_intro: string
           role: string
+          social_discord: string
+          social_email: string
+          social_github: string
+          social_instagram: string
+          social_linkedin: string
+          social_tiktok: string
+          social_twitter: string
+          social_website: string
+          social_whatsapp: string
+          social_youtube: string
           updated_at: string
         }
         Insert: {
@@ -99,6 +114,11 @@ export type Database = {
           hero_button_link?: string
           hero_button_text?: string
           id?: string
+          journey_cta_action?: string
+          journey_cta_button?: string
+          journey_cta_link?: string
+          journey_cta_text?: string
+          journey_cta_title?: string
           journey_intro?: string
           name?: string
           particles_enabled?: boolean
@@ -106,6 +126,16 @@ export type Database = {
           products_cta_link?: string
           products_intro?: string
           role?: string
+          social_discord?: string
+          social_email?: string
+          social_github?: string
+          social_instagram?: string
+          social_linkedin?: string
+          social_tiktok?: string
+          social_twitter?: string
+          social_website?: string
+          social_whatsapp?: string
+          social_youtube?: string
           updated_at?: string
         }
         Update: {
@@ -114,6 +144,11 @@ export type Database = {
           hero_button_link?: string
           hero_button_text?: string
           id?: string
+          journey_cta_action?: string
+          journey_cta_button?: string
+          journey_cta_link?: string
+          journey_cta_text?: string
+          journey_cta_title?: string
           journey_intro?: string
           name?: string
           particles_enabled?: boolean
@@ -121,6 +156,16 @@ export type Database = {
           products_cta_link?: string
           products_intro?: string
           role?: string
+          social_discord?: string
+          social_email?: string
+          social_github?: string
+          social_instagram?: string
+          social_linkedin?: string
+          social_tiktok?: string
+          social_twitter?: string
+          social_website?: string
+          social_whatsapp?: string
+          social_youtube?: string
           updated_at?: string
         }
         Relationships: []
