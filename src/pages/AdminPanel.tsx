@@ -1,0 +1,234 @@
+import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
+import { useQueryClient } from "@tanstack/react-query";
+import { useSiteSettings, useProducts, useJourney } from "@/hooks/useSiteData";
+import { Plus, Trash2, LogOut, Save } from "lucide-react";
+
+const Field = ({ label, ...rest }: any) => (
+  <label className="block">
+    <span className="text-[11px] uppercase tracking-widest text-white/60">{label}</span>
+    <input
+      {...rest}
+      className="mt-1 w-full rounded-lg border border-white/15 bg-white/5 px-3 py-2 text-sm text-white outline-none focus:border-white/60"
+    />
+  </label>
+);
+const Area = ({ label, ...rest }: any) => (
+  <label className="block">
+    <span className="text-[11px] uppercase tracking-widest text-white/60">{label}</span>
+    <textarea
+      {...rest}
+      className="mt-1 w-full rounded-lg border border-white/15 bg-white/5 px-3 py-2 text-sm text-white outline-none focus:border-white/60"
+      rows={3}
+    />
+  </label>
+);
+
+const AdminPanel = () => {
+  const nav = useNavigate();
+  const qc = useQueryClient();
+  const [authChecked, setAuthChecked] = useState(false);
+  const [isAdmin, setIsAdmin] = useState(false);
+
+  const { data: settings } = useSiteSettings();
+  const { data: products } = useProducts();
+  const { data: journey } = useJourney();
+
+  const [s, setS] = useState<any>(null);
+  const [pList, setPList] = useState<any[]>([]);
+  const [jList, setJList] = useState<any[]>([]);
+
+  useEffect(() => { setS(settings); }, [settings]);
+  useEffect(() => { setPList(products ?? []); }, [products]);
+  useEffect(() => { setJList(journey ?? []); }, [journey]);
+
+  useEffect(() => {
+    const { data: sub } = supabase.auth.onAuthStateChange((_e, session) => {
+      if (!session) { nav("/admin-secreto", { replace: true }); return; }
+      supabase.rpc("has_role", { _user_id: session.user.id, _role: "admin" }).then(({ data }) => {
+        setIsAdmin(!!data); setAuthChecked(true);
+      });
+    });
+    supabase.auth.getSession().then(({ data }) => {
+      if (!data.session) { nav("/admin-secreto", { replace: true }); return; }
+      supabase.rpc("has_role", { _user_id: data.session.user.id, _role: "admin" }).then(({ data: r }) => {
+        setIsAdmin(!!r); setAuthChecked(true);
+      });
+    });
+    return () => sub.subscription.unsubscribe();
+  }, [nav]);
+
+  const refresh = () => {
+    qc.invalidateQueries({ queryKey: ["site_settings"] });
+    qc.invalidateQueries({ queryKey: ["products"] });
+    qc.invalidateQueries({ queryKey: ["journey"] });
+  };
+
+  const saveSettings = async () => {
+    if (!s?.id) return;
+    const { error } = await supabase.from("site_settings").update({
+      name: s.name, role: s.role, bio: s.bio, avatar_url: s.avatar_url,
+      hero_button_text: s.hero_button_text, hero_button_link: s.hero_button_link,
+      products_intro: s.products_intro, products_cta_link: s.products_cta_link,
+      journey_intro: s.journey_intro,
+      particles_enabled: s.particles_enabled, particles_intensity: s.particles_intensity,
+      updated_at: new Date().toISOString(),
+    }).eq("id", s.id);
+    if (error) return toast.error(error.message);
+    toast.success("Configurações salvas"); refresh();
+  };
+
+  const saveProduct = async (p: any) => {
+    const { id, ...rest } = p;
+    const { error } = id?.startsWith("new-")
+      ? await supabase.from("products").insert({ ...rest })
+      : await supabase.from("products").update(rest).eq("id", id);
+    if (error) return toast.error(error.message);
+    toast.success("Produto salvo"); refresh();
+  };
+  const delProduct = async (id: string) => {
+    if (id.startsWith("new-")) { setPList(pList.filter(x => x.id !== id)); return; }
+    const { error } = await supabase.from("products").delete().eq("id", id);
+    if (error) return toast.error(error.message);
+    toast.success("Removido"); refresh();
+  };
+  const addProduct = () => setPList([...pList, { id: `new-${Date.now()}`, title: "Novo produto", description: "", banner_url: "", position: pList.length }]);
+
+  const saveJourney = async (j: any) => {
+    const { id, ...rest } = j;
+    const { error } = id?.startsWith("new-")
+      ? await supabase.from("journey").insert({ ...rest })
+      : await supabase.from("journey").update(rest).eq("id", id);
+    if (error) return toast.error(error.message);
+    toast.success("Etapa salva"); refresh();
+  };
+  const delJourney = async (id: string) => {
+    if (id.startsWith("new-")) { setJList(jList.filter(x => x.id !== id)); return; }
+    const { error } = await supabase.from("journey").delete().eq("id", id);
+    if (error) return toast.error(error.message);
+    toast.success("Removido"); refresh();
+  };
+  const addJourney = () => setJList([...jList, { id: `new-${Date.now()}`, title: "Nova fase", period: "", description: "", image_url: "", link_url: "", link_label: "", position: jList.length }]);
+
+  const logout = async () => { await supabase.auth.signOut(); nav("/admin-secreto"); };
+
+  if (!authChecked) return <div className="p-10 text-white/60">Carregando...</div>;
+  if (!isAdmin) return (
+    <div className="p-10 text-center">
+      <p className="text-white/70">Sua conta não tem permissão de admin.</p>
+      <button onClick={logout} className="btn-neon mt-4">Sair</button>
+    </div>
+  );
+
+  return (
+    <div className="mx-auto max-w-5xl px-4 py-10">
+      <div className="mb-8 flex items-center justify-between">
+        <div>
+          <h1 className="neon-text text-3xl font-light">Painel Admin</h1>
+          <p className="text-sm text-white/50">Edite todo o conteúdo do site</p>
+        </div>
+        <button onClick={logout} className="btn-neon-mini"><LogOut className="h-3 w-3" /> Sair</button>
+      </div>
+
+      {/* Settings */}
+      {s && (
+        <section className="neon-border mb-8 p-6">
+          <h2 className="mb-4 text-lg font-medium text-white">Página Inicial</h2>
+          <div className="grid gap-4 md:grid-cols-2">
+            <Field label="Nome" value={s.name || ""} onChange={(e: any) => setS({ ...s, name: e.target.value })} />
+            <Field label="Cargo / Descrição curta" value={s.role || ""} onChange={(e: any) => setS({ ...s, role: e.target.value })} />
+            <Field label="URL do Avatar" value={s.avatar_url || ""} onChange={(e: any) => setS({ ...s, avatar_url: e.target.value })} />
+            <Field label="Texto do botão" value={s.hero_button_text || ""} onChange={(e: any) => setS({ ...s, hero_button_text: e.target.value })} />
+            <Field label="Link do botão" value={s.hero_button_link || ""} onChange={(e: any) => setS({ ...s, hero_button_link: e.target.value })} />
+          </div>
+          <div className="mt-4">
+            <Area label="Bio / Apresentação" value={s.bio || ""} onChange={(e: any) => setS({ ...s, bio: e.target.value })} />
+          </div>
+
+          <div className="neon-divider my-6" />
+          <h3 className="mb-3 text-sm font-medium text-white/80">Seção Produtos</h3>
+          <div className="grid gap-4 md:grid-cols-2">
+            <Field label="Texto introdutório" value={s.products_intro || ""} onChange={(e: any) => setS({ ...s, products_intro: e.target.value })} />
+            <Field label="Link do botão final (Acessar Página Completa)" value={s.products_cta_link || ""} onChange={(e: any) => setS({ ...s, products_cta_link: e.target.value })} />
+          </div>
+
+          <div className="neon-divider my-6" />
+          <h3 className="mb-3 text-sm font-medium text-white/80">Seção Trajetória</h3>
+          <Field label="Texto introdutório" value={s.journey_intro || ""} onChange={(e: any) => setS({ ...s, journey_intro: e.target.value })} />
+
+          <div className="neon-divider my-6" />
+          <h3 className="mb-3 text-sm font-medium text-white/80">Partículas</h3>
+          <div className="grid gap-4 md:grid-cols-2">
+            <label className="flex items-center gap-3">
+              <input type="checkbox" checked={!!s.particles_enabled} onChange={(e) => setS({ ...s, particles_enabled: e.target.checked })} />
+              <span className="text-sm text-white/80">Ativar partículas interativas</span>
+            </label>
+            <label className="block">
+              <span className="text-[11px] uppercase tracking-widest text-white/60">Intensidade ({s.particles_intensity ?? 60})</span>
+              <input type="range" min={10} max={100} value={s.particles_intensity ?? 60}
+                onChange={(e) => setS({ ...s, particles_intensity: Number(e.target.value) })}
+                className="mt-2 w-full" />
+            </label>
+          </div>
+
+          <button onClick={saveSettings} className="btn-neon mt-6"><Save className="h-4 w-4" /> Salvar configurações</button>
+        </section>
+      )}
+
+      {/* Products */}
+      <section className="neon-border mb-8 p-6">
+        <div className="mb-4 flex items-center justify-between">
+          <h2 className="text-lg font-medium text-white">Produtos (Banner 1400×300)</h2>
+          <button onClick={addProduct} className="btn-neon-mini"><Plus className="h-3 w-3" /> Novo</button>
+        </div>
+        <div className="space-y-6">
+          {pList.map((p, idx) => (
+            <div key={p.id} className="rounded-xl border border-white/10 bg-black/30 p-4">
+              <div className="grid gap-3 md:grid-cols-2">
+                <Field label="Título" value={p.title || ""} onChange={(e: any) => { const c=[...pList]; c[idx]={...p,title:e.target.value}; setPList(c); }} />
+                <Field label="Posição" type="number" value={p.position ?? 0} onChange={(e: any) => { const c=[...pList]; c[idx]={...p,position:Number(e.target.value)}; setPList(c); }} />
+                <Field label="URL do Banner (1400×300)" value={p.banner_url || ""} onChange={(e: any) => { const c=[...pList]; c[idx]={...p,banner_url:e.target.value}; setPList(c); }} />
+              </div>
+              <div className="mt-3"><Area label="Descrição" value={p.description || ""} onChange={(e: any) => { const c=[...pList]; c[idx]={...p,description:e.target.value}; setPList(c); }} /></div>
+              <div className="mt-3 flex gap-2">
+                <button onClick={() => saveProduct(p)} className="btn-neon-mini"><Save className="h-3 w-3" /> Salvar</button>
+                <button onClick={() => delProduct(p.id)} className="btn-neon-mini"><Trash2 className="h-3 w-3" /> Remover</button>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Journey */}
+      <section className="neon-border mb-8 p-6">
+        <div className="mb-4 flex items-center justify-between">
+          <h2 className="text-lg font-medium text-white">Trajetória</h2>
+          <button onClick={addJourney} className="btn-neon-mini"><Plus className="h-3 w-3" /> Nova etapa</button>
+        </div>
+        <div className="space-y-6">
+          {jList.map((j, idx) => (
+            <div key={j.id} className="rounded-xl border border-white/10 bg-black/30 p-4">
+              <div className="grid gap-3 md:grid-cols-2">
+                <Field label="Título" value={j.title || ""} onChange={(e: any) => { const c=[...jList]; c[idx]={...j,title:e.target.value}; setJList(c); }} />
+                <Field label="Período / Ano" value={j.period || ""} onChange={(e: any) => { const c=[...jList]; c[idx]={...j,period:e.target.value}; setJList(c); }} />
+                <Field label="URL da imagem (opcional)" value={j.image_url || ""} onChange={(e: any) => { const c=[...jList]; c[idx]={...j,image_url:e.target.value}; setJList(c); }} />
+                <Field label="Posição" type="number" value={j.position ?? 0} onChange={(e: any) => { const c=[...jList]; c[idx]={...j,position:Number(e.target.value)}; setJList(c); }} />
+                <Field label="Link externo (opcional)" value={j.link_url || ""} onChange={(e: any) => { const c=[...jList]; c[idx]={...j,link_url:e.target.value}; setJList(c); }} />
+                <Field label="Texto do mini botão" value={j.link_label || ""} onChange={(e: any) => { const c=[...jList]; c[idx]={...j,link_label:e.target.value}; setJList(c); }} />
+              </div>
+              <div className="mt-3"><Area label="Descrição" value={j.description || ""} onChange={(e: any) => { const c=[...jList]; c[idx]={...j,description:e.target.value}; setJList(c); }} /></div>
+              <div className="mt-3 flex gap-2">
+                <button onClick={() => saveJourney(j)} className="btn-neon-mini"><Save className="h-3 w-3" /> Salvar</button>
+                <button onClick={() => delJourney(j.id)} className="btn-neon-mini"><Trash2 className="h-3 w-3" /> Remover</button>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+    </div>
+  );
+};
+
+export default AdminPanel;
