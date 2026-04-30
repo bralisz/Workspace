@@ -11,7 +11,7 @@ const AdminLogin = () => {
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
-      if (data.session) nav("/admin-secreto/painel", { replace: true });
+      if (data.session) nav("/miguel/painel", { replace: true });
     });
   }, [nav]);
 
@@ -21,7 +21,7 @@ const AdminLogin = () => {
     const { error } = await supabase.auth.signInWithPassword({ email, password });
     setLoading(false);
     if (error) return toast.error(error.message);
-    nav("/admin-secreto/painel", { replace: true });
+    nav("/miguel/painel", { replace: true });
   };
 
   return (
