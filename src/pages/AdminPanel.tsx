@@ -46,13 +46,13 @@ const AdminPanel = () => {
 
   useEffect(() => {
     const { data: sub } = supabase.auth.onAuthStateChange((_e, session) => {
-      if (!session) { nav("/admin-secreto", { replace: true }); return; }
+      if (!session) { nav("/miguel", { replace: true }); return; }
       supabase.rpc("has_role", { _user_id: session.user.id, _role: "admin" }).then(({ data }) => {
         setIsAdmin(!!data); setAuthChecked(true);
       });
     });
     supabase.auth.getSession().then(({ data }) => {
-      if (!data.session) { nav("/admin-secreto", { replace: true }); return; }
+      if (!data.session) { nav("/miguel", { replace: true }); return; }
       supabase.rpc("has_role", { _user_id: data.session.user.id, _role: "admin" }).then(({ data: r }) => {
         setIsAdmin(!!r); setAuthChecked(true);
       });
@@ -112,7 +112,7 @@ const AdminPanel = () => {
   };
   const addJourney = () => setJList([...jList, { id: `new-${Date.now()}`, title: "Nova fase", period: "", description: "", image_url: "", link_url: "", link_label: "", position: jList.length }]);
 
-  const logout = async () => { await supabase.auth.signOut(); nav("/admin-secreto"); };
+  const logout = async () => { await supabase.auth.signOut(); nav("/miguel"); };
 
   if (!authChecked) return <div className="p-10 text-white/60">Carregando...</div>;
   if (!isAdmin) return (

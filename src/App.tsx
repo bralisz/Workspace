@@ -18,8 +18,8 @@ const App = () => (
       <BrowserRouter>
         <Routes>
           <Route path="/" element={<Index />} />
-          <Route path="/admin-secreto" element={<AdminLogin />} />
-          <Route path="/admin-secreto/painel" element={<AdminPanel />} />
+          <Route path="/miguel" element={<AdminLogin />} />
+          <Route path="/miguel/painel" element={<AdminPanel />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>
