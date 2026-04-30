@@ -2,6 +2,7 @@ import { useSiteSettings, useJourney } from "@/hooks/useSiteData";
 import { ArrowUpRight } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { AccentLine } from "@/components/AccentLine";
+import { JourneyCTA } from "@/components/sections/JourneyCTA";
 
 const TimelineCard = ({ item, side, index }: { item: any; side: "left" | "right"; index: number }) => {
   const ref = useRef<HTMLDivElement>(null);
@@ -168,6 +169,8 @@ export const JourneySection = () => {
             ))}
           </div>
         </div>
+
+        <JourneyCTA />
       </div>
     </section>
   );
