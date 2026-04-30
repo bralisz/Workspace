@@ -95,7 +95,7 @@
     @apply backdrop-blur-xl border border-white/10 rounded-2xl;
   }
   .nav-link {
-    @apply relative px-4 py-2 text-sm tracking-wide text-white/70 transition-colors duration-300;
+    @apply relative px-3 py-2 text-[13px] font-light tracking-[0.18em] uppercase text-white/65 transition-colors duration-300 sm:px-4 sm:text-sm;
   }
   .nav-link:hover, .nav-link.active {
     @apply text-white;
