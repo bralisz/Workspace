@@ -41,7 +41,7 @@ export const SiteNav = () => {
       {/* Desktop / lg+ : separated transparent pill buttons */}
       <nav
         aria-label="Principal"
-        className="pointer-events-auto mx-auto hidden md:flex items-center justify-center gap-3 lg:gap-4 pt-6 pb-3"
+        className="pointer-events-auto hidden md:flex w-full items-center justify-center gap-3 lg:gap-4 pt-6 pb-3"
       >
         {links.map((l) => {
           const isActive = active === l.id;
