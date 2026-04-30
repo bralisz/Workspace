@@ -1,5 +1,6 @@
 import { useSiteSettings, useProducts } from "@/hooks/useSiteData";
 import { ExternalLink } from "lucide-react";
+import { AccentLine } from "@/components/AccentLine";
 
 export const ProductsSection = () => {
   const { data: settings } = useSiteSettings();
@@ -10,7 +11,8 @@ export const ProductsSection = () => {
       <div className="mx-auto max-w-5xl">
         <div className="mb-14 text-center animate-fade-in-up">
           <p className="text-xs uppercase tracking-[0.4em] text-white/50">Produtos</p>
-          <h2 className="mt-3 neon-text text-3xl font-light md:text-5xl">O que estou construindo</h2>
+          <AccentLine className="mt-4" />
+          <h2 className="mt-4 neon-text text-3xl font-light md:text-5xl">O que estou construindo</h2>
           <p className="mt-4 text-white/60">{settings?.products_intro}</p>
         </div>
 

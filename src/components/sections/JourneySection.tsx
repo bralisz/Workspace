@@ -1,6 +1,7 @@
 import { useSiteSettings, useJourney } from "@/hooks/useSiteData";
 import { ArrowUpRight } from "lucide-react";
 import { useRef } from "react";
+import { AccentLine } from "@/components/AccentLine";
 
 export const JourneySection = () => {
   const { data: settings } = useSiteSettings();
@@ -12,7 +13,8 @@ export const JourneySection = () => {
       <div className="mx-auto max-w-6xl">
         <div className="mb-14 text-center animate-fade-in-up">
           <p className="text-xs uppercase tracking-[0.4em] text-white/50">Minha Trajetória</p>
-          <h2 className="mt-3 neon-text text-3xl font-light md:text-5xl">Cada passo da jornada</h2>
+          <AccentLine className="mt-4" />
+          <h2 className="mt-4 neon-text text-3xl font-light md:text-5xl">Cada passo da jornada</h2>
           <p className="mt-4 text-white/60">{settings?.journey_intro}</p>
         </div>
 
