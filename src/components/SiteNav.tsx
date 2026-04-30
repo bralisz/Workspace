@@ -38,10 +38,10 @@ export const SiteNav = () => {
 
   return (
     <header className="fixed inset-x-0 top-0 z-50 pointer-events-none">
-      {/* Desktop / lg+ : separated minimal items */}
+      {/* Desktop / lg+ : separated transparent pill buttons */}
       <nav
         aria-label="Principal"
-        className="pointer-events-auto mx-auto hidden md:flex items-center justify-center gap-10 lg:gap-14 pt-7 pb-3"
+        className="pointer-events-auto mx-auto hidden md:flex items-center justify-center gap-3 lg:gap-4 pt-6 pb-3"
       >
         {links.map((l) => {
           const isActive = active === l.id;
@@ -49,27 +49,29 @@ export const SiteNav = () => {
             <button
               key={l.id}
               onClick={() => select(l.id)}
-              className="group relative px-1 py-1.5 text-[11px] uppercase tracking-[0.32em] text-white/55 transition-colors duration-300 hover:text-white"
               data-interactive
+              className={`group relative rounded-full border px-5 py-2 text-[11px] uppercase tracking-[0.3em] backdrop-blur-xl transition-all duration-300
+                ${isActive
+                  ? "border-white/40 bg-white/[0.06] text-white"
+                  : "border-white/10 bg-white/[0.02] text-white/55 hover:border-white/30 hover:bg-white/[0.05] hover:text-white"
+                }`}
+              style={{
+                boxShadow: isActive
+                  ? "0 0 0 1px hsl(var(--neon)/0.25), 0 0 18px hsl(var(--neon)/0.25)"
+                  : "0 0 0 1px hsl(var(--neon)/0.04)",
+              }}
             >
-              <span
-                className={`transition-all duration-300 ${isActive ? "text-white" : ""}`}
-                style={isActive ? { textShadow: "0 0 10px hsl(var(--neon)/0.55)" } : undefined}
-              >
+              <span style={isActive ? { textShadow: "0 0 10px hsl(var(--neon)/0.55)" } : undefined}>
                 {l.label}
               </span>
-              {/* underline indicator */}
+              {/* tiny active dot */}
               <span
-                className="pointer-events-none absolute left-1/2 -bottom-0.5 h-px -translate-x-1/2 bg-white transition-all duration-500 ease-out"
-                style={{
-                  width: isActive ? "70%" : 0,
-                  boxShadow: "0 0 8px hsl(var(--neon)/0.7)",
-                }}
-              />
-              {/* hover underline (subtle) */}
-              <span
-                className="pointer-events-none absolute left-1/2 -bottom-0.5 h-px w-0 -translate-x-1/2 bg-white/40 transition-all duration-300 group-hover:w-[40%]"
                 aria-hidden
+                className="ml-2 inline-block h-1 w-1 rounded-full align-middle transition-all duration-300"
+                style={{
+                  backgroundColor: isActive ? "white" : "transparent",
+                  boxShadow: isActive ? "0 0 8px hsl(var(--neon))" : "none",
+                }}
               />
             </button>
           );
