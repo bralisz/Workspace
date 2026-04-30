@@ -22,8 +22,6 @@ const AdminLogin = () => {
     return () => { document.head.removeChild(meta); document.title = prevTitle; };
   }, [nav]);
 
-  // placeholder to keep next block
-  }, [nav]);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
