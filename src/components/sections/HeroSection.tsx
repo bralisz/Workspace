@@ -1,13 +1,15 @@
 import { useSiteSettings } from "@/hooks/useSiteData";
 import { ArrowRight } from "lucide-react";
 import { AccentLine } from "@/components/AccentLine";
+import { useTab } from "@/components/TabContext";
 
 export const HeroSection = () => {
   const { data } = useSiteSettings();
+  const { setActive } = useTab();
   const initials = (data?.name ?? "?").split(" ").map(s => s[0]).slice(0, 2).join("").toUpperCase();
 
   return (
-    <section id="inicio" className="relative flex min-h-screen items-center justify-center px-4 pt-32 pb-20">
+    <section id="inicio" className="relative flex min-h-[calc(100vh-8rem)] items-center justify-center px-4 py-10">
       <div className="neon-border animate-glow-pulse animate-fade-in-up relative w-full max-w-3xl overflow-hidden p-10 md:p-14">
         <div className="absolute inset-x-0 top-0 h-px timeline-line" />
         <div className="flex flex-col items-center text-center">
@@ -36,13 +38,17 @@ export const HeroSection = () => {
           <p className="max-w-xl text-base leading-relaxed text-white/75 md:text-lg">
             {data?.bio}
           </p>
-          <a
-            href={data?.hero_button_link || "#produtos"}
+          <button
+            onClick={() => {
+              const link = data?.hero_button_link;
+              if (link && link.startsWith("http")) window.open(link, "_blank");
+              else setActive("produtos");
+            }}
             className="btn-neon mt-10 group"
           >
             {data?.hero_button_text || "Entrar"}
             <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-          </a>
+          </button>
         </div>
       </div>
     </section>
