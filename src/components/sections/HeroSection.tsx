@@ -1,5 +1,6 @@
 import { useSiteSettings } from "@/hooks/useSiteData";
 import { ArrowRight } from "lucide-react";
+import { AccentLine } from "@/components/AccentLine";
 
 export const HeroSection = () => {
   const { data } = useSiteSettings();
@@ -27,7 +28,8 @@ export const HeroSection = () => {
           <h1 className="neon-text text-4xl font-light tracking-tight md:text-6xl">
             {data?.name ?? "Seu Nome"}
           </h1>
-          <p className="mt-3 text-sm uppercase tracking-[0.3em] text-white/60">
+          <AccentLine className="mt-5" />
+          <p className="mt-5 text-sm uppercase tracking-[0.3em] text-white/60">
             {data?.role ?? "Criador Digital"}
           </p>
           <div className="neon-divider my-8 w-24" />
