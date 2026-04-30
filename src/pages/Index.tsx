@@ -26,7 +26,7 @@ const Index = () => {
         <SiteNav />
         <TabContent />
         <footer className="relative z-10 border-t border-white/10 py-8 text-center text-xs text-white/40">
-          © {new Date().getFullYear()} {data?.name ?? "Portfolio"}
+          © {new Date().getFullYear()} Miguel Moreira. Todos os direitos reservados.
         </footer>
       </div>
     </TabProvider>
