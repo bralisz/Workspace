@@ -262,10 +262,34 @@ const AdminPanel = () => {
         <div className="space-y-6">
           {pList.map((p, idx) => (
             <div key={p.id} className="rounded-xl border border-white/10 bg-black/30 p-4">
+              <div className="mb-3 flex items-center justify-between">
+                <span className="text-[11px] uppercase tracking-widest text-white/50">#{idx + 1}</span>
+                <div className="flex gap-1">
+                  <button
+                    onClick={() => reorderList(pList, setPList, "products", idx, -1)}
+                    disabled={idx === 0}
+                    className="rounded-md border border-white/15 p-1 text-white/70 transition hover:border-white/40 hover:text-white disabled:opacity-30"
+                    aria-label="Mover para cima"
+                  ><ArrowUp className="h-3.5 w-3.5" /></button>
+                  <button
+                    onClick={() => reorderList(pList, setPList, "products", idx, 1)}
+                    disabled={idx === pList.length - 1}
+                    className="rounded-md border border-white/15 p-1 text-white/70 transition hover:border-white/40 hover:text-white disabled:opacity-30"
+                    aria-label="Mover para baixo"
+                  ><ArrowDown className="h-3.5 w-3.5" /></button>
+                </div>
+              </div>
               <div className="grid gap-3 md:grid-cols-2">
                 <Field label="Título" value={p.title || ""} onChange={(e: any) => { const c=[...pList]; c[idx]={...p,title:e.target.value}; setPList(c); }} />
-                <Field label="Posição" type="number" value={p.position ?? 0} onChange={(e: any) => { const c=[...pList]; c[idx]={...p,position:Number(e.target.value)}; setPList(c); }} />
-                <Field label="URL do Banner (1400×300)" value={p.banner_url || ""} onChange={(e: any) => { const c=[...pList]; c[idx]={...p,banner_url:e.target.value}; setPList(c); }} />
+              </div>
+              <div className="mt-3">
+                <ImageUpload
+                  label="Banner (1400×300)"
+                  hint="Recomendado 1400×300 — aceita GIF"
+                  aspect="banner"
+                  value={p.banner_url || ""}
+                  onChange={(url) => { const c=[...pList]; c[idx]={...p,banner_url:url}; setPList(c); }}
+                />
               </div>
               <div className="mt-3"><Area label="Descrição" value={p.description || ""} onChange={(e: any) => { const c=[...pList]; c[idx]={...p,description:e.target.value}; setPList(c); }} /></div>
               <div className="mt-3 flex gap-2">
@@ -286,13 +310,43 @@ const AdminPanel = () => {
         <div className="space-y-6">
           {jList.map((j, idx) => (
             <div key={j.id} className="rounded-xl border border-white/10 bg-black/30 p-4">
+              <div className="mb-3 flex items-center justify-between">
+                <span className="text-[11px] uppercase tracking-widest text-white/50">#{idx + 1}</span>
+                <div className="flex gap-1">
+                  <button
+                    onClick={() => reorderList(jList, setJList, "journey", idx, -1)}
+                    disabled={idx === 0}
+                    className="rounded-md border border-white/15 p-1 text-white/70 transition hover:border-white/40 hover:text-white disabled:opacity-30"
+                    aria-label="Mover para cima"
+                  ><ArrowUp className="h-3.5 w-3.5" /></button>
+                  <button
+                    onClick={() => reorderList(jList, setJList, "journey", idx, 1)}
+                    disabled={idx === jList.length - 1}
+                    className="rounded-md border border-white/15 p-1 text-white/70 transition hover:border-white/40 hover:text-white disabled:opacity-30"
+                    aria-label="Mover para baixo"
+                  ><ArrowDown className="h-3.5 w-3.5" /></button>
+                </div>
+              </div>
               <div className="grid gap-3 md:grid-cols-2">
                 <Field label="Título" value={j.title || ""} onChange={(e: any) => { const c=[...jList]; c[idx]={...j,title:e.target.value}; setJList(c); }} />
                 <Field label="Período / Ano" value={j.period || ""} onChange={(e: any) => { const c=[...jList]; c[idx]={...j,period:e.target.value}; setJList(c); }} />
-                <Field label="URL da imagem (opcional)" value={j.image_url || ""} onChange={(e: any) => { const c=[...jList]; c[idx]={...j,image_url:e.target.value}; setJList(c); }} />
-                <Field label="Posição" type="number" value={j.position ?? 0} onChange={(e: any) => { const c=[...jList]; c[idx]={...j,position:Number(e.target.value)}; setJList(c); }} />
                 <Field label="Link externo (opcional)" value={j.link_url || ""} onChange={(e: any) => { const c=[...jList]; c[idx]={...j,link_url:e.target.value}; setJList(c); }} />
                 <Field label="Texto do mini botão" value={j.link_label || ""} onChange={(e: any) => { const c=[...jList]; c[idx]={...j,link_label:e.target.value}; setJList(c); }} />
+              </div>
+              <div className="mt-3 grid gap-3 md:grid-cols-[1fr_160px]">
+                <ImageUpload
+                  label="Banner do card"
+                  hint="Imagem horizontal — aceita GIF"
+                  aspect="banner"
+                  value={j.image_url || ""}
+                  onChange={(url) => { const c=[...jList]; c[idx]={...j,image_url:url}; setJList(c); }}
+                />
+                <ImageUpload
+                  label="Foto de Perfil"
+                  aspect="square"
+                  value={j.avatar_url || ""}
+                  onChange={(url) => { const c=[...jList]; c[idx]={...j,avatar_url:url}; setJList(c); }}
+                />
               </div>
               <div className="mt-3"><Area label="Descrição" value={j.description || ""} onChange={(e: any) => { const c=[...jList]; c[idx]={...j,description:e.target.value}; setJList(c); }} /></div>
               <div className="mt-3 flex gap-2">
