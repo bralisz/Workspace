@@ -173,11 +173,16 @@ const AdminPanel = () => {
           <div className="grid gap-4 md:grid-cols-2">
             <Field label="Nome" value={s.name || ""} onChange={(e: any) => setS({ ...s, name: e.target.value })} />
             <Field label="Cargo / Descrição curta" value={s.role || ""} onChange={(e: any) => setS({ ...s, role: e.target.value })} />
-            <Field label="URL do Avatar" value={s.avatar_url || ""} onChange={(e: any) => setS({ ...s, avatar_url: e.target.value })} />
             <Field label="Texto do botão" value={s.hero_button_text || ""} onChange={(e: any) => setS({ ...s, hero_button_text: e.target.value })} />
-            <Field label="Link do botão" value={s.hero_button_link || ""} onChange={(e: any) => setS({ ...s, hero_button_link: e.target.value })} />
+            <Field label="Link do botão (vazio = ir para Trajetória)" value={s.hero_button_link || ""} onChange={(e: any) => setS({ ...s, hero_button_link: e.target.value })} />
           </div>
-          <div className="mt-4">
+          <div className="mt-4 grid gap-4 md:grid-cols-[160px_1fr] md:items-start">
+            <ImageUpload
+              label="Foto de Perfil"
+              aspect="square"
+              value={s.avatar_url || ""}
+              onChange={(url) => setS({ ...s, avatar_url: url })}
+            />
             <Area label="Bio / Apresentação" value={s.bio || ""} onChange={(e: any) => setS({ ...s, bio: e.target.value })} />
           </div>
 
