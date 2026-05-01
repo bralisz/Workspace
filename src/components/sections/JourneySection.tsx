@@ -62,47 +62,46 @@ const TimelineCard = ({ item, side, index }: { item: any; side: "left" | "right"
           ${visible ? "opacity-100 translate-x-0 translate-y-0" : `opacity-0 translate-y-4 ${isLeft ? "md:-translate-x-6" : "md:translate-x-6"}`}
         `}
       >
-        {/* Banner */}
-        <div className="relative w-full overflow-hidden bg-secondary" style={{ aspectRatio: "16 / 7" }}>
-          {item.image_url ? (
+        {/* Banner — only when provided */}
+        {item.image_url && (
+          <div className="relative w-full overflow-hidden bg-secondary" style={{ aspectRatio: "16 / 7" }}>
             <img
               src={item.image_url}
               alt={item.title}
               className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
               loading="lazy"
             />
-          ) : (
-            <div className="flex h-full w-full items-center justify-center text-[10px] uppercase tracking-[0.3em] text-white/30">
-              Banner
-            </div>
-          )}
-          <div className="absolute inset-0 bg-gradient-to-t from-card/95 via-card/30 to-transparent" />
-
-          {/* Period chip */}
-          {item.period && (
-            <div className="absolute right-3 top-3 rounded-full border border-white/30 bg-black/55 px-3 py-0.5 text-[10px] uppercase tracking-[0.3em] text-white/85 backdrop-blur">
-              {item.period}
-            </div>
-          )}
-        </div>
-
-        {/* Avatar overlapping the banner */}
-        <div className="relative -mt-9 flex justify-center px-5">
-          <div
-            className="relative h-[72px] w-[72px] overflow-hidden rounded-full border-2 border-white bg-secondary"
-            style={{ boxShadow: "0 0 0 4px hsl(var(--background)), 0 0 18px hsl(var(--neon)/0.55), 0 0 36px hsl(var(--neon)/0.25)" }}
-          >
-            {item.avatar_url ? (
-              <img src={item.avatar_url} alt={item.title} className="h-full w-full object-cover" />
-            ) : (
-              <div className="flex h-full w-full items-center justify-center text-base font-light text-white/70">
-                {(item.title || "?").slice(0, 1).toUpperCase()}
+            <div className="absolute inset-0 bg-gradient-to-t from-card/95 via-card/30 to-transparent" />
+            {item.period && (
+              <div className="absolute right-3 top-3 rounded-full border border-white/30 bg-black/55 px-3 py-0.5 text-[10px] uppercase tracking-[0.3em] text-white/85 backdrop-blur">
+                {item.period}
               </div>
             )}
           </div>
-        </div>
+        )}
 
-        <div className="px-5 pb-6 pt-3 text-center md:px-6">
+        {/* Period chip when no banner */}
+        {!item.image_url && item.period && (
+          <div className="px-5 pt-5">
+            <span className="inline-block rounded-full border border-white/30 bg-black/30 px-3 py-0.5 text-[10px] uppercase tracking-[0.3em] text-white/75">
+              {item.period}
+            </span>
+          </div>
+        )}
+
+        {/* Avatar — only when provided. Overlaps banner if banner exists. */}
+        {item.avatar_url && (
+          <div className={`relative flex justify-center px-5 ${item.image_url ? "-mt-9" : "mt-5"}`}>
+            <div
+              className="relative h-[72px] w-[72px] overflow-hidden rounded-full border-2 border-white bg-secondary"
+              style={{ boxShadow: "0 0 0 4px hsl(var(--background)), 0 0 18px hsl(var(--neon)/0.55), 0 0 36px hsl(var(--neon)/0.25)" }}
+            >
+              <img src={item.avatar_url} alt={item.title} className="h-full w-full object-cover" />
+            </div>
+          </div>
+        )}
+
+        <div className={`px-5 pb-6 text-center md:px-6 ${item.avatar_url ? "pt-3" : item.image_url ? "pt-5" : "pt-2"}`}>
           <h3 className="text-lg font-medium text-white">{item.title}</h3>
           <p className="mt-2 text-sm leading-relaxed text-white/65">{item.description}</p>
 
