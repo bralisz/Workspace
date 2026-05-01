@@ -4,7 +4,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useQueryClient } from "@tanstack/react-query";
 import { useSiteSettings, useProducts, useJourney } from "@/hooks/useSiteData";
-import { Plus, Trash2, LogOut, Save } from "lucide-react";
+import { Plus, Trash2, LogOut, Save, ArrowUp, ArrowDown } from "lucide-react";
+import { ImageUpload } from "@/components/admin/ImageUpload";
 
 const Field = ({ label, ...rest }: any) => (
   <label className="block">
@@ -118,7 +119,32 @@ const AdminPanel = () => {
     if (error) return toast.error(error.message);
     toast.success("Removido"); refresh();
   };
-  const addJourney = () => setJList([...jList, { id: `new-${Date.now()}`, title: "Nova fase", period: "", description: "", image_url: "", link_url: "", link_label: "", position: jList.length }]);
+  const addJourney = () => setJList([...jList, { id: `new-${Date.now()}`, title: "Nova fase", period: "", description: "", image_url: "", avatar_url: "", link_url: "", link_label: "", position: jList.length }]);
+
+  // Reorder helpers — persist new positions for everything in the list
+  const reorderList = async (
+    list: any[],
+    setter: (l: any[]) => void,
+    table: "products" | "journey",
+    index: number,
+    dir: -1 | 1,
+  ) => {
+    const target = index + dir;
+    if (target < 0 || target >= list.length) return;
+    const next = [...list];
+    [next[index], next[target]] = [next[target], next[index]];
+    // assign sequential positions
+    const updated = next.map((item, i) => ({ ...item, position: i }));
+    setter(updated);
+    // persist only existing rows
+    const toPersist = updated.filter((it) => !String(it.id).startsWith("new-"));
+    await Promise.all(
+      toPersist.map((it) =>
+        supabase.from(table).update({ position: it.position }).eq("id", it.id),
+      ),
+    );
+    refresh();
+  };
 
   const logout = async () => { await supabase.auth.signOut(); nav("/miguel"); };
 
