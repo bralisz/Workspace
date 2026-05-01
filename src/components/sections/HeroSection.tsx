@@ -2,6 +2,7 @@ import { useSiteSettings } from "@/hooks/useSiteData";
 import { ArrowRight } from "lucide-react";
 import { AccentLine } from "@/components/AccentLine";
 import { useTab } from "@/components/TabContext";
+import { SocialLinks } from "@/components/SocialLinks";
 
 export const HeroSection = () => {
   const { data } = useSiteSettings();
@@ -34,6 +35,9 @@ export const HeroSection = () => {
           <p className="mt-5 text-sm uppercase tracking-[0.3em] text-white/60">
             {data?.role ?? "Criador Digital"}
           </p>
+
+          <SocialLinks className="mt-6" size="sm" />
+
           <div className="neon-divider my-8 w-24" />
           <p className="max-w-xl text-base leading-relaxed text-white/75 md:text-lg">
             {data?.bio}
@@ -41,12 +45,16 @@ export const HeroSection = () => {
           <button
             onClick={() => {
               const link = data?.hero_button_link;
-              if (link && link.startsWith("http")) window.open(link, "_blank");
-              else setActive("produtos");
+              if (link && link.startsWith("http")) {
+                window.open(link, "_blank");
+              } else {
+                setActive("trajetoria");
+                window.scrollTo({ top: 0, behavior: "smooth" });
+              }
             }}
             className="btn-neon mt-10 group"
           >
-            {data?.hero_button_text || "Entrar"}
+            {data?.hero_button_text || "Conhecer meu trabalho"}
             <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
           </button>
         </div>
