@@ -335,14 +335,14 @@ const AdminPanel = () => {
               </div>
               <div className="mt-3 grid gap-3 md:grid-cols-[1fr_160px]">
                 <ImageUpload
-                  label="Banner do card"
-                  hint="Imagem horizontal — aceita GIF"
+                  label="Banner do card (opcional)"
+                  hint="Horizontal — aceita GIF"
                   aspect="banner"
                   value={j.image_url || ""}
                   onChange={(url) => { const c=[...jList]; c[idx]={...j,image_url:url}; setJList(c); }}
                 />
                 <ImageUpload
-                  label="Foto de Perfil"
+                  label="Foto de Perfil (opcional)"
                   aspect="square"
                   value={j.avatar_url || ""}
                   onChange={(url) => { const c=[...jList]; c[idx]={...j,avatar_url:url}; setJList(c); }}
