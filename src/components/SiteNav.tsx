@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useTab, TabId } from "@/components/TabContext";
 
 const links: { id: TabId; label: string }[] = [
@@ -12,6 +12,28 @@ export const SiteNav = () => {
   const [open, setOpen] = useState(false);
   const panelRef = useRef<HTMLDivElement>(null);
   const btnRef = useRef<HTMLButtonElement>(null);
+
+  // Refs to each desktop tab to compute the indicator position
+  const navRef = useRef<HTMLDivElement>(null);
+  const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const [indicator, setIndicator] = useState<{ left: number; width: number }>({ left: 0, width: 0 });
+
+  const recalc = () => {
+    const el = tabRefs.current[active];
+    const wrap = navRef.current;
+    if (!el || !wrap) return;
+    const a = el.getBoundingClientRect();
+    const b = wrap.getBoundingClientRect();
+    setIndicator({ left: a.left - b.left + a.width / 2, width: a.width });
+  };
+
+  useLayoutEffect(() => { recalc(); }, [active]);
+  useEffect(() => {
+    const r = () => recalc();
+    window.addEventListener("resize", r);
+    const t = setTimeout(r, 50);
+    return () => { window.removeEventListener("resize", r); clearTimeout(t); };
+  }, []);
 
   // Close mobile menu on outside click
   useEffect(() => {
@@ -38,47 +60,51 @@ export const SiteNav = () => {
 
   return (
     <header className="fixed inset-x-0 top-0 z-50 pointer-events-none">
-      {/* Desktop / lg+ : separated transparent pill buttons */}
-      <nav
-        aria-label="Principal"
-        className="pointer-events-auto hidden md:flex w-full items-center justify-center gap-3 lg:gap-4 pt-6 pb-3"
-      >
-        {links.map((l) => {
-          const isActive = active === l.id;
-          return (
-            <button
-              key={l.id}
-              onClick={() => select(l.id)}
-              data-interactive
-              className={`group relative rounded-full border px-5 py-2 text-[11px] uppercase tracking-[0.3em] backdrop-blur-xl transition-all duration-300
-                ${isActive
-                  ? "border-white/40 bg-white/[0.06] text-white"
-                  : "border-white/10 bg-white/[0.02] text-white/55 hover:border-white/30 hover:bg-white/[0.05] hover:text-white"
-                }`}
-              style={{
-                boxShadow: isActive
-                  ? "0 0 0 1px hsl(var(--neon)/0.25), 0 0 18px hsl(var(--neon)/0.25)"
-                  : "0 0 0 1px hsl(var(--neon)/0.04)",
-              }}
-            >
-              <span style={isActive ? { textShadow: "0 0 10px hsl(var(--neon)/0.55)" } : undefined}>
-                {l.label}
-              </span>
-              {/* tiny active dot */}
-              <span
-                aria-hidden
-                className="ml-2 inline-block h-1 w-1 rounded-full align-middle transition-all duration-300"
+      {/* Desktop / md+ : separated transparent pill buttons + external sliding dot */}
+      <div ref={navRef} className="pointer-events-auto hidden md:block w-full pt-6 pb-5">
+        <nav aria-label="Principal" className="relative flex w-full items-center justify-center gap-3 lg:gap-4">
+          {links.map((l) => {
+            const isActive = active === l.id;
+            return (
+              <button
+                key={l.id}
+                ref={(el) => (tabRefs.current[l.id] = el)}
+                onClick={() => select(l.id)}
+                data-interactive
+                className={`group relative rounded-full border px-5 py-2 text-[11px] uppercase tracking-[0.3em] backdrop-blur-xl transition-all duration-300
+                  ${isActive
+                    ? "border-white/40 bg-white/[0.06] text-white"
+                    : "border-white/10 bg-white/[0.02] text-white/55 hover:border-white/30 hover:bg-white/[0.05] hover:text-white"
+                  }`}
                 style={{
-                  backgroundColor: isActive ? "white" : "transparent",
-                  boxShadow: isActive ? "0 0 8px hsl(var(--neon))" : "none",
+                  boxShadow: isActive
+                    ? "0 0 0 1px hsl(var(--neon)/0.25), 0 0 18px hsl(var(--neon)/0.25)"
+                    : "0 0 0 1px hsl(var(--neon)/0.04)",
                 }}
-              />
-            </button>
-          );
-        })}
-      </nav>
+              >
+                <span style={isActive ? { textShadow: "0 0 10px hsl(var(--neon)/0.55)" } : undefined}>
+                  {l.label}
+                </span>
+              </button>
+            );
+          })}
 
-      {/* Mobile / Tablet : single neon dot trigger */}
+          {/* External sliding indicator dot — sits BELOW the active tab */}
+          <span
+            aria-hidden
+            className="pointer-events-none absolute -bottom-3 h-1.5 w-1.5 rounded-full bg-white"
+            style={{
+              left: indicator.left,
+              transform: "translateX(-50%)",
+              transition: "left 500ms cubic-bezier(0.22,1,0.36,1), opacity 300ms ease",
+              opacity: indicator.width ? 1 : 0,
+              boxShadow: "0 0 10px hsl(var(--neon)), 0 0 22px hsl(var(--neon)/0.55)",
+            }}
+          />
+        </nav>
+      </div>
+
+      {/* Mobile : single neon dot trigger */}
       <div className="pointer-events-auto md:hidden flex justify-center pt-5">
         <button
           ref={btnRef}
@@ -89,7 +115,6 @@ export const SiteNav = () => {
           style={{ boxShadow: open ? "0 0 24px hsl(var(--neon)/0.5)" : "0 0 12px hsl(var(--neon)/0.15)" }}
           data-interactive
         >
-          {/* outer pulse ring */}
           <span
             className="pointer-events-none absolute inset-0 rounded-full"
             style={{
@@ -97,7 +122,6 @@ export const SiteNav = () => {
               transition: "box-shadow 600ms ease",
             }}
           />
-          {/* center dot / morph to X */}
           <span
             className="relative block h-1.5 w-1.5 rounded-full bg-white transition-all duration-500"
             style={{
@@ -106,7 +130,6 @@ export const SiteNav = () => {
               opacity: open ? 0.95 : 1,
             }}
           />
-          {/* expanding ring on open */}
           <span
             aria-hidden
             className="pointer-events-none absolute inset-0 rounded-full border border-white/40"
@@ -117,7 +140,6 @@ export const SiteNav = () => {
           />
         </button>
 
-        {/* Floating glass panel */}
         <div
           ref={panelRef}
           className="absolute left-1/2 top-[68px] -translate-x-1/2"
@@ -147,7 +169,6 @@ export const SiteNav = () => {
                       }}
                       data-interactive
                     >
-                      {/* active dot */}
                       <span
                         className="mr-3 inline-block h-1.5 w-1.5 rounded-full align-middle transition-all duration-300"
                         style={{

@@ -56,41 +56,68 @@ const TimelineCard = ({ item, side, index }: { item: any; side: "left" | "right"
       {/* Card */}
       <article
         data-interactive
-        className={`neon-border group relative ml-16 w-[calc(100%-4rem)] p-5 md:ml-0 md:w-[380px] md:p-6
+        className={`neon-border group relative ml-16 w-[calc(100%-4rem)] overflow-hidden p-0 md:ml-0 md:w-[380px]
           ${isLeft ? "md:mr-[calc(50%+2.5rem)]" : "md:ml-[calc(50%+2.5rem)]"}
           transition-all duration-[800ms] ease-[cubic-bezier(0.22,1,0.36,1)]
           ${visible ? "opacity-100 translate-x-0 translate-y-0" : `opacity-0 translate-y-4 ${isLeft ? "md:-translate-x-6" : "md:translate-x-6"}`}
         `}
       >
-        <div className="absolute -top-2 left-5 rounded-full border border-white/30 bg-background px-3 py-0.5 text-[10px] uppercase tracking-[0.3em] text-white/70">
-          {item.period}
-        </div>
-
-        {item.image_url && (
-          <div className="mb-4 mt-2 overflow-hidden rounded-xl border border-white/10">
+        {/* Banner */}
+        <div className="relative w-full overflow-hidden bg-secondary" style={{ aspectRatio: "16 / 7" }}>
+          {item.image_url ? (
             <img
               src={item.image_url}
               alt={item.title}
-              className="h-40 w-full object-cover transition-transform duration-700 group-hover:scale-105"
+              className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
               loading="lazy"
             />
-          </div>
-        )}
+          ) : (
+            <div className="flex h-full w-full items-center justify-center text-[10px] uppercase tracking-[0.3em] text-white/30">
+              Banner
+            </div>
+          )}
+          <div className="absolute inset-0 bg-gradient-to-t from-card/95 via-card/30 to-transparent" />
 
-        <h3 className="mt-2 text-lg font-medium text-white">{item.title}</h3>
-        <p className="mt-2 text-sm leading-relaxed text-white/65">{item.description}</p>
+          {/* Period chip */}
+          {item.period && (
+            <div className="absolute right-3 top-3 rounded-full border border-white/30 bg-black/55 px-3 py-0.5 text-[10px] uppercase tracking-[0.3em] text-white/85 backdrop-blur">
+              {item.period}
+            </div>
+          )}
+        </div>
 
-        {item.link_url && (
-          <a
-            href={item.link_url}
-            target="_blank"
-            rel="noreferrer"
-            className="btn-neon-mini mt-4"
+        {/* Avatar overlapping the banner */}
+        <div className="relative -mt-9 flex justify-center px-5">
+          <div
+            className="relative h-[72px] w-[72px] overflow-hidden rounded-full border-2 border-white bg-secondary"
+            style={{ boxShadow: "0 0 0 4px hsl(var(--background)), 0 0 18px hsl(var(--neon)/0.55), 0 0 36px hsl(var(--neon)/0.25)" }}
           >
-            {item.link_label || "Ver mais"}
-            <ArrowUpRight className="h-3 w-3" />
-          </a>
-        )}
+            {item.avatar_url ? (
+              <img src={item.avatar_url} alt={item.title} className="h-full w-full object-cover" />
+            ) : (
+              <div className="flex h-full w-full items-center justify-center text-base font-light text-white/70">
+                {(item.title || "?").slice(0, 1).toUpperCase()}
+              </div>
+            )}
+          </div>
+        </div>
+
+        <div className="px-5 pb-6 pt-3 text-center md:px-6">
+          <h3 className="text-lg font-medium text-white">{item.title}</h3>
+          <p className="mt-2 text-sm leading-relaxed text-white/65">{item.description}</p>
+
+          {item.link_url && (
+            <a
+              href={item.link_url}
+              target="_blank"
+              rel="noreferrer"
+              className="btn-neon-mini mt-4 inline-flex"
+            >
+              {item.link_label || "Ver mais"}
+              <ArrowUpRight className="h-3 w-3" />
+            </a>
+          )}
+        </div>
       </article>
     </div>
   );

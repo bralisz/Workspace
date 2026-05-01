@@ -16,6 +16,7 @@ export type Database = {
     Tables: {
       journey: {
         Row: {
+          avatar_url: string | null
           created_at: string
           description: string
           id: string
@@ -27,6 +28,7 @@ export type Database = {
           title: string
         }
         Insert: {
+          avatar_url?: string | null
           created_at?: string
           description?: string
           id?: string
@@ -38,6 +40,7 @@ export type Database = {
           title: string
         }
         Update: {
+          avatar_url?: string | null
           created_at?: string
           description?: string
           id?: string

@@ -35,6 +35,7 @@
 
     --neon: 0 0% 100%;
     --neon-soft: 0 0% 100%;
+    --scroll-accent: 270 90% 65%;
 
     --radius: 1rem;
 
@@ -71,6 +72,31 @@
     background: hsl(var(--neon) / 0.25);
     color: hsl(var(--foreground));
   }
+
+  /* Custom scrollbar — neon purple, slim, glassy */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: hsl(var(--scroll-accent) / 0.55) transparent;
+  }
+  *::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  *::-webkit-scrollbar-track {
+    background: hsl(var(--scroll-accent) / 0.04);
+    border-radius: 999px;
+  }
+  *::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, hsl(var(--scroll-accent) / 0.55), hsl(var(--scroll-accent) / 0.35));
+    border-radius: 999px;
+    box-shadow: 0 0 8px hsl(var(--scroll-accent) / 0.45), inset 0 0 0 1px hsl(var(--scroll-accent) / 0.5);
+    transition: background 0.3s ease, box-shadow 0.3s ease;
+  }
+  *::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(180deg, hsl(var(--scroll-accent) / 0.85), hsl(var(--scroll-accent) / 0.55));
+    box-shadow: 0 0 14px hsl(var(--scroll-accent) / 0.7);
+  }
+  *::-webkit-scrollbar-corner { background: transparent; }
 }
 
 @layer components {
