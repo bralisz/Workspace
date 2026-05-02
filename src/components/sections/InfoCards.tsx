@@ -9,7 +9,7 @@ const useInfoCards = () =>
     queryFn: async () => {
       const { data, error } = await supabase.from("info_cards" as any).select("*").order("position");
       if (error) throw error;
-      return (data ?? []) as { id: string; title: string; description: string; icon: string; position: number }[];
+      return (data ?? []) as unknown as { id: string; title: string; description: string; icon: string; position: number }[];
     },
   });
 

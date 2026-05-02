@@ -10,7 +10,7 @@ const useSites = () =>
     queryFn: async () => {
       const { data, error } = await supabase.from("sites" as any).select("*").order("position");
       if (error) throw error;
-      return (data ?? []) as {
+      return (data ?? []) as unknown as {
         id: string; title: string; description: string; banner_url: string; url: string; position: number;
       }[];
     },
