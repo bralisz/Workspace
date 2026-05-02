@@ -188,7 +188,7 @@ const AdminPanel = () => {
   const reorderList = async (
     list: any[],
     setter: (l: any[]) => void,
-    table: "products" | "journey",
+    table: "products" | "journey" | "sites" | "info_cards",
     index: number,
     dir: -1 | 1,
   ) => {
@@ -203,7 +203,7 @@ const AdminPanel = () => {
     const toPersist = updated.filter((it) => !String(it.id).startsWith("new-"));
     await Promise.all(
       toPersist.map((it) =>
-        supabase.from(table).update({ position: it.position }).eq("id", it.id),
+        supabase.from(table as any).update({ position: it.position }).eq("id", it.id),
       ),
     );
     refresh();
