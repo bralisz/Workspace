@@ -14,6 +14,33 @@ export type Database = {
   }
   public: {
     Tables: {
+      info_cards: {
+        Row: {
+          created_at: string
+          description: string
+          icon: string
+          id: string
+          position: number
+          title: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string
+          icon?: string
+          id?: string
+          position?: number
+          title?: string
+        }
+        Update: {
+          created_at?: string
+          description?: string
+          icon?: string
+          id?: string
+          position?: number
+          title?: string
+        }
+        Relationships: []
+      }
       journey: {
         Row: {
           avatar_url: string | null
@@ -86,6 +113,7 @@ export type Database = {
           bio: string
           hero_button_link: string
           hero_button_text: string
+          hero_subtitle: string
           id: string
           journey_cta_action: string
           journey_cta_button: string
@@ -99,6 +127,7 @@ export type Database = {
           products_cta_link: string
           products_intro: string
           role: string
+          sites_intro: string
           social_discord: string
           social_email: string
           social_github: string
@@ -109,6 +138,18 @@ export type Database = {
           social_website: string
           social_whatsapp: string
           social_youtube: string
+          tab_inicio_label: string
+          tab_inicio_order: number
+          tab_inicio_visible: boolean
+          tab_produtos_label: string
+          tab_produtos_order: number
+          tab_produtos_visible: boolean
+          tab_sites_label: string
+          tab_sites_order: number
+          tab_sites_visible: boolean
+          tab_trajetoria_label: string
+          tab_trajetoria_order: number
+          tab_trajetoria_visible: boolean
           updated_at: string
         }
         Insert: {
@@ -116,6 +157,7 @@ export type Database = {
           bio?: string
           hero_button_link?: string
           hero_button_text?: string
+          hero_subtitle?: string
           id?: string
           journey_cta_action?: string
           journey_cta_button?: string
@@ -129,6 +171,7 @@ export type Database = {
           products_cta_link?: string
           products_intro?: string
           role?: string
+          sites_intro?: string
           social_discord?: string
           social_email?: string
           social_github?: string
@@ -139,6 +182,18 @@ export type Database = {
           social_website?: string
           social_whatsapp?: string
           social_youtube?: string
+          tab_inicio_label?: string
+          tab_inicio_order?: number
+          tab_inicio_visible?: boolean
+          tab_produtos_label?: string
+          tab_produtos_order?: number
+          tab_produtos_visible?: boolean
+          tab_sites_label?: string
+          tab_sites_order?: number
+          tab_sites_visible?: boolean
+          tab_trajetoria_label?: string
+          tab_trajetoria_order?: number
+          tab_trajetoria_visible?: boolean
           updated_at?: string
         }
         Update: {
@@ -146,6 +201,7 @@ export type Database = {
           bio?: string
           hero_button_link?: string
           hero_button_text?: string
+          hero_subtitle?: string
           id?: string
           journey_cta_action?: string
           journey_cta_button?: string
@@ -159,6 +215,7 @@ export type Database = {
           products_cta_link?: string
           products_intro?: string
           role?: string
+          sites_intro?: string
           social_discord?: string
           social_email?: string
           social_github?: string
@@ -169,7 +226,49 @@ export type Database = {
           social_website?: string
           social_whatsapp?: string
           social_youtube?: string
+          tab_inicio_label?: string
+          tab_inicio_order?: number
+          tab_inicio_visible?: boolean
+          tab_produtos_label?: string
+          tab_produtos_order?: number
+          tab_produtos_visible?: boolean
+          tab_sites_label?: string
+          tab_sites_order?: number
+          tab_sites_visible?: boolean
+          tab_trajetoria_label?: string
+          tab_trajetoria_order?: number
+          tab_trajetoria_visible?: boolean
           updated_at?: string
+        }
+        Relationships: []
+      }
+      sites: {
+        Row: {
+          banner_url: string
+          created_at: string
+          description: string
+          id: string
+          position: number
+          title: string
+          url: string
+        }
+        Insert: {
+          banner_url?: string
+          created_at?: string
+          description?: string
+          id?: string
+          position?: number
+          title?: string
+          url?: string
+        }
+        Update: {
+          banner_url?: string
+          created_at?: string
+          description?: string
+          id?: string
+          position?: number
+          title?: string
+          url?: string
         }
         Relationships: []
       }

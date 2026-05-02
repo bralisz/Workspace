@@ -4,6 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useQueryClient } from "@tanstack/react-query";
 import { useSiteSettings, useProducts, useJourney } from "@/hooks/useSiteData";
+import { useQuery } from "@tanstack/react-query";
 import { Plus, Trash2, LogOut, Save, ArrowUp, ArrowDown } from "lucide-react";
 import { ImageUpload } from "@/components/admin/ImageUpload";
 
@@ -36,14 +37,34 @@ const AdminPanel = () => {
   const { data: settings } = useSiteSettings();
   const { data: products } = useProducts();
   const { data: journey } = useJourney();
+  const { data: sitesData } = useQuery({
+    queryKey: ["sites"],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("sites" as any).select("*").order("position");
+      if (error) throw error;
+      return (data ?? []) as any[];
+    },
+  });
+  const { data: infoData } = useQuery({
+    queryKey: ["info_cards"],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("info_cards" as any).select("*").order("position");
+      if (error) throw error;
+      return (data ?? []) as any[];
+    },
+  });
 
   const [s, setS] = useState<any>(null);
   const [pList, setPList] = useState<any[]>([]);
   const [jList, setJList] = useState<any[]>([]);
+  const [siteList, setSiteList] = useState<any[]>([]);
+  const [infoList, setInfoList] = useState<any[]>([]);
 
   useEffect(() => { setS(settings); }, [settings]);
   useEffect(() => { setPList(products ?? []); }, [products]);
   useEffect(() => { setJList(journey ?? []); }, [journey]);
+  useEffect(() => { setSiteList(sitesData ?? []); }, [sitesData]);
+  useEffect(() => { setInfoList(infoData ?? []); }, [infoData]);
 
   useEffect(() => {
     const { data: sub } = supabase.auth.onAuthStateChange((_e, session) => {
@@ -65,6 +86,8 @@ const AdminPanel = () => {
     qc.invalidateQueries({ queryKey: ["site_settings"] });
     qc.invalidateQueries({ queryKey: ["products"] });
     qc.invalidateQueries({ queryKey: ["journey"] });
+    qc.invalidateQueries({ queryKey: ["sites"] });
+    qc.invalidateQueries({ queryKey: ["info_cards"] });
   };
 
   const saveSettings = async () => {
@@ -72,7 +95,9 @@ const AdminPanel = () => {
     const { error } = await supabase.from("site_settings").update({
       name: s.name, role: s.role, bio: s.bio, avatar_url: s.avatar_url,
       hero_button_text: s.hero_button_text, hero_button_link: s.hero_button_link,
+      hero_subtitle: s.hero_subtitle,
       products_intro: s.products_intro, products_cta_link: s.products_cta_link,
+      sites_intro: s.sites_intro,
       journey_intro: s.journey_intro,
       journey_cta_title: s.journey_cta_title, journey_cta_text: s.journey_cta_text,
       journey_cta_button: s.journey_cta_button, journey_cta_action: s.journey_cta_action,
@@ -83,11 +108,49 @@ const AdminPanel = () => {
       social_discord: s.social_discord, social_whatsapp: s.social_whatsapp,
       social_email: s.social_email, social_website: s.social_website,
       particles_enabled: s.particles_enabled, particles_intensity: s.particles_intensity,
+      tab_inicio_label: s.tab_inicio_label, tab_inicio_visible: s.tab_inicio_visible, tab_inicio_order: s.tab_inicio_order,
+      tab_produtos_label: s.tab_produtos_label, tab_produtos_visible: s.tab_produtos_visible, tab_produtos_order: s.tab_produtos_order,
+      tab_sites_label: s.tab_sites_label, tab_sites_visible: s.tab_sites_visible, tab_sites_order: s.tab_sites_order,
+      tab_trajetoria_label: s.tab_trajetoria_label, tab_trajetoria_visible: s.tab_trajetoria_visible, tab_trajetoria_order: s.tab_trajetoria_order,
       updated_at: new Date().toISOString(),
-    }).eq("id", s.id);
+    } as any).eq("id", s.id);
     if (error) return toast.error(error.message);
     toast.success("Configurações salvas"); refresh();
   };
+
+  // Sites CRUD
+  const saveSite = async (it: any) => {
+    const { id, ...rest } = it;
+    const { error } = id?.startsWith("new-")
+      ? await supabase.from("sites" as any).insert({ ...rest })
+      : await supabase.from("sites" as any).update(rest).eq("id", id);
+    if (error) return toast.error(error.message);
+    toast.success("Site salvo"); refresh();
+  };
+  const delSite = async (id: string) => {
+    if (id.startsWith("new-")) { setSiteList(siteList.filter(x => x.id !== id)); return; }
+    const { error } = await supabase.from("sites" as any).delete().eq("id", id);
+    if (error) return toast.error(error.message);
+    toast.success("Removido"); refresh();
+  };
+  const addSite = () => setSiteList([...siteList, { id: `new-${Date.now()}`, title: "Novo site", description: "", banner_url: "", url: "", position: siteList.length }]);
+
+  // Info cards CRUD
+  const saveInfo = async (it: any) => {
+    const { id, ...rest } = it;
+    const { error } = id?.startsWith("new-")
+      ? await supabase.from("info_cards" as any).insert({ ...rest })
+      : await supabase.from("info_cards" as any).update(rest).eq("id", id);
+    if (error) return toast.error(error.message);
+    toast.success("Card salvo"); refresh();
+  };
+  const delInfo = async (id: string) => {
+    if (id.startsWith("new-")) { setInfoList(infoList.filter(x => x.id !== id)); return; }
+    const { error } = await supabase.from("info_cards" as any).delete().eq("id", id);
+    if (error) return toast.error(error.message);
+    toast.success("Removido"); refresh();
+  };
+  const addInfo = () => setInfoList([...infoList, { id: `new-${Date.now()}`, title: "Novo card", description: "", icon: "Sparkles", position: infoList.length }]);
 
   const saveProduct = async (p: any) => {
     const { id, ...rest } = p;
@@ -125,7 +188,7 @@ const AdminPanel = () => {
   const reorderList = async (
     list: any[],
     setter: (l: any[]) => void,
-    table: "products" | "journey",
+    table: "products" | "journey" | "sites" | "info_cards",
     index: number,
     dir: -1 | 1,
   ) => {
@@ -140,7 +203,7 @@ const AdminPanel = () => {
     const toPersist = updated.filter((it) => !String(it.id).startsWith("new-"));
     await Promise.all(
       toPersist.map((it) =>
-        supabase.from(table).update({ position: it.position }).eq("id", it.id),
+        supabase.from(table as any).update({ position: it.position }).eq("id", it.id),
       ),
     );
     refresh();
@@ -175,6 +238,7 @@ const AdminPanel = () => {
             <Field label="Cargo / Descrição curta" value={s.role || ""} onChange={(e: any) => setS({ ...s, role: e.target.value })} />
             <Field label="Texto do botão" value={s.hero_button_text || ""} onChange={(e: any) => setS({ ...s, hero_button_text: e.target.value })} />
             <Field label="Link do botão (vazio = ir para Trajetória)" value={s.hero_button_link || ""} onChange={(e: any) => setS({ ...s, hero_button_link: e.target.value })} />
+            <Field label="Texto abaixo do botão (ex: Sites)" value={s.hero_subtitle || ""} onChange={(e: any) => setS({ ...s, hero_subtitle: e.target.value })} />
           </div>
           <div className="mt-4 grid gap-4 md:grid-cols-[160px_1fr] md:items-start">
             <ImageUpload
@@ -234,6 +298,24 @@ const AdminPanel = () => {
           <h3 className="mb-3 text-sm font-medium text-white/80">Seção Trajetória</h3>
           <Field label="Texto introdutório" value={s.journey_intro || ""} onChange={(e: any) => setS({ ...s, journey_intro: e.target.value })} />
 
+          <div className="neon-divider my-6" />
+          <h3 className="mb-3 text-sm font-medium text-white/80">Seção Sites</h3>
+          <Field label="Texto introdutório" value={s.sites_intro || ""} onChange={(e: any) => setS({ ...s, sites_intro: e.target.value })} />
+
+          <div className="neon-divider my-6" />
+          <h3 className="mb-3 text-sm font-medium text-white/80">Tabs do menu (renomear, ordenar, ocultar)</h3>
+          <div className="space-y-3">
+            {(["produtos","sites","inicio","trajetoria"] as const).map((k) => (
+              <div key={k} className="grid gap-2 rounded-lg border border-white/10 bg-black/30 p-3 md:grid-cols-[1fr_90px_120px]">
+                <Field label={`Nome (${k})`} value={s[`tab_${k}_label`] || ""} onChange={(e: any) => setS({ ...s, [`tab_${k}_label`]: e.target.value })} />
+                <Field label="Ordem" type="number" value={s[`tab_${k}_order`] ?? 0} onChange={(e: any) => setS({ ...s, [`tab_${k}_order`]: Number(e.target.value) })} />
+                <label className="flex items-end gap-2 pb-2">
+                  <input type="checkbox" checked={s[`tab_${k}_visible`] !== false} onChange={(e) => setS({ ...s, [`tab_${k}_visible`]: e.target.checked })} />
+                  <span className="text-xs text-white/70">Visível</span>
+                </label>
+              </div>
+            ))}
+          </div>
           <div className="neon-divider my-6" />
           <h3 className="mb-3 text-sm font-medium text-white/80">Partículas</h3>
           <div className="grid gap-4 md:grid-cols-2">
@@ -352,6 +434,79 @@ const AdminPanel = () => {
               <div className="mt-3 flex gap-2">
                 <button onClick={() => saveJourney(j)} className="btn-neon-mini"><Save className="h-3 w-3" /> Salvar</button>
                 <button onClick={() => delJourney(j.id)} className="btn-neon-mini"><Trash2 className="h-3 w-3" /> Remover</button>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Info Cards (Início) */}
+      <section className="neon-border mb-8 p-6">
+        <div className="mb-4 flex items-center justify-between">
+          <h2 className="text-lg font-medium text-white">Cards de Informação (Início)</h2>
+          <button onClick={addInfo} className="btn-neon-mini"><Plus className="h-3 w-3" /> Novo</button>
+        </div>
+        <p className="mb-4 text-xs text-white/50">Use nomes de ícones do Lucide (ex: Sparkles, Users, Rocket, Heart, Zap, Globe, Code, Palette).</p>
+        <div className="space-y-6">
+          {infoList.map((c, idx) => (
+            <div key={c.id} className="rounded-xl border border-white/10 bg-black/30 p-4">
+              <div className="mb-3 flex items-center justify-between">
+                <span className="text-[11px] uppercase tracking-widest text-white/50">#{idx + 1}</span>
+                <div className="flex gap-1">
+                  <button onClick={() => reorderList(infoList, setInfoList, "info_cards", idx, -1)} disabled={idx === 0}
+                    className="rounded-md border border-white/15 p-1 text-white/70 transition hover:border-white/40 hover:text-white disabled:opacity-30" aria-label="Cima">
+                    <ArrowUp className="h-3.5 w-3.5" /></button>
+                  <button onClick={() => reorderList(infoList, setInfoList, "info_cards", idx, 1)} disabled={idx === infoList.length - 1}
+                    className="rounded-md border border-white/15 p-1 text-white/70 transition hover:border-white/40 hover:text-white disabled:opacity-30" aria-label="Baixo">
+                    <ArrowDown className="h-3.5 w-3.5" /></button>
+                </div>
+              </div>
+              <div className="grid gap-3 md:grid-cols-2">
+                <Field label="Título" value={c.title || ""} onChange={(e: any) => { const a=[...infoList]; a[idx]={...c,title:e.target.value}; setInfoList(a); }} />
+                <Field label="Ícone (lucide)" value={c.icon || ""} onChange={(e: any) => { const a=[...infoList]; a[idx]={...c,icon:e.target.value}; setInfoList(a); }} />
+              </div>
+              <div className="mt-3"><Area label="Descrição" value={c.description || ""} onChange={(e: any) => { const a=[...infoList]; a[idx]={...c,description:e.target.value}; setInfoList(a); }} /></div>
+              <div className="mt-3 flex gap-2">
+                <button onClick={() => saveInfo(c)} className="btn-neon-mini"><Save className="h-3 w-3" /> Salvar</button>
+                <button onClick={() => delInfo(c.id)} className="btn-neon-mini"><Trash2 className="h-3 w-3" /> Remover</button>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Sites */}
+      <section className="neon-border mb-8 p-6">
+        <div className="mb-4 flex items-center justify-between">
+          <h2 className="text-lg font-medium text-white">Sites</h2>
+          <button onClick={addSite} className="btn-neon-mini"><Plus className="h-3 w-3" /> Novo</button>
+        </div>
+        <div className="space-y-6">
+          {siteList.map((it, idx) => (
+            <div key={it.id} className="rounded-xl border border-white/10 bg-black/30 p-4">
+              <div className="mb-3 flex items-center justify-between">
+                <span className="text-[11px] uppercase tracking-widest text-white/50">#{idx + 1}</span>
+                <div className="flex gap-1">
+                  <button onClick={() => reorderList(siteList, setSiteList, "sites", idx, -1)} disabled={idx === 0}
+                    className="rounded-md border border-white/15 p-1 text-white/70 transition hover:border-white/40 hover:text-white disabled:opacity-30" aria-label="Cima">
+                    <ArrowUp className="h-3.5 w-3.5" /></button>
+                  <button onClick={() => reorderList(siteList, setSiteList, "sites", idx, 1)} disabled={idx === siteList.length - 1}
+                    className="rounded-md border border-white/15 p-1 text-white/70 transition hover:border-white/40 hover:text-white disabled:opacity-30" aria-label="Baixo">
+                    <ArrowDown className="h-3.5 w-3.5" /></button>
+                </div>
+              </div>
+              <div className="grid gap-3 md:grid-cols-2">
+                <Field label="Título" value={it.title || ""} onChange={(e: any) => { const a=[...siteList]; a[idx]={...it,title:e.target.value}; setSiteList(a); }} />
+                <Field label="URL do site" value={it.url || ""} onChange={(e: any) => { const a=[...siteList]; a[idx]={...it,url:e.target.value}; setSiteList(a); }} />
+              </div>
+              <div className="mt-3">
+                <ImageUpload label="Banner (opcional)" hint="Recomendado 1400×300" aspect="banner"
+                  value={it.banner_url || ""} onChange={(url) => { const a=[...siteList]; a[idx]={...it,banner_url:url}; setSiteList(a); }} />
+              </div>
+              <div className="mt-3"><Area label="Descrição" value={it.description || ""} onChange={(e: any) => { const a=[...siteList]; a[idx]={...it,description:e.target.value}; setSiteList(a); }} /></div>
+              <div className="mt-3 flex gap-2">
+                <button onClick={() => saveSite(it)} className="btn-neon-mini"><Save className="h-3 w-3" /> Salvar</button>
+                <button onClick={() => delSite(it.id)} className="btn-neon-mini"><Trash2 className="h-3 w-3" /> Remover</button>
               </div>
             </div>
           ))}

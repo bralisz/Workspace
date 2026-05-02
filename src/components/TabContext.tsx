@@ -1,6 +1,6 @@
 import { useState, createContext, useContext, ReactNode } from "react";
 
-export type TabId = "inicio" | "produtos" | "trajetoria";
+export type TabId = "inicio" | "produtos" | "sites" | "trajetoria";
 
 interface TabCtx {
   active: TabId;

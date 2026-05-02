@@ -23,8 +23,18 @@ export const Particles = ({ enabled = true, intensity = 60 }: Props) => {
     if (!ctx) return;
 
     const isMobile = window.matchMedia("(max-width: 768px)").matches;
-    const factor = isMobile ? 0.4 : 1;
-    const maxParticles = Math.round((intensity / 100) * 180 * factor) + 20;
+    const isTablet = window.matchMedia("(max-width: 1024px)").matches;
+    // hardware hints
+    const cores = (navigator as any).hardwareConcurrency || 4;
+    const memory = (navigator as any).deviceMemory || 4;
+    const lowEnd = cores <= 4 || memory <= 2;
+    let factor = 1;
+    if (isMobile) factor = lowEnd ? 0.18 : 0.32;
+    else if (isTablet) factor = lowEnd ? 0.45 : 0.65;
+    else if (lowEnd) factor = 0.7;
+    const maxParticles = Math.round((intensity / 100) * 180 * factor) + (isMobile ? 8 : 20);
+    const trailChance = isMobile ? 0.25 : 0.6;
+    const glowEnabled = !isMobile || !lowEnd;
 
     const resize = () => {
       canvas.width = window.innerWidth * window.devicePixelRatio;
@@ -63,9 +73,9 @@ export const Particles = ({ enabled = true, intensity = 60 }: Props) => {
       const isJourney = !!target?.closest('#trajetoria');
       mouse.current.intense = isJourney ? 1 : 0;
       // Spawn trail
-      if (Math.random() < 0.6) spawn(e.clientX + (Math.random() - 0.5) * 6, e.clientY + (Math.random() - 0.5) * 6, 1);
+      if (Math.random() < trailChance) spawn(e.clientX + (Math.random() - 0.5) * 6, e.clientY + (Math.random() - 0.5) * 6, 1);
     };
-    const onClick = (e: MouseEvent) => spawn(e.clientX, e.clientY, 18, true);
+    const onClick = (e: MouseEvent) => spawn(e.clientX, e.clientY, isMobile ? 8 : 18, true);
 
     window.addEventListener("mousemove", onMove);
     window.addEventListener("click", onClick);
@@ -105,8 +115,10 @@ export const Particles = ({ enabled = true, intensity = 60 }: Props) => {
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.size * glow * intensityBoost, 0, Math.PI * 2);
         ctx.fillStyle = `rgba(255,255,255,${alpha})`;
-        ctx.shadowColor = "rgba(255,255,255,0.9)";
-        ctx.shadowBlur = 10 * glow * intensityBoost;
+        if (glowEnabled) {
+          ctx.shadowColor = "rgba(255,255,255,0.9)";
+          ctx.shadowBlur = 10 * glow * intensityBoost;
+        }
         ctx.fill();
       }
       ctx.shadowBlur = 0;

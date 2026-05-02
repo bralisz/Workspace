@@ -57,6 +57,11 @@ export const HeroSection = () => {
             {data?.hero_button_text || "Conhecer meu trabalho"}
             <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
           </button>
+          {(data as any)?.hero_subtitle && (
+            <p className="mt-5 text-xs uppercase tracking-[0.4em] text-white/45">
+              {(data as any).hero_subtitle}
+            </p>
+          )}
         </div>
       </div>
     </section>
