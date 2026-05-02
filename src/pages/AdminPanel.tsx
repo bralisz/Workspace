@@ -439,6 +439,79 @@ const AdminPanel = () => {
           ))}
         </div>
       </section>
+
+      {/* Info Cards (Início) */}
+      <section className="neon-border mb-8 p-6">
+        <div className="mb-4 flex items-center justify-between">
+          <h2 className="text-lg font-medium text-white">Cards de Informação (Início)</h2>
+          <button onClick={addInfo} className="btn-neon-mini"><Plus className="h-3 w-3" /> Novo</button>
+        </div>
+        <p className="mb-4 text-xs text-white/50">Use nomes de ícones do Lucide (ex: Sparkles, Users, Rocket, Heart, Zap, Globe, Code, Palette).</p>
+        <div className="space-y-6">
+          {infoList.map((c, idx) => (
+            <div key={c.id} className="rounded-xl border border-white/10 bg-black/30 p-4">
+              <div className="mb-3 flex items-center justify-between">
+                <span className="text-[11px] uppercase tracking-widest text-white/50">#{idx + 1}</span>
+                <div className="flex gap-1">
+                  <button onClick={() => reorderList(infoList, setInfoList, "info_cards", idx, -1)} disabled={idx === 0}
+                    className="rounded-md border border-white/15 p-1 text-white/70 transition hover:border-white/40 hover:text-white disabled:opacity-30" aria-label="Cima">
+                    <ArrowUp className="h-3.5 w-3.5" /></button>
+                  <button onClick={() => reorderList(infoList, setInfoList, "info_cards", idx, 1)} disabled={idx === infoList.length - 1}
+                    className="rounded-md border border-white/15 p-1 text-white/70 transition hover:border-white/40 hover:text-white disabled:opacity-30" aria-label="Baixo">
+                    <ArrowDown className="h-3.5 w-3.5" /></button>
+                </div>
+              </div>
+              <div className="grid gap-3 md:grid-cols-2">
+                <Field label="Título" value={c.title || ""} onChange={(e: any) => { const a=[...infoList]; a[idx]={...c,title:e.target.value}; setInfoList(a); }} />
+                <Field label="Ícone (lucide)" value={c.icon || ""} onChange={(e: any) => { const a=[...infoList]; a[idx]={...c,icon:e.target.value}; setInfoList(a); }} />
+              </div>
+              <div className="mt-3"><Area label="Descrição" value={c.description || ""} onChange={(e: any) => { const a=[...infoList]; a[idx]={...c,description:e.target.value}; setInfoList(a); }} /></div>
+              <div className="mt-3 flex gap-2">
+                <button onClick={() => saveInfo(c)} className="btn-neon-mini"><Save className="h-3 w-3" /> Salvar</button>
+                <button onClick={() => delInfo(c.id)} className="btn-neon-mini"><Trash2 className="h-3 w-3" /> Remover</button>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Sites */}
+      <section className="neon-border mb-8 p-6">
+        <div className="mb-4 flex items-center justify-between">
+          <h2 className="text-lg font-medium text-white">Sites</h2>
+          <button onClick={addSite} className="btn-neon-mini"><Plus className="h-3 w-3" /> Novo</button>
+        </div>
+        <div className="space-y-6">
+          {siteList.map((it, idx) => (
+            <div key={it.id} className="rounded-xl border border-white/10 bg-black/30 p-4">
+              <div className="mb-3 flex items-center justify-between">
+                <span className="text-[11px] uppercase tracking-widest text-white/50">#{idx + 1}</span>
+                <div className="flex gap-1">
+                  <button onClick={() => reorderList(siteList, setSiteList, "sites", idx, -1)} disabled={idx === 0}
+                    className="rounded-md border border-white/15 p-1 text-white/70 transition hover:border-white/40 hover:text-white disabled:opacity-30" aria-label="Cima">
+                    <ArrowUp className="h-3.5 w-3.5" /></button>
+                  <button onClick={() => reorderList(siteList, setSiteList, "sites", idx, 1)} disabled={idx === siteList.length - 1}
+                    className="rounded-md border border-white/15 p-1 text-white/70 transition hover:border-white/40 hover:text-white disabled:opacity-30" aria-label="Baixo">
+                    <ArrowDown className="h-3.5 w-3.5" /></button>
+                </div>
+              </div>
+              <div className="grid gap-3 md:grid-cols-2">
+                <Field label="Título" value={it.title || ""} onChange={(e: any) => { const a=[...siteList]; a[idx]={...it,title:e.target.value}; setSiteList(a); }} />
+                <Field label="URL do site" value={it.url || ""} onChange={(e: any) => { const a=[...siteList]; a[idx]={...it,url:e.target.value}; setSiteList(a); }} />
+              </div>
+              <div className="mt-3">
+                <ImageUpload label="Banner (opcional)" hint="Recomendado 1400×300" aspect="banner"
+                  value={it.banner_url || ""} onChange={(url) => { const a=[...siteList]; a[idx]={...it,banner_url:url}; setSiteList(a); }} />
+              </div>
+              <div className="mt-3"><Area label="Descrição" value={it.description || ""} onChange={(e: any) => { const a=[...siteList]; a[idx]={...it,description:e.target.value}; setSiteList(a); }} /></div>
+              <div className="mt-3 flex gap-2">
+                <button onClick={() => saveSite(it)} className="btn-neon-mini"><Save className="h-3 w-3" /> Salvar</button>
+                <button onClick={() => delSite(it.id)} className="btn-neon-mini"><Trash2 className="h-3 w-3" /> Remover</button>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
     </div>
   );
 };
