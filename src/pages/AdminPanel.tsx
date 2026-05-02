@@ -238,6 +238,7 @@ const AdminPanel = () => {
             <Field label="Cargo / Descrição curta" value={s.role || ""} onChange={(e: any) => setS({ ...s, role: e.target.value })} />
             <Field label="Texto do botão" value={s.hero_button_text || ""} onChange={(e: any) => setS({ ...s, hero_button_text: e.target.value })} />
             <Field label="Link do botão (vazio = ir para Trajetória)" value={s.hero_button_link || ""} onChange={(e: any) => setS({ ...s, hero_button_link: e.target.value })} />
+            <Field label="Texto abaixo do botão (ex: Sites)" value={s.hero_subtitle || ""} onChange={(e: any) => setS({ ...s, hero_subtitle: e.target.value })} />
           </div>
           <div className="mt-4 grid gap-4 md:grid-cols-[160px_1fr] md:items-start">
             <ImageUpload
@@ -297,6 +298,24 @@ const AdminPanel = () => {
           <h3 className="mb-3 text-sm font-medium text-white/80">Seção Trajetória</h3>
           <Field label="Texto introdutório" value={s.journey_intro || ""} onChange={(e: any) => setS({ ...s, journey_intro: e.target.value })} />
 
+          <div className="neon-divider my-6" />
+          <h3 className="mb-3 text-sm font-medium text-white/80">Seção Sites</h3>
+          <Field label="Texto introdutório" value={s.sites_intro || ""} onChange={(e: any) => setS({ ...s, sites_intro: e.target.value })} />
+
+          <div className="neon-divider my-6" />
+          <h3 className="mb-3 text-sm font-medium text-white/80">Tabs do menu (renomear, ordenar, ocultar)</h3>
+          <div className="space-y-3">
+            {(["produtos","sites","inicio","trajetoria"] as const).map((k) => (
+              <div key={k} className="grid gap-2 rounded-lg border border-white/10 bg-black/30 p-3 md:grid-cols-[1fr_90px_120px]">
+                <Field label={`Nome (${k})`} value={s[`tab_${k}_label`] || ""} onChange={(e: any) => setS({ ...s, [`tab_${k}_label`]: e.target.value })} />
+                <Field label="Ordem" type="number" value={s[`tab_${k}_order`] ?? 0} onChange={(e: any) => setS({ ...s, [`tab_${k}_order`]: Number(e.target.value) })} />
+                <label className="flex items-end gap-2 pb-2">
+                  <input type="checkbox" checked={s[`tab_${k}_visible`] !== false} onChange={(e) => setS({ ...s, [`tab_${k}_visible`]: e.target.checked })} />
+                  <span className="text-xs text-white/70">Visível</span>
+                </label>
+              </div>
+            ))}
+          </div>
           <div className="neon-divider my-6" />
           <h3 className="mb-3 text-sm font-medium text-white/80">Partículas</h3>
           <div className="grid gap-4 md:grid-cols-2">
