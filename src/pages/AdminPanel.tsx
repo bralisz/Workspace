@@ -86,6 +86,8 @@ const AdminPanel = () => {
     qc.invalidateQueries({ queryKey: ["site_settings"] });
     qc.invalidateQueries({ queryKey: ["products"] });
     qc.invalidateQueries({ queryKey: ["journey"] });
+    qc.invalidateQueries({ queryKey: ["sites"] });
+    qc.invalidateQueries({ queryKey: ["info_cards"] });
   };
 
   const saveSettings = async () => {
@@ -93,7 +95,9 @@ const AdminPanel = () => {
     const { error } = await supabase.from("site_settings").update({
       name: s.name, role: s.role, bio: s.bio, avatar_url: s.avatar_url,
       hero_button_text: s.hero_button_text, hero_button_link: s.hero_button_link,
+      hero_subtitle: s.hero_subtitle,
       products_intro: s.products_intro, products_cta_link: s.products_cta_link,
+      sites_intro: s.sites_intro,
       journey_intro: s.journey_intro,
       journey_cta_title: s.journey_cta_title, journey_cta_text: s.journey_cta_text,
       journey_cta_button: s.journey_cta_button, journey_cta_action: s.journey_cta_action,
@@ -104,11 +108,49 @@ const AdminPanel = () => {
       social_discord: s.social_discord, social_whatsapp: s.social_whatsapp,
       social_email: s.social_email, social_website: s.social_website,
       particles_enabled: s.particles_enabled, particles_intensity: s.particles_intensity,
+      tab_inicio_label: s.tab_inicio_label, tab_inicio_visible: s.tab_inicio_visible, tab_inicio_order: s.tab_inicio_order,
+      tab_produtos_label: s.tab_produtos_label, tab_produtos_visible: s.tab_produtos_visible, tab_produtos_order: s.tab_produtos_order,
+      tab_sites_label: s.tab_sites_label, tab_sites_visible: s.tab_sites_visible, tab_sites_order: s.tab_sites_order,
+      tab_trajetoria_label: s.tab_trajetoria_label, tab_trajetoria_visible: s.tab_trajetoria_visible, tab_trajetoria_order: s.tab_trajetoria_order,
       updated_at: new Date().toISOString(),
-    }).eq("id", s.id);
+    } as any).eq("id", s.id);
     if (error) return toast.error(error.message);
     toast.success("Configurações salvas"); refresh();
   };
+
+  // Sites CRUD
+  const saveSite = async (it: any) => {
+    const { id, ...rest } = it;
+    const { error } = id?.startsWith("new-")
+      ? await supabase.from("sites" as any).insert({ ...rest })
+      : await supabase.from("sites" as any).update(rest).eq("id", id);
+    if (error) return toast.error(error.message);
+    toast.success("Site salvo"); refresh();
+  };
+  const delSite = async (id: string) => {
+    if (id.startsWith("new-")) { setSiteList(siteList.filter(x => x.id !== id)); return; }
+    const { error } = await supabase.from("sites" as any).delete().eq("id", id);
+    if (error) return toast.error(error.message);
+    toast.success("Removido"); refresh();
+  };
+  const addSite = () => setSiteList([...siteList, { id: `new-${Date.now()}`, title: "Novo site", description: "", banner_url: "", url: "", position: siteList.length }]);
+
+  // Info cards CRUD
+  const saveInfo = async (it: any) => {
+    const { id, ...rest } = it;
+    const { error } = id?.startsWith("new-")
+      ? await supabase.from("info_cards" as any).insert({ ...rest })
+      : await supabase.from("info_cards" as any).update(rest).eq("id", id);
+    if (error) return toast.error(error.message);
+    toast.success("Card salvo"); refresh();
+  };
+  const delInfo = async (id: string) => {
+    if (id.startsWith("new-")) { setInfoList(infoList.filter(x => x.id !== id)); return; }
+    const { error } = await supabase.from("info_cards" as any).delete().eq("id", id);
+    if (error) return toast.error(error.message);
+    toast.success("Removido"); refresh();
+  };
+  const addInfo = () => setInfoList([...infoList, { id: `new-${Date.now()}`, title: "Novo card", description: "", icon: "Sparkles", position: infoList.length }]);
 
   const saveProduct = async (p: any) => {
     const { id, ...rest } = p;
