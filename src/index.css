@@ -73,30 +73,40 @@
     color: hsl(var(--foreground));
   }
 
-  /* Custom scrollbar — neon purple, slim, glassy */
-  * {
+  /* Minimalist auto-hide scrollbar — neon purple, slim, transparent track */
+  /* Firefox: thin always (can't auto-hide), but very subtle */
+  html {
     scrollbar-width: thin;
-    scrollbar-color: hsl(var(--scroll-accent) / 0.55) transparent;
+    scrollbar-color: hsl(var(--scroll-accent) / 0.35) transparent;
   }
-  *::-webkit-scrollbar {
-    width: 8px;
-    height: 8px;
+  /* WebKit: hidden by default, shown via .scrolling class on <html> */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+    background: transparent;
   }
-  *::-webkit-scrollbar-track {
-    background: hsl(var(--scroll-accent) / 0.04);
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb {
+    background: hsl(var(--scroll-accent) / 0.45);
     border-radius: 999px;
+    box-shadow: 0 0 6px hsl(var(--scroll-accent) / 0.35);
+    opacity: 0;
+    transition: opacity 400ms ease, background 250ms ease, width 250ms ease, box-shadow 250ms ease;
   }
-  *::-webkit-scrollbar-thumb {
-    background: linear-gradient(180deg, hsl(var(--scroll-accent) / 0.55), hsl(var(--scroll-accent) / 0.35));
-    border-radius: 999px;
-    box-shadow: 0 0 8px hsl(var(--scroll-accent) / 0.45), inset 0 0 0 1px hsl(var(--scroll-accent) / 0.5);
-    transition: background 0.3s ease, box-shadow 0.3s ease;
+  html.scrolling ::-webkit-scrollbar-thumb {
+    opacity: 1;
   }
-  *::-webkit-scrollbar-thumb:hover {
-    background: linear-gradient(180deg, hsl(var(--scroll-accent) / 0.85), hsl(var(--scroll-accent) / 0.55));
-    box-shadow: 0 0 14px hsl(var(--scroll-accent) / 0.7);
+  ::-webkit-scrollbar-thumb:hover {
+    background: hsl(var(--scroll-accent) / 0.75);
+    box-shadow: 0 0 12px hsl(var(--scroll-accent) / 0.6);
   }
-  *::-webkit-scrollbar-corner { background: transparent; }
+  ::-webkit-scrollbar-corner { background: transparent; }
+
+  /* Hide google translate UI completely */
+  .skiptranslate, #goog-gt-tt, .goog-te-banner-frame, .goog-te-gadget,
+  .goog-logo-link, .goog-te-balloon-frame { display: none !important; }
+  body { top: 0 !important; }
+  font[style*="background-color: rgb(255, 255, 153)"] { background: transparent !important; box-shadow: none !important; }
 }
 
 @layer components {
