@@ -1,41 +1,57 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useTab, TabId } from "@/components/TabContext";
+import { useSiteSettings } from "@/hooks/useSiteData";
 
-const links: { id: TabId; label: string }[] = [
-  { id: "inicio", label: "Início" },
-  { id: "produtos", label: "Produtos" },
-  { id: "trajetoria", label: "Minha Trajetória" },
+type TabDef = { id: TabId; label: string; order: number; align: "left" | "center" | "right" };
+
+const FALLBACK: TabDef[] = [
+  { id: "produtos", label: "Produtos", order: 0, align: "left" },
+  { id: "inicio", label: "Início", order: 1, align: "center" },
+  { id: "sites", label: "Sites", order: 2, align: "left" },
+  { id: "trajetoria", label: "Minha Trajetória", order: 3, align: "right" },
 ];
+
+const buildTabs = (s: any): TabDef[] => {
+  if (!s) return FALLBACK;
+  const all = [
+    { id: "produtos" as TabId, label: s.tab_produtos_label || "Produtos", order: s.tab_produtos_order ?? 0, visible: s.tab_produtos_visible !== false, align: "left" as const },
+    { id: "sites" as TabId, label: s.tab_sites_label || "Sites", order: s.tab_sites_order ?? 2, visible: s.tab_sites_visible !== false, align: "left" as const },
+    { id: "inicio" as TabId, label: s.tab_inicio_label || "Início", order: s.tab_inicio_order ?? 1, visible: s.tab_inicio_visible !== false, align: "center" as const },
+    { id: "trajetoria" as TabId, label: s.tab_trajetoria_label || "Minha Trajetória", order: s.tab_trajetoria_order ?? 3, visible: s.tab_trajetoria_visible !== false, align: "right" as const },
+  ];
+  return all.filter(t => t.visible).sort((a, b) => a.order - b.order);
+};
 
 export const SiteNav = () => {
   const { active, setActive } = useTab();
+  const { data: settings } = useSiteSettings();
+  const tabs = buildTabs(settings);
+
   const [open, setOpen] = useState(false);
   const panelRef = useRef<HTMLDivElement>(null);
   const btnRef = useRef<HTMLButtonElement>(null);
 
-  // Refs to each desktop tab to compute the indicator position
   const navRef = useRef<HTMLDivElement>(null);
   const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
-  const [indicator, setIndicator] = useState<{ left: number; width: number }>({ left: 0, width: 0 });
+  const [indicator, setIndicator] = useState<{ left: number; opacity: number }>({ left: 0, opacity: 0 });
 
   const recalc = () => {
     const el = tabRefs.current[active];
     const wrap = navRef.current;
-    if (!el || !wrap) return;
+    if (!el || !wrap) { setIndicator(i => ({ ...i, opacity: 0 })); return; }
     const a = el.getBoundingClientRect();
     const b = wrap.getBoundingClientRect();
-    setIndicator({ left: a.left - b.left + a.width / 2, width: a.width });
+    setIndicator({ left: a.left - b.left + a.width / 2, opacity: 1 });
   };
 
-  useLayoutEffect(() => { recalc(); }, [active]);
+  useLayoutEffect(() => { recalc(); }, [active, tabs.length, settings]);
   useEffect(() => {
     const r = () => recalc();
     window.addEventListener("resize", r);
-    const t = setTimeout(r, 50);
+    const t = setTimeout(r, 60);
     return () => { window.removeEventListener("resize", r); clearTimeout(t); };
   }, []);
 
-  // Close mobile menu on outside click
   useEffect(() => {
     if (!open) return;
     const onDown = (e: MouseEvent) => {
@@ -52,42 +68,57 @@ export const SiteNav = () => {
     };
   }, [open]);
 
+  // If currently active tab gets hidden, switch to first visible
+  useEffect(() => {
+    if (tabs.length && !tabs.find(t => t.id === active)) {
+      setActive(tabs[0].id);
+    }
+  }, [tabs, active, setActive]);
+
   const select = (id: TabId) => {
     setActive(id);
     setOpen(false);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
+  const renderTab = (t: TabDef) => {
+    const isActive = active === t.id;
+    return (
+      <button
+        key={t.id}
+        ref={(el) => (tabRefs.current[t.id] = el)}
+        onClick={() => select(t.id)}
+        data-interactive
+        className={`group relative rounded-full border backdrop-blur-xl transition-all duration-500
+          ${isActive
+            ? "border-white/45 bg-white/[0.08] text-white px-6 py-2.5 text-[12px] font-medium scale-[1.05]"
+            : "border-white/10 bg-white/[0.02] text-white/45 px-5 py-2 text-[11px] font-light hover:border-white/30 hover:text-white/80"}
+          uppercase tracking-[0.3em]`}
+        style={{
+          boxShadow: isActive
+            ? "0 0 0 1px hsl(var(--neon)/0.35), 0 0 24px hsl(var(--neon)/0.3)"
+            : "0 0 0 1px hsl(var(--neon)/0.04)",
+        }}
+      >
+        <span style={isActive ? { textShadow: "0 0 12px hsl(var(--neon)/0.7)" } : undefined}>
+          {t.label}
+        </span>
+      </button>
+    );
+  };
+
+  const left = tabs.filter(t => t.align === "left");
+  const center = tabs.filter(t => t.align === "center");
+  const right = tabs.filter(t => t.align === "right");
+
   return (
     <header className="fixed inset-x-0 top-0 z-50 pointer-events-none">
-      {/* Desktop / md+ : separated transparent pill buttons + external sliding dot */}
-      <div ref={navRef} className="pointer-events-auto hidden md:block w-full pt-6 pb-5">
-        <nav aria-label="Principal" className="relative flex w-full items-center justify-center gap-3 lg:gap-4">
-          {links.map((l) => {
-            const isActive = active === l.id;
-            return (
-              <button
-                key={l.id}
-                ref={(el) => (tabRefs.current[l.id] = el)}
-                onClick={() => select(l.id)}
-                data-interactive
-                className={`group relative rounded-full border px-5 py-2 text-[11px] uppercase tracking-[0.3em] backdrop-blur-xl transition-all duration-300
-                  ${isActive
-                    ? "border-white/40 bg-white/[0.06] text-white"
-                    : "border-white/10 bg-white/[0.02] text-white/55 hover:border-white/30 hover:bg-white/[0.05] hover:text-white"
-                  }`}
-                style={{
-                  boxShadow: isActive
-                    ? "0 0 0 1px hsl(var(--neon)/0.25), 0 0 18px hsl(var(--neon)/0.25)"
-                    : "0 0 0 1px hsl(var(--neon)/0.04)",
-                }}
-              >
-                <span style={isActive ? { textShadow: "0 0 10px hsl(var(--neon)/0.55)" } : undefined}>
-                  {l.label}
-                </span>
-              </button>
-            );
-          })}
+      {/* Desktop / md+ : left / center / right distribution + external sliding dot */}
+      <div ref={navRef} className="pointer-events-auto hidden md:block w-full pt-6 pb-5 px-6">
+        <nav aria-label="Principal" className="relative grid w-full grid-cols-3 items-center">
+          <div className="flex items-center justify-start gap-3">{left.map(renderTab)}</div>
+          <div className="flex items-center justify-center gap-3">{center.map(renderTab)}</div>
+          <div className="flex items-center justify-end gap-3">{right.map(renderTab)}</div>
 
           {/* External sliding indicator dot — sits BELOW the active tab */}
           <span
@@ -96,8 +127,8 @@ export const SiteNav = () => {
             style={{
               left: indicator.left,
               transform: "translateX(-50%)",
-              transition: "left 500ms cubic-bezier(0.22,1,0.36,1), opacity 300ms ease",
-              opacity: indicator.width ? 1 : 0,
+              transition: "left 550ms cubic-bezier(0.22,1,0.36,1), opacity 300ms ease",
+              opacity: indicator.opacity,
               boxShadow: "0 0 10px hsl(var(--neon)), 0 0 22px hsl(var(--neon)/0.55)",
             }}
           />
@@ -116,26 +147,10 @@ export const SiteNav = () => {
           data-interactive
         >
           <span
-            className="pointer-events-none absolute inset-0 rounded-full"
-            style={{
-              boxShadow: open ? "0 0 0 6px hsl(var(--neon)/0.05), 0 0 0 14px hsl(var(--neon)/0.03)" : "none",
-              transition: "box-shadow 600ms ease",
-            }}
-          />
-          <span
             className="relative block h-1.5 w-1.5 rounded-full bg-white transition-all duration-500"
             style={{
               boxShadow: "0 0 10px hsl(var(--neon)), 0 0 22px hsl(var(--neon)/0.6)",
               transform: open ? "scale(1.6)" : "scale(1)",
-              opacity: open ? 0.95 : 1,
-            }}
-          />
-          <span
-            aria-hidden
-            className="pointer-events-none absolute inset-0 rounded-full border border-white/40"
-            style={{
-              opacity: open ? 0 : 0,
-              animation: open ? "ring-expand 700ms ease-out" : undefined,
             }}
           />
         </button>
@@ -151,16 +166,16 @@ export const SiteNav = () => {
               opacity: open ? 1 : 0,
               transform: open ? "translateY(0) scale(1)" : "translateY(-10px) scale(0.92)",
               boxShadow: "0 0 0 1px hsl(var(--neon)/0.1), 0 0 30px hsl(var(--neon)/0.18), 0 20px 60px -10px rgba(0,0,0,0.6)",
-              minWidth: "220px",
+              minWidth: "240px",
             }}
           >
             <ul className="flex flex-col">
-              {links.map((l, i) => {
-                const isActive = active === l.id;
+              {tabs.map((t, i) => {
+                const isActive = active === t.id;
                 return (
-                  <li key={l.id}>
+                  <li key={t.id}>
                     <button
-                      onClick={() => select(l.id)}
+                      onClick={() => select(t.id)}
                       className="group relative w-full rounded-xl px-4 py-3 text-left text-sm tracking-[0.2em] uppercase text-white/70 transition-all duration-300 hover:bg-white/5 hover:text-white"
                       style={{
                         opacity: open ? 1 : 0,
@@ -177,7 +192,7 @@ export const SiteNav = () => {
                         }}
                       />
                       <span style={isActive ? { textShadow: "0 0 10px hsl(var(--neon)/0.55)" } : undefined}>
-                        {l.label}
+                        {t.label}
                       </span>
                     </button>
                   </li>
