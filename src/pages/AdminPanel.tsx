@@ -37,14 +37,34 @@ const AdminPanel = () => {
   const { data: settings } = useSiteSettings();
   const { data: products } = useProducts();
   const { data: journey } = useJourney();
+  const { data: sitesData } = useQuery({
+    queryKey: ["sites"],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("sites" as any).select("*").order("position");
+      if (error) throw error;
+      return (data ?? []) as any[];
+    },
+  });
+  const { data: infoData } = useQuery({
+    queryKey: ["info_cards"],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("info_cards" as any).select("*").order("position");
+      if (error) throw error;
+      return (data ?? []) as any[];
+    },
+  });
 
   const [s, setS] = useState<any>(null);
   const [pList, setPList] = useState<any[]>([]);
   const [jList, setJList] = useState<any[]>([]);
+  const [siteList, setSiteList] = useState<any[]>([]);
+  const [infoList, setInfoList] = useState<any[]>([]);
 
   useEffect(() => { setS(settings); }, [settings]);
   useEffect(() => { setPList(products ?? []); }, [products]);
   useEffect(() => { setJList(journey ?? []); }, [journey]);
+  useEffect(() => { setSiteList(sitesData ?? []); }, [sitesData]);
+  useEffect(() => { setInfoList(infoData ?? []); }, [infoData]);
 
   useEffect(() => {
     const { data: sub } = supabase.auth.onAuthStateChange((_e, session) => {
