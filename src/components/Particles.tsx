@@ -23,8 +23,18 @@ export const Particles = ({ enabled = true, intensity = 60 }: Props) => {
     if (!ctx) return;
 
     const isMobile = window.matchMedia("(max-width: 768px)").matches;
-    const factor = isMobile ? 0.4 : 1;
-    const maxParticles = Math.round((intensity / 100) * 180 * factor) + 20;
+    const isTablet = window.matchMedia("(max-width: 1024px)").matches;
+    // hardware hints
+    const cores = (navigator as any).hardwareConcurrency || 4;
+    const memory = (navigator as any).deviceMemory || 4;
+    const lowEnd = cores <= 4 || memory <= 2;
+    let factor = 1;
+    if (isMobile) factor = lowEnd ? 0.18 : 0.32;
+    else if (isTablet) factor = lowEnd ? 0.45 : 0.65;
+    else if (lowEnd) factor = 0.7;
+    const maxParticles = Math.round((intensity / 100) * 180 * factor) + (isMobile ? 8 : 20);
+    const trailChance = isMobile ? 0.25 : 0.6;
+    const glowEnabled = !isMobile || !lowEnd;
 
     const resize = () => {
       canvas.width = window.innerWidth * window.devicePixelRatio;
