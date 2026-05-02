@@ -73,9 +73,9 @@ export const Particles = ({ enabled = true, intensity = 60 }: Props) => {
       const isJourney = !!target?.closest('#trajetoria');
       mouse.current.intense = isJourney ? 1 : 0;
       // Spawn trail
-      if (Math.random() < 0.6) spawn(e.clientX + (Math.random() - 0.5) * 6, e.clientY + (Math.random() - 0.5) * 6, 1);
+      if (Math.random() < trailChance) spawn(e.clientX + (Math.random() - 0.5) * 6, e.clientY + (Math.random() - 0.5) * 6, 1);
     };
-    const onClick = (e: MouseEvent) => spawn(e.clientX, e.clientY, 18, true);
+    const onClick = (e: MouseEvent) => spawn(e.clientX, e.clientY, isMobile ? 8 : 18, true);
 
     window.addEventListener("mousemove", onMove);
     window.addEventListener("click", onClick);
@@ -115,8 +115,10 @@ export const Particles = ({ enabled = true, intensity = 60 }: Props) => {
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.size * glow * intensityBoost, 0, Math.PI * 2);
         ctx.fillStyle = `rgba(255,255,255,${alpha})`;
-        ctx.shadowColor = "rgba(255,255,255,0.9)";
-        ctx.shadowBlur = 10 * glow * intensityBoost;
+        if (glowEnabled) {
+          ctx.shadowColor = "rgba(255,255,255,0.9)";
+          ctx.shadowBlur = 10 * glow * intensityBoost;
+        }
         ctx.fill();
       }
       ctx.shadowBlur = 0;
