@@ -118,15 +118,12 @@ export const SiteNav = () => {
           <div className="flex items-center justify-center gap-3">{center.map(renderTab)}</div>
           <div className="flex items-center justify-end gap-3">{right.map(renderTab)}</div>
 
-          {/* External sliding indicator dot — sits BELOW the active tab */}
+          {/* Sliding indicator dot — fixed at horizontal center of the nav */}
           <span
             aria-hidden
-            className="pointer-events-none absolute -bottom-3 h-1.5 w-1.5 rounded-full bg-white"
+            className="pointer-events-none absolute -bottom-3 left-1/2 h-1.5 w-1.5 rounded-full bg-white"
             style={{
-              left: indicator.left,
               transform: "translateX(-50%)",
-              transition: "left 550ms cubic-bezier(0.22,1,0.36,1), opacity 300ms ease",
-              opacity: indicator.opacity,
               boxShadow: "0 0 10px hsl(var(--neon)), 0 0 22px hsl(var(--neon)/0.55)",
             }}
           />
