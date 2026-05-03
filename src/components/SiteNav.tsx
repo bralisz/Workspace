@@ -7,17 +7,15 @@ type TabDef = { id: TabId; label: string; order: number; align: "left" | "center
 const FALLBACK: TabDef[] = [
   { id: "produtos", label: "Produtos", order: 0, align: "left" },
   { id: "inicio", label: "Início", order: 1, align: "center" },
-  { id: "sites", label: "Sites", order: 2, align: "left" },
-  { id: "trajetoria", label: "Minha Trajetória", order: 3, align: "right" },
+  { id: "trajetoria", label: "Minha Trajetória", order: 2, align: "right" },
 ];
 
 const buildTabs = (s: any): TabDef[] => {
   if (!s) return FALLBACK;
   const all = [
     { id: "produtos" as TabId, label: s.tab_produtos_label || "Produtos", order: s.tab_produtos_order ?? 0, visible: s.tab_produtos_visible !== false, align: "left" as const },
-    { id: "sites" as TabId, label: s.tab_sites_label || "Sites", order: s.tab_sites_order ?? 2, visible: s.tab_sites_visible !== false, align: "left" as const },
     { id: "inicio" as TabId, label: s.tab_inicio_label || "Início", order: s.tab_inicio_order ?? 1, visible: s.tab_inicio_visible !== false, align: "center" as const },
-    { id: "trajetoria" as TabId, label: s.tab_trajetoria_label || "Minha Trajetória", order: s.tab_trajetoria_order ?? 3, visible: s.tab_trajetoria_visible !== false, align: "right" as const },
+    { id: "trajetoria" as TabId, label: s.tab_trajetoria_label || "Minha Trajetória", order: s.tab_trajetoria_order ?? 2, visible: s.tab_trajetoria_visible !== false, align: "right" as const },
   ];
   return all.filter(t => t.visible).sort((a, b) => a.order - b.order);
 };
