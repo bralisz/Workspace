@@ -20,8 +20,12 @@ const TabContent = () => {
           <InfoCards />
         </>
       )}
-      {active === "produtos" && <ProductsSection />}
-      {active === "sites" && <SitesSection />}
+      {active === "produtos" && (
+        <>
+          <ProductsSection />
+          <SitesSection />
+        </>
+      )}
       {active === "trajetoria" && <JourneySection />}
     </main>
   );
