@@ -7,17 +7,15 @@ type TabDef = { id: TabId; label: string; order: number; align: "left" | "center
 const FALLBACK: TabDef[] = [
   { id: "produtos", label: "Produtos", order: 0, align: "left" },
   { id: "inicio", label: "Início", order: 1, align: "center" },
-  { id: "sites", label: "Sites", order: 2, align: "left" },
-  { id: "trajetoria", label: "Minha Trajetória", order: 3, align: "right" },
+  { id: "trajetoria", label: "Minha Trajetória", order: 2, align: "right" },
 ];
 
 const buildTabs = (s: any): TabDef[] => {
   if (!s) return FALLBACK;
   const all = [
     { id: "produtos" as TabId, label: s.tab_produtos_label || "Produtos", order: s.tab_produtos_order ?? 0, visible: s.tab_produtos_visible !== false, align: "left" as const },
-    { id: "sites" as TabId, label: s.tab_sites_label || "Sites", order: s.tab_sites_order ?? 2, visible: s.tab_sites_visible !== false, align: "left" as const },
     { id: "inicio" as TabId, label: s.tab_inicio_label || "Início", order: s.tab_inicio_order ?? 1, visible: s.tab_inicio_visible !== false, align: "center" as const },
-    { id: "trajetoria" as TabId, label: s.tab_trajetoria_label || "Minha Trajetória", order: s.tab_trajetoria_order ?? 3, visible: s.tab_trajetoria_visible !== false, align: "right" as const },
+    { id: "trajetoria" as TabId, label: s.tab_trajetoria_label || "Minha Trajetória", order: s.tab_trajetoria_order ?? 2, visible: s.tab_trajetoria_visible !== false, align: "right" as const },
   ];
   return all.filter(t => t.visible).sort((a, b) => a.order - b.order);
 };
@@ -120,15 +118,12 @@ export const SiteNav = () => {
           <div className="flex items-center justify-center gap-3">{center.map(renderTab)}</div>
           <div className="flex items-center justify-end gap-3">{right.map(renderTab)}</div>
 
-          {/* External sliding indicator dot — sits BELOW the active tab */}
+          {/* Sliding indicator dot — fixed at horizontal center of the nav */}
           <span
             aria-hidden
-            className="pointer-events-none absolute -bottom-3 h-1.5 w-1.5 rounded-full bg-white"
+            className="pointer-events-none absolute -bottom-3 left-1/2 h-1.5 w-1.5 rounded-full bg-white"
             style={{
-              left: indicator.left,
               transform: "translateX(-50%)",
-              transition: "left 550ms cubic-bezier(0.22,1,0.36,1), opacity 300ms ease",
-              opacity: indicator.opacity,
               boxShadow: "0 0 10px hsl(var(--neon)), 0 0 22px hsl(var(--neon)/0.55)",
             }}
           />
