@@ -19,34 +19,52 @@ export const Particles = ({ enabled = true, intensity = 60 }: Props) => {
     if (!enabled) return;
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const ctx = canvas.getContext("2d");
+    const ctx = canvas.getContext("2d", { alpha: true });
     if (!ctx) return;
 
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const isMobile = window.matchMedia("(max-width: 768px)").matches;
     const isTablet = window.matchMedia("(max-width: 1024px)").matches;
+
     // hardware hints
     const cores = (navigator as any).hardwareConcurrency || 4;
     const memory = (navigator as any).deviceMemory || 4;
     const lowEnd = cores <= 4 || memory <= 2;
+    const veryLowEnd = cores <= 2 || memory <= 1;
+
+    // base capability factor
     let factor = 1;
-    if (isMobile) factor = lowEnd ? 0.18 : 0.32;
-    else if (isTablet) factor = lowEnd ? 0.45 : 0.65;
-    else if (lowEnd) factor = 0.7;
-    const maxParticles = Math.round((intensity / 100) * 180 * factor) + (isMobile ? 8 : 20);
-    const trailChance = isMobile ? 0.25 : 0.6;
-    const glowEnabled = !isMobile || !lowEnd;
+    if (isMobile) factor = veryLowEnd ? 0.12 : lowEnd ? 0.2 : 0.32;
+    else if (isTablet) factor = lowEnd ? 0.4 : 0.6;
+    else if (lowEnd) factor = 0.65;
+    if (reduceMotion) factor *= 0.4;
+
+    // dynamic quality (auto-adjusts during runtime based on measured FPS)
+    const quality = { value: 1 }; // 0.4 .. 1
+    const getMaxParticles = () =>
+      Math.round((intensity / 100) * 180 * factor * quality.value) + (isMobile ? 6 : 18);
+    const getTrailChance = () => (isMobile ? 0.18 : 0.55) * quality.value;
+    const getGlowEnabled = () => quality.value > 0.6 && (!isMobile || !lowEnd);
+
+    // target FPS — cap based on device
+    const targetFPS = reduceMotion ? 24 : isMobile ? (lowEnd ? 30 : 45) : isTablet ? 50 : 60;
+    const frameBudget = 1000 / targetFPS;
+
+    // capped DPR for perf
+    const dpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2);
 
     const resize = () => {
-      canvas.width = window.innerWidth * window.devicePixelRatio;
-      canvas.height = window.innerHeight * window.devicePixelRatio;
+      canvas.width = window.innerWidth * dpr;
+      canvas.height = window.innerHeight * dpr;
       canvas.style.width = window.innerWidth + "px";
       canvas.style.height = window.innerHeight + "px";
-      ctx.setTransform(window.devicePixelRatio, 0, 0, window.devicePixelRatio, 0, 0);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
     resize();
     window.addEventListener("resize", resize);
 
     const spawn = (x: number, y: number, count: number, burst = false) => {
+      const cap = getMaxParticles();
       for (let i = 0; i < count; i++) {
         const angle = Math.random() * Math.PI * 2;
         const speed = burst ? 2 + Math.random() * 4 : Math.random() * 0.6;
@@ -59,7 +77,7 @@ export const Particles = ({ enabled = true, intensity = 60 }: Props) => {
           size: Math.random() * 1.6 + 0.4,
           boost: burst ? 1.5 : 0,
         });
-        if (particles.current.length > maxParticles) particles.current.shift();
+        if (particles.current.length > cap) particles.current.shift();
       }
     };
 
@@ -72,20 +90,58 @@ export const Particles = ({ enabled = true, intensity = 60 }: Props) => {
       mouse.current.near = isInteractive ? 1 : 0;
       const isJourney = !!target?.closest('#trajetoria');
       mouse.current.intense = isJourney ? 1 : 0;
-      // Spawn trail
-      if (Math.random() < trailChance) spawn(e.clientX + (Math.random() - 0.5) * 6, e.clientY + (Math.random() - 0.5) * 6, 1);
+      if (Math.random() < getTrailChance()) {
+        spawn(e.clientX + (Math.random() - 0.5) * 6, e.clientY + (Math.random() - 0.5) * 6, 1);
+      }
     };
-    const onClick = (e: MouseEvent) => spawn(e.clientX, e.clientY, isMobile ? 8 : 18, true);
+    const onClick = (e: MouseEvent) =>
+      spawn(e.clientX, e.clientY, isMobile ? (lowEnd ? 4 : 8) : 18, true);
 
-    window.addEventListener("mousemove", onMove);
+    window.addEventListener("mousemove", onMove, { passive: true });
     window.addEventListener("click", onClick);
 
-    const tick = () => {
+    // Pause when tab hidden
+    let paused = false;
+    const onVisibility = () => { paused = document.hidden; };
+    document.addEventListener("visibilitychange", onVisibility);
+
+    // adaptive quality sampling
+    let lastFrame = performance.now();
+    let acc = 0, samples = 0, slow = 0;
+
+    const tick = (now: number) => {
+      raf.current = requestAnimationFrame(tick);
+      if (paused) { lastFrame = now; return; }
+
+      const delta = now - lastFrame;
+      if (delta < frameBudget - 1) return; // throttle
+      lastFrame = now;
+
+      // measure
+      acc += delta; samples++;
+      if (samples >= 30) {
+        const avg = acc / samples;
+        if (avg > frameBudget * 1.6) {
+          slow++;
+          if (slow >= 2 && quality.value > 0.4) {
+            quality.value = Math.max(0.4, quality.value - 0.15);
+            // trim excess particles
+            const cap = getMaxParticles();
+            if (particles.current.length > cap) particles.current.length = cap;
+          }
+        } else if (avg < frameBudget * 1.1) {
+          slow = 0;
+          if (quality.value < 1) quality.value = Math.min(1, quality.value + 0.05);
+        }
+        acc = 0; samples = 0;
+      }
+
       const w = window.innerWidth, h = window.innerHeight;
       ctx.clearRect(0, 0, w, h);
 
-      const sinceMove = performance.now() - mouse.current.lastMove;
+      const sinceMove = now - mouse.current.lastMove;
       const damp = sinceMove > 200 ? 0.94 : 0.985;
+      const glowEnabled = getGlowEnabled();
 
       for (let i = particles.current.length - 1; i >= 0; i--) {
         const p = particles.current[i];
@@ -95,7 +151,6 @@ export const Particles = ({ enabled = true, intensity = 60 }: Props) => {
         p.vx *= damp;
         p.vy *= damp;
 
-        // gentle attraction toward mouse
         const dx = mouse.current.x - p.x;
         const dy = mouse.current.y - p.y;
         const dist = Math.hypot(dx, dy);
@@ -118,17 +173,17 @@ export const Particles = ({ enabled = true, intensity = 60 }: Props) => {
         if (glowEnabled) {
           ctx.shadowColor = "rgba(255,255,255,0.9)";
           ctx.shadowBlur = 10 * glow * intensityBoost;
+        } else {
+          ctx.shadowBlur = 0;
         }
         ctx.fill();
       }
       ctx.shadowBlur = 0;
 
-      // ambient spawn
-      if (particles.current.length < maxParticles * 0.5 && Math.random() < 0.3) {
+      const cap = getMaxParticles();
+      if (particles.current.length < cap * 0.5 && Math.random() < 0.3) {
         spawn(Math.random() * w, Math.random() * h, 1);
       }
-
-      raf.current = requestAnimationFrame(tick);
     };
     raf.current = requestAnimationFrame(tick);
 
@@ -136,6 +191,7 @@ export const Particles = ({ enabled = true, intensity = 60 }: Props) => {
       window.removeEventListener("resize", resize);
       window.removeEventListener("mousemove", onMove);
       window.removeEventListener("click", onClick);
+      document.removeEventListener("visibilitychange", onVisibility);
       if (raf.current) cancelAnimationFrame(raf.current);
     };
   }, [enabled, intensity]);
