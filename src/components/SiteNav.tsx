@@ -134,10 +134,10 @@ export const SiteNav = () => {
             aria-hidden
             className="pointer-events-none absolute -bottom-3 h-1.5 w-1.5 rounded-full bg-white"
             style={{
-              left: `${indicator.left}px`,
-              marginLeft: "-3px",
+              left: 0,
+              transform: `translateX(${indicator.left}px) translateX(-50%)`,
               opacity: indicator.opacity,
-              transition: "left 550ms cubic-bezier(0.22, 1, 0.36, 1), opacity 300ms ease",
+              transition: "transform 550ms cubic-bezier(0.22, 1, 0.36, 1), opacity 300ms ease",
               boxShadow: "0 0 10px hsl(var(--neon)), 0 0 22px hsl(var(--neon)/0.55)",
             }}
           />
