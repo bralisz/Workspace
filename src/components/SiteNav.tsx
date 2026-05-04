@@ -46,9 +46,17 @@ export const SiteNav = () => {
   useEffect(() => {
     const r = () => recalc();
     window.addEventListener("resize", r);
-    const t = setTimeout(r, 60);
-    return () => { window.removeEventListener("resize", r); clearTimeout(t); };
-  }, []);
+    const timers = [setTimeout(r, 60), setTimeout(r, 300), setTimeout(r, 600)];
+    const ro = new ResizeObserver(r);
+    if (navRef.current) ro.observe(navRef.current);
+    Object.values(tabRefs.current).forEach(el => el && ro.observe(el));
+    document.fonts?.ready?.then(r).catch(() => {});
+    return () => {
+      window.removeEventListener("resize", r);
+      timers.forEach(clearTimeout);
+      ro.disconnect();
+    };
+  }, [tabs.length]);
 
   useEffect(() => {
     if (!open) return;
