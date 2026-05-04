@@ -30,12 +30,13 @@ export const SiteNav = () => {
   const btnRef = useRef<HTMLButtonElement>(null);
 
   const navRef = useRef<HTMLDivElement>(null);
+  const navInnerRef = useRef<HTMLElement>(null);
   const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const [indicator, setIndicator] = useState<{ left: number; opacity: number }>({ left: 0, opacity: 0 });
 
   const recalc = () => {
     const el = tabRefs.current[active];
-    const wrap = navRef.current;
+    const wrap = navInnerRef.current;
     if (!el || !wrap) { setIndicator(i => ({ ...i, opacity: 0 })); return; }
     const a = el.getBoundingClientRect();
     const b = wrap.getBoundingClientRect();
@@ -121,7 +122,7 @@ export const SiteNav = () => {
     <header className="fixed inset-x-0 top-0 z-50 pointer-events-none">
       {/* Desktop / md+ : left / center / right distribution + external sliding dot */}
       <div ref={navRef} className="pointer-events-auto hidden md:block w-full pt-6 pb-5 px-6">
-        <nav aria-label="Principal" className="relative grid w-full grid-cols-3 items-center">
+        <nav ref={navInnerRef} aria-label="Principal" className="relative grid w-full grid-cols-3 items-center">
           <div className="flex items-center justify-start gap-3">{left.map(renderTab)}</div>
           <div className="flex items-center justify-center gap-3">{center.map(renderTab)}</div>
           <div className="flex items-center justify-end gap-3">{right.map(renderTab)}</div>
