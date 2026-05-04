@@ -30,12 +30,13 @@ export const SiteNav = () => {
   const btnRef = useRef<HTMLButtonElement>(null);
 
   const navRef = useRef<HTMLDivElement>(null);
+  const navInnerRef = useRef<HTMLElement>(null);
   const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const [indicator, setIndicator] = useState<{ left: number; opacity: number }>({ left: 0, opacity: 0 });
 
   const recalc = () => {
     const el = tabRefs.current[active];
-    const wrap = navRef.current;
+    const wrap = navInnerRef.current;
     if (!el || !wrap) { setIndicator(i => ({ ...i, opacity: 0 })); return; }
     const a = el.getBoundingClientRect();
     const b = wrap.getBoundingClientRect();
