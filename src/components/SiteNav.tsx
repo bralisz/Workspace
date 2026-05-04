@@ -86,6 +86,8 @@ export const SiteNav = () => {
     setActive(id);
     setOpen(false);
     window.scrollTo({ top: 0, behavior: "smooth" });
+    requestAnimationFrame(() => recalc());
+    setTimeout(recalc, 200);
   };
 
   const renderTab = (t: TabDef) => {
