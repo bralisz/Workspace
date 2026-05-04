@@ -105,9 +105,31 @@ export const Particles = ({ enabled = true, intensity = 60 }: Props) => {
     const onVisibility = () => { paused = document.hidden; };
     document.addEventListener("visibilitychange", onVisibility);
 
-    // adaptive quality sampling
+    // adaptive quality sampling + low-FPS fallback
     let lastFrame = performance.now();
     let acc = 0, samples = 0, slow = 0;
+
+    // Fallback mode: triggered when FPS stays critically low for a few seconds
+    const FALLBACK_FPS = reduceMotion ? 14 : isMobile ? 22 : 30;
+    const RECOVER_FPS = FALLBACK_FPS + 12;
+    const FALLBACK_HOLD_MS = 2500;
+    const RECOVER_HOLD_MS = 6000;
+    let lowSince = 0;
+    let highSince = 0;
+    const fallback = { active: false, deep: false, frameSkip: 0 };
+
+    const enterFallback = (deep: boolean) => {
+      fallback.active = true;
+      fallback.deep = deep;
+      quality.value = deep ? 0.15 : 0.35;
+      const cap = getMaxParticles();
+      if (particles.current.length > cap) particles.current.length = cap;
+    };
+    const exitFallback = () => {
+      fallback.active = false;
+      fallback.deep = false;
+      quality.value = 0.7;
+    };
 
     const tick = (now: number) => {
       raf.current = requestAnimationFrame(tick);
@@ -117,21 +139,48 @@ export const Particles = ({ enabled = true, intensity = 60 }: Props) => {
       if (delta < frameBudget - 1) return; // throttle
       lastFrame = now;
 
-      // measure
+      // In deep fallback render only every other frame
+      if (fallback.deep) {
+        fallback.frameSkip = (fallback.frameSkip + 1) % 2;
+        if (fallback.frameSkip === 0) return;
+      }
+
       acc += delta; samples++;
+      const instantFPS = 1000 / Math.max(delta, 1);
+
+      // sustained low-FPS detection
+      if (instantFPS < FALLBACK_FPS) {
+        if (!lowSince) lowSince = now;
+        highSince = 0;
+        if (!fallback.active && now - lowSince > FALLBACK_HOLD_MS) {
+          enterFallback(false);
+        } else if (fallback.active && !fallback.deep && now - lowSince > FALLBACK_HOLD_MS * 2) {
+          enterFallback(true);
+        }
+      } else if (instantFPS > RECOVER_FPS) {
+        lowSince = 0;
+        if (fallback.active) {
+          if (!highSince) highSince = now;
+          if (now - highSince > RECOVER_HOLD_MS) exitFallback();
+        } else {
+          highSince = 0;
+        }
+      }
+
       if (samples >= 30) {
         const avg = acc / samples;
-        if (avg > frameBudget * 1.6) {
-          slow++;
-          if (slow >= 2 && quality.value > 0.4) {
-            quality.value = Math.max(0.4, quality.value - 0.15);
-            // trim excess particles
-            const cap = getMaxParticles();
-            if (particles.current.length > cap) particles.current.length = cap;
+        if (!fallback.active) {
+          if (avg > frameBudget * 1.6) {
+            slow++;
+            if (slow >= 2 && quality.value > 0.4) {
+              quality.value = Math.max(0.4, quality.value - 0.15);
+              const cap = getMaxParticles();
+              if (particles.current.length > cap) particles.current.length = cap;
+            }
+          } else if (avg < frameBudget * 1.1) {
+            slow = 0;
+            if (quality.value < 1) quality.value = Math.min(1, quality.value + 0.05);
           }
-        } else if (avg < frameBudget * 1.1) {
-          slow = 0;
-          if (quality.value < 1) quality.value = Math.min(1, quality.value + 0.05);
         }
         acc = 0; samples = 0;
       }
