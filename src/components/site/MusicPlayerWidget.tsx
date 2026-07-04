@@ -1,0 +1,360 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Play, Pause, SkipBack, SkipForward, Music2 } from "lucide-react";
+import { motion } from "framer-motion";
+import { useT } from "@/lib/i18n";
+import { usePublicTracks, type MusicTrack } from "@/features/music/usePublicTracks";
+import trackAsset from "@/assets/track.mp3.asset.json";
+import coverAsset from "@/assets/album-cover.png.asset.json";
+
+const FALLBACK_TRACK: MusicTrack = {
+  id: "fallback",
+  title: "Untitled",
+  artist: "Miguel",
+  cover_url: coverAsset.url,
+  track_url: trackAsset.url,
+  external_link: null,
+  display_order: 0,
+  is_active: true,
+};
+
+function fmt(s: number) {
+  if (!isFinite(s) || s < 0) return "0:00";
+  const m = Math.floor(s / 60);
+  const sec = Math.floor(s % 60).toString().padStart(2, "0");
+  return `${m}:${sec}`;
+}
+
+export function MusicPlayerWidget() {
+  const t = useT();
+  const query = usePublicTracks();
+  const tracks = useMemo<MusicTrack[]>(() => {
+    const list = query.data ?? [];
+    return list.length > 0 ? list : [FALLBACK_TRACK];
+  }, [query.data]);
+
+  const [index, setIndex] = useState(0);
+  const [playing, setPlaying] = useState(false);
+  const [current, setCurrent] = useState(0);
+  const [duration, setDuration] = useState(0);
+  const [dragging, setDragging] = useState(false);
+  const [dragPct, setDragPct] = useState<number | null>(null);
+  const [swapping, setSwapping] = useState(false);
+
+  const audioRef = useRef<HTMLAudioElement>(null);
+  const progressRef = useRef<HTMLDivElement>(null);
+  const wantPlayRef = useRef(false);
+
+  useEffect(() => {
+    if (index >= tracks.length) setIndex(0);
+  }, [tracks.length, index]);
+
+  const track = tracks[Math.min(index, tracks.length - 1)] ?? FALLBACK_TRACK;
+
+  useEffect(() => {
+    const a = audioRef.current;
+    if (!a) return;
+    const onTime = () => setCurrent(a.currentTime);
+    const onMeta = () => setDuration(a.duration || 0);
+    const onEnd = () => {
+      setIndex((i) => (i + 1) % tracks.length);
+      wantPlayRef.current = true;
+    };
+    a.addEventListener("timeupdate", onTime);
+    a.addEventListener("loadedmetadata", onMeta);
+    a.addEventListener("ended", onEnd);
+    return () => {
+      a.removeEventListener("timeupdate", onTime);
+      a.removeEventListener("loadedmetadata", onMeta);
+      a.removeEventListener("ended", onEnd);
+    };
+  }, [tracks.length]);
+
+  useEffect(() => {
+    const a = audioRef.current;
+    if (!a) return;
+    setCurrent(0);
+    setDuration(0);
+    setSwapping(true);
+    const swapTimer = setTimeout(() => setSwapping(false), 420);
+    if (wantPlayRef.current) {
+      const p = setTimeout(() => {
+        a.play().then(() => setPlaying(true)).catch(() => setPlaying(false));
+        wantPlayRef.current = false;
+      }, 140);
+      return () => { clearTimeout(p); clearTimeout(swapTimer); };
+    }
+    return () => clearTimeout(swapTimer);
+  }, [track.id]);
+
+  const toggle = useCallback(() => {
+    const a = audioRef.current;
+    if (!a) return;
+    if (a.paused) {
+      a.play().then(() => setPlaying(true)).catch(() => setPlaying(false));
+    } else {
+      a.pause();
+      setPlaying(false);
+    }
+  }, []);
+
+  const prev = useCallback(() => {
+    if (tracks.length <= 1) {
+      const a = audioRef.current;
+      if (a) { a.currentTime = 0; setCurrent(0); }
+      return;
+    }
+    wantPlayRef.current = playing;
+    setIndex((i) => (i - 1 + tracks.length) % tracks.length);
+  }, [tracks.length, playing]);
+
+  const next = useCallback(() => {
+    if (tracks.length <= 1) {
+      const a = audioRef.current;
+      if (a) { a.currentTime = 0; setCurrent(0); }
+      return;
+    }
+    wantPlayRef.current = playing;
+    setIndex((i) => (i + 1) % tracks.length);
+  }, [tracks.length, playing]);
+
+  const pctFromEvent = (clientX: number): number => {
+    const el = progressRef.current;
+    if (!el) return 0;
+    const r = el.getBoundingClientRect();
+    return Math.min(1, Math.max(0, (clientX - r.left) / r.width));
+  };
+  const commitSeek = (pct: number) => {
+    const a = audioRef.current;
+    if (!a || !a.duration || !isFinite(a.duration)) return;
+    a.currentTime = pct * a.duration;
+    setCurrent(a.currentTime);
+  };
+  const onProgressPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    (e.target as Element).setPointerCapture?.(e.pointerId);
+    setDragging(true);
+    const p = pctFromEvent(e.clientX);
+    setDragPct(p);
+    commitSeek(p);
+  };
+  const onProgressPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!dragging) return;
+    const p = pctFromEvent(e.clientX);
+    setDragPct(p);
+    commitSeek(p);
+  };
+  const onProgressPointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!dragging) return;
+    (e.target as Element).releasePointerCapture?.(e.pointerId);
+    setDragging(false);
+    setDragPct(null);
+  };
+
+  const progress = dragPct != null
+    ? dragPct * 100
+    : (duration ? (current / duration) * 100 : 0);
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.7, delay: 0.4, ease: [0.16, 1, 0.3, 1] }}
+      className="fixed z-40 bottom-4 right-4 hidden lg:flex flex-row items-end gap-2 select-none pointer-events-none"
+    >
+      <audio ref={audioRef} src={track.track_url} preload="metadata" />
+
+      {/* 3D floating album cover — outside the player, on the LEFT */}
+      <CoverArt3D
+        src={track.cover_url}
+        alt={track.title}
+        href={track.external_link || undefined}
+        swapping={swapping}
+      />
+
+      {/* Ultra-minimal dark glass mini player — on the RIGHT */}
+      <div className="pointer-events-auto music-mini rounded-lg px-2.5 py-2 flex flex-col gap-1.5" style={{ width: 158 }}>
+        {/* transport */}
+        <div className="flex items-center justify-center gap-1.5">
+          <button
+            type="button"
+            onClick={prev}
+            className="mini-btn w-6 h-6"
+            title={t("player.prev") || "Anterior"}
+            aria-label="Anterior"
+          >
+            <SkipBack size={10} fill="currentColor" />
+          </button>
+          <button
+            type="button"
+            onClick={toggle}
+            className="mini-btn mini-btn-primary w-7 h-7"
+            title={playing ? t("player.pause") : t("player.play")}
+            aria-label={playing ? "Pausar" : "Tocar"}
+          >
+            {playing
+              ? <Pause size={11} fill="currentColor" />
+              : <Play size={11} fill="currentColor" className="ml-[1px]" />}
+          </button>
+          <button
+            type="button"
+            onClick={next}
+            className="mini-btn w-6 h-6"
+            title={t("player.next") || "Próxima"}
+            aria-label="Próxima"
+          >
+            <SkipForward size={10} fill="currentColor" />
+          </button>
+        </div>
+
+        {/* progress */}
+        <div
+          ref={progressRef}
+          className="mini-progress"
+          data-dragging={dragging ? "true" : "false"}
+          onPointerDown={onProgressPointerDown}
+          onPointerMove={onProgressPointerMove}
+          onPointerUp={onProgressPointerUp}
+          onPointerCancel={onProgressPointerUp}
+          role="slider"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={Math.round(progress)}
+          aria-label="Progresso"
+        >
+          <div className="mini-progress-fill" style={{ width: `${progress}%` }} />
+          <div className="mini-progress-thumb" style={{ left: `${progress}%` }} />
+        </div>
+
+        {/* time */}
+        <div className="flex justify-between font-mono text-[9px] text-white/45 tabular-nums leading-none">
+          <span>{fmt(dragPct != null ? dragPct * duration : current)}</span>
+          <span>{fmt(duration)}</span>
+        </div>
+      </div>
+    </motion.div>
+  );
+}
+
+function CoverArt3D({
+  src, alt, href, swapping,
+}: {
+  src: string | null;
+  alt: string;
+  href?: string;
+  swapping: boolean;
+}) {
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const innerRef = useRef<HTMLDivElement>(null);
+  const lightRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const wrap = wrapRef.current;
+    const inner = innerRef.current;
+    const light = lightRef.current;
+    if (!wrap || !inner || !light) return;
+
+    let raf = 0;
+    let mx = 0, my = 0;      // target -1..1
+    let cx = 0, cy = 0;      // current -1..1
+    let idle = 0;
+    let hovering = false;
+
+    const onMove = (e: MouseEvent) => {
+      const r = wrap.getBoundingClientRect();
+      const cxp = r.left + r.width / 2;
+      const cyp = r.top + r.height / 2;
+      // Larger denominator = wider influence radius, softer response
+      mx = Math.max(-1, Math.min(1, (e.clientX - cxp) / (Math.max(r.width, 120) * 2.4)));
+      my = Math.max(-1, Math.min(1, (e.clientY - cyp) / (Math.max(r.height, 120) * 2.4)));
+      const nearX = (e.clientX - r.left) / r.width;
+      const nearY = (e.clientY - r.top) / r.height;
+      hovering = nearX >= -0.4 && nearX <= 1.4 && nearY >= -0.4 && nearY <= 1.4;
+    };
+    window.addEventListener("mousemove", onMove, { passive: true });
+
+    const loop = () => {
+      idle += 0.006;
+      const idleX = Math.sin(idle) * 0.22;
+      const idleY = Math.cos(idle * 0.8) * 0.16;
+      const tx = mx + idleX * 0.55;
+      const ty = my + idleY * 0.55;
+      // Inertia — slow follow, slow return
+      cx += (tx - cx) * 0.05;
+      cy += (ty - cy) * 0.05;
+      const ry = cx * 16;   // rotate Y from horizontal
+      const rx = -cy * 12;  // rotate X from vertical
+      const tz = hovering ? 6 : 0;
+      inner.style.transform = `rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translateZ(${tz}px)`;
+      // Dynamic light — position tracks tilt
+      const lx = 50 + cx * 55;
+      const ly = 50 + cy * 55;
+      light.style.background = `radial-gradient(circle at ${lx}% ${ly}%, rgba(255,255,255,0.34), rgba(255,255,255,0.06) 30%, transparent 60%)`;
+      raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+    return () => {
+      window.removeEventListener("mousemove", onMove);
+      cancelAnimationFrame(raf);
+    };
+  }, []);
+
+  const inner = (
+    <div
+      ref={wrapRef}
+      className="pointer-events-auto shrink-0 self-end"
+      style={{ perspective: "700px", width: 72, height: 72 }}
+      aria-label={alt}
+    >
+      <div
+        ref={innerRef}
+        className="mp-cover-swap relative w-full h-full rounded-md overflow-hidden"
+        data-swapping={swapping ? "true" : "false"}
+        style={{
+          transformStyle: "preserve-3d",
+          willChange: "transform",
+          boxShadow:
+            "0 24px 40px -14px rgba(0,0,0,0.85), 0 10px 18px -6px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.06)",
+        }}
+      >
+        {src ? (
+          <img
+            src={src}
+            alt={alt}
+            draggable={false}
+            loading="lazy"
+            decoding="async"
+            className="absolute inset-0 w-full h-full object-cover"
+          />
+        ) : (
+          <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-white/10 to-white/5 text-white/40">
+            <Music2 size={22} />
+          </div>
+        )}
+        {/* Dynamic light — updated imperatively */}
+        <div
+          ref={lightRef}
+          className="absolute inset-0 pointer-events-none"
+          style={{ mixBlendMode: "screen" }}
+        />
+        {/* Subtle static gloss */}
+        <div
+          className="absolute inset-0 pointer-events-none"
+          style={{
+            background:
+              "linear-gradient(135deg, rgba(255,255,255,0.14) 0%, rgba(255,255,255,0.02) 38%, transparent 55%)",
+            mixBlendMode: "screen",
+          }}
+        />
+        <div className="absolute inset-0 rounded-md ring-1 ring-inset ring-white/8 pointer-events-none" />
+      </div>
+    </div>
+  );
+
+  if (href) {
+    return (
+      <a href={href} target="_blank" rel="noreferrer" className="contents">
+        {inner}
+      </a>
+    );
+  }
+  return inner;
+}
