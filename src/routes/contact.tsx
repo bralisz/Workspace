@@ -1,0 +1,274 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { useState } from "react";
+import { motion, useDragControls } from "framer-motion";
+import { Download, Check, AlertCircle } from "lucide-react";
+import { z } from "zod";
+import { PageShell } from "@/components/site/PageShell";
+import { useT, useI18n } from "@/lib/i18n";
+
+
+// Placeholder file — replace with the real CV in /public/curriculo.pdf later.
+const RESUME_URL = "/curriculo.pdf";
+
+export const Route = createFileRoute("/contact")({
+  head: () => ({
+    meta: [
+      { title: "Contato — Miguel" },
+      { name: "description", content: "Fale comigo — envie uma mensagem ou baixe o currículo." },
+      { property: "og:title", content: "Contato — Miguel" },
+      { property: "og:description", content: "Envie uma mensagem." },
+    ],
+  }),
+  component: ContactPage,
+});
+
+const contactSchema = z.object({
+  name: z.string().trim().min(1).max(120),
+  email: z.string().trim().email().max(255),
+  company: z.string().trim().max(120).optional().or(z.literal("")),
+  phone: z.string().trim().max(60).optional().or(z.literal("")),
+  topic: z.string().trim().max(120).optional().or(z.literal("")),
+  subject: z.enum(["commercial", "collab", "contractual", "website", "other"]),
+  message: z.string().trim().min(1).max(5000),
+});
+
+type FormState = "idle" | "sending" | "success" | "error";
+
+function ContactPage() {
+  const t = useT();
+  const { locale } = useI18n();
+  const [state, setState] = useState<FormState>("idle");
+  const resumeDrag = useDragControls();
+  const formDrag = useDragControls();
+
+
+  const subjects = [
+    { value: "commercial", label: t("contact.form.subject.commercial") },
+    { value: "collab", label: t("contact.form.subject.collab") },
+    { value: "contractual", label: t("contact.form.subject.contractual") },
+    { value: "website", label: t("contact.form.subject.website") },
+    { value: "other", label: t("contact.form.subject.other") },
+  ];
+
+  const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const form = e.currentTarget;
+    const fd = new FormData(form);
+    const payload = {
+      name: String(fd.get("name") ?? ""),
+      email: String(fd.get("email") ?? ""),
+      company: String(fd.get("company") ?? ""),
+      phone: String(fd.get("phone") ?? ""),
+      topic: String(fd.get("topic") ?? ""),
+      subject: String(fd.get("subject") ?? "other"),
+      message: String(fd.get("message") ?? ""),
+    };
+
+    const parsed = contactSchema.safeParse(payload);
+    if (!parsed.success) {
+      setState("error");
+      return;
+    }
+
+    setState("sending");
+    try {
+      const res = await fetch("/api/public/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...parsed.data, locale }),
+      });
+      if (!res.ok) throw new Error("Request failed");
+      setState("success");
+      form.reset();
+    } catch {
+      setState("error");
+    }
+  };
+
+  return (
+    <PageShell>
+      <div className="px-6 md:px-16 py-24 min-h-screen">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 xl:gap-12 max-w-6xl">
+          {/* LEFT — Resume window */}
+          <motion.div
+            initial={{ opacity: 0, y: 28, filter: "blur(8px)" }}
+            animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+            transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
+            drag
+            dragListener={false}
+            dragControls={resumeDrag}
+            dragMomentum={false}
+            dragElastic={0}
+            whileDrag={{ scale: 1.005, cursor: "grabbing" }}
+            className="glass-panel rounded-md overflow-hidden flex flex-col"
+          >
+            <div
+              onPointerDown={(e) => resumeDrag.start(e)}
+              className="luna-titlebar h-7 flex items-center justify-between px-2 text-[11px] font-medium cursor-grab active:cursor-grabbing select-none touch-none"
+            >
+              <span className="tracking-wide">{t("contact.resume.title")}</span>
+              <div className="flex gap-1">
+                <span className="win-btn" onPointerDown={(e) => e.stopPropagation()}>_</span>
+                <span className="win-btn" onPointerDown={(e) => e.stopPropagation()}>□</span>
+                <span className="win-btn win-btn-close" onPointerDown={(e) => e.stopPropagation()}>×</span>
+              </div>
+            </div>
+
+            <div className="bg-white/[0.03] backdrop-blur-md border-b border-white/5 px-3 py-1.5 flex items-center gap-4 mono-caption text-[9px]">
+              <span className="text-white/70">Arquivo</span>
+              <span className="text-white/70">Exibir</span>
+              <span className="ml-auto text-white/40">1 documento</span>
+            </div>
+
+            {/* Preview canvas */}
+            <div className="p-4 bg-white/[0.02] backdrop-blur-md flex-1 flex flex-col gap-4">
+              <div className="relative rounded-sm border border-white/10 bg-gradient-to-b from-white/[0.05] to-transparent aspect-[8.5/11] w-full max-h-[520px] overflow-hidden shadow-inner">
+                <div className="absolute inset-0 opacity-[0.06] bg-[repeating-linear-gradient(0deg,transparent_0_28px,rgba(255,255,255,0.5)_28px_29px)]" />
+                <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-8">
+                  <span className="mono-caption text-[10px] text-white/40">
+                    {t("contact.resume.preview")}
+                  </span>
+                  <span className="mt-2 text-white/25 text-xs">preview.placeholder</span>
+                </div>
+                <div className="absolute inset-0 pointer-events-none ring-1 ring-inset ring-white/10 rounded-sm" />
+              </div>
+
+              <a
+                href={RESUME_URL}
+                download
+                className="win2k-button group inline-flex items-center justify-center gap-2 text-[11px] tracking-wide self-start px-4 py-2"
+              >
+                <Download size={12} className="transition-transform duration-200 group-hover:-translate-y-[1px]" />
+                <span>{t("contact.resume.download")}</span>
+              </a>
+            </div>
+          </motion.div>
+
+          {/* RIGHT — Email form */}
+          <motion.div
+            initial={{ opacity: 0, y: 28, filter: "blur(8px)" }}
+            animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+            transition={{ duration: 0.9, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
+            drag
+            dragListener={false}
+            dragControls={formDrag}
+            dragMomentum={false}
+            dragElastic={0}
+            whileDrag={{ scale: 1.005, cursor: "grabbing" }}
+            className="glass-panel rounded-md overflow-hidden flex flex-col"
+          >
+            <div
+              onPointerDown={(e) => formDrag.start(e)}
+              className="luna-titlebar h-7 flex items-center justify-between px-2 text-[11px] font-medium cursor-grab active:cursor-grabbing select-none touch-none"
+            >
+              <span className="tracking-wide">{t("contact.form.title")}</span>
+              <div className="flex gap-1">
+                <span className="win-btn" onPointerDown={(e) => e.stopPropagation()}>_</span>
+                <span className="win-btn" onPointerDown={(e) => e.stopPropagation()}>□</span>
+                <span className="win-btn win-btn-close" onPointerDown={(e) => e.stopPropagation()}>×</span>
+              </div>
+            </div>
+
+            <div className="bg-white/[0.03] backdrop-blur-md border-b border-white/5 px-3 py-1.5 mono-caption text-[9px]">
+              <span className="text-white/50">{t("contact.form.to")} </span>
+              <span className="text-white/80">bralisofc@gmail.com</span>
+            </div>
+
+            <form onSubmit={onSubmit} className="p-5 flex flex-col gap-3.5">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                <Field label={t("contact.form.name")} required={t("contact.form.required")}>
+                  <input name="name" type="text" required maxLength={120} className="win2k-input" />
+                </Field>
+                <Field label={t("contact.form.email")} required={t("contact.form.required")}>
+                  <input name="email" type="email" required maxLength={255} className="win2k-input" />
+                </Field>
+                <Field label={t("contact.form.company")} optional={t("contact.form.optional")}>
+                  <input name="company" type="text" maxLength={120} className="win2k-input" />
+                </Field>
+                <Field label={t("contact.form.phone")} optional={t("contact.form.optional")}>
+                  <input name="phone" type="tel" maxLength={60} className="win2k-input" />
+                </Field>
+                <Field label={t("contact.form.topic")} optional={t("contact.form.optional")}>
+                  <input name="topic" type="text" maxLength={120} className="win2k-input" />
+                </Field>
+                <Field label={t("contact.form.subject")}>
+                  <select name="subject" required defaultValue="commercial" className="win2k-input">
+                    {subjects.map((s) => (
+                      <option key={s.value} value={s.value} className="bg-[#111]">
+                        {s.label}
+                      </option>
+                    ))}
+                  </select>
+                </Field>
+              </div>
+
+              <Field label={t("contact.form.message")}>
+                <textarea
+                  name="message"
+                  required
+                  maxLength={5000}
+                  rows={9}
+                  placeholder={t("contact.form.message.placeholder")}
+                  className="win2k-input min-h-[180px] resize-y leading-relaxed"
+                />
+              </Field>
+
+              <div className="flex items-center justify-between gap-3 mt-1">
+                <div className="min-h-[18px] text-[11px]">
+                  {state === "success" && (
+                    <motion.span
+                      initial={{ opacity: 0, y: 4 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      className="inline-flex items-center gap-1.5 text-[color:var(--luna)]"
+                    >
+                      <Check size={12} /> {t("contact.form.success")}
+                    </motion.span>
+                  )}
+                  {state === "error" && (
+                    <motion.span
+                      initial={{ opacity: 0, y: 4 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      className="inline-flex items-center gap-1.5 text-red-400"
+                    >
+                      <AlertCircle size={12} /> {t("contact.form.error")}
+                    </motion.span>
+                  )}
+                </div>
+                <button
+                  type="submit"
+                  disabled={state === "sending"}
+                  className="win2k-button inline-flex items-center gap-2 text-[11px] tracking-wide px-4 py-2 disabled:opacity-50"
+                >
+                  {state === "sending" ? t("contact.form.sending") : t("contact.form.send")}
+                </button>
+              </div>
+            </form>
+          </motion.div>
+        </div>
+      </div>
+    </PageShell>
+  );
+}
+
+function Field({
+  label,
+  required,
+  optional,
+  children,
+}: {
+  label: string;
+  required?: string;
+  optional?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <label className="flex flex-col gap-1.5">
+      <span className="mono-caption text-[9px] flex items-center gap-1.5">
+        {label}
+        {required && <span className="text-[color:var(--luna)]/80 normal-case tracking-normal">· {required}</span>}
+        {optional && <span className="text-white/30 normal-case tracking-normal">· {optional}</span>}
+      </span>
+      {children}
+    </label>
+  );
+}
