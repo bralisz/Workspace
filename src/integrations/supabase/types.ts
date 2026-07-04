@@ -14,261 +14,260 @@ export type Database = {
   }
   public: {
     Tables: {
-      info_cards: {
+      app_settings: {
         Row: {
-          created_at: string
-          description: string
-          icon: string
-          id: string
-          position: number
-          title: string
+          key: string
+          updated_at: string
+          value: Json
         }
         Insert: {
-          created_at?: string
-          description?: string
-          icon?: string
-          id?: string
-          position?: number
-          title?: string
+          key: string
+          updated_at?: string
+          value?: Json
         }
         Update: {
-          created_at?: string
-          description?: string
-          icon?: string
-          id?: string
-          position?: number
-          title?: string
+          key?: string
+          updated_at?: string
+          value?: Json
         }
         Relationships: []
       }
-      journey: {
+      categories: {
         Row: {
-          avatar_url: string | null
           created_at: string
-          description: string
+          display_order: number
           id: string
-          image_url: string | null
-          link_label: string | null
-          link_url: string | null
-          period: string
-          position: number
-          title: string
-        }
-        Insert: {
-          avatar_url?: string | null
-          created_at?: string
-          description?: string
-          id?: string
-          image_url?: string | null
-          link_label?: string | null
-          link_url?: string | null
-          period?: string
-          position?: number
-          title: string
-        }
-        Update: {
-          avatar_url?: string | null
-          created_at?: string
-          description?: string
-          id?: string
-          image_url?: string | null
-          link_label?: string | null
-          link_url?: string | null
-          period?: string
-          position?: number
-          title?: string
-        }
-        Relationships: []
-      }
-      products: {
-        Row: {
-          banner_url: string
-          created_at: string
-          description: string
-          id: string
-          position: number
-          title: string
-        }
-        Insert: {
-          banner_url?: string
-          created_at?: string
-          description?: string
-          id?: string
-          position?: number
-          title: string
-        }
-        Update: {
-          banner_url?: string
-          created_at?: string
-          description?: string
-          id?: string
-          position?: number
-          title?: string
-        }
-        Relationships: []
-      }
-      site_settings: {
-        Row: {
-          avatar_url: string | null
-          bio: string
-          hero_button_link: string
-          hero_button_text: string
-          hero_subtitle: string
-          id: string
-          journey_cta_action: string
-          journey_cta_button: string
-          journey_cta_link: string
-          journey_cta_text: string
-          journey_cta_title: string
-          journey_intro: string
+          is_active: boolean
           name: string
-          particles_enabled: boolean
-          particles_intensity: number
-          products_cta_link: string
-          products_intro: string
-          role: string
-          sites_intro: string
-          social_discord: string
-          social_email: string
-          social_github: string
-          social_instagram: string
-          social_linkedin: string
-          social_tiktok: string
-          social_twitter: string
-          social_website: string
-          social_whatsapp: string
-          social_youtube: string
-          tab_inicio_label: string
-          tab_inicio_order: number
-          tab_inicio_visible: boolean
-          tab_produtos_label: string
-          tab_produtos_order: number
-          tab_produtos_visible: boolean
-          tab_sites_label: string
-          tab_sites_order: number
-          tab_sites_visible: boolean
-          tab_trajetoria_label: string
-          tab_trajetoria_order: number
-          tab_trajetoria_visible: boolean
+          slug: string
           updated_at: string
         }
         Insert: {
-          avatar_url?: string | null
-          bio?: string
-          hero_button_link?: string
-          hero_button_text?: string
-          hero_subtitle?: string
+          created_at?: string
+          display_order?: number
           id?: string
-          journey_cta_action?: string
-          journey_cta_button?: string
-          journey_cta_link?: string
-          journey_cta_text?: string
-          journey_cta_title?: string
-          journey_intro?: string
-          name?: string
-          particles_enabled?: boolean
-          particles_intensity?: number
-          products_cta_link?: string
-          products_intro?: string
-          role?: string
-          sites_intro?: string
-          social_discord?: string
-          social_email?: string
-          social_github?: string
-          social_instagram?: string
-          social_linkedin?: string
-          social_tiktok?: string
-          social_twitter?: string
-          social_website?: string
-          social_whatsapp?: string
-          social_youtube?: string
-          tab_inicio_label?: string
-          tab_inicio_order?: number
-          tab_inicio_visible?: boolean
-          tab_produtos_label?: string
-          tab_produtos_order?: number
-          tab_produtos_visible?: boolean
-          tab_sites_label?: string
-          tab_sites_order?: number
-          tab_sites_visible?: boolean
-          tab_trajetoria_label?: string
-          tab_trajetoria_order?: number
-          tab_trajetoria_visible?: boolean
+          is_active?: boolean
+          name: string
+          slug: string
           updated_at?: string
         }
         Update: {
-          avatar_url?: string | null
-          bio?: string
-          hero_button_link?: string
-          hero_button_text?: string
-          hero_subtitle?: string
+          created_at?: string
+          display_order?: number
           id?: string
-          journey_cta_action?: string
-          journey_cta_button?: string
-          journey_cta_link?: string
-          journey_cta_text?: string
-          journey_cta_title?: string
-          journey_intro?: string
+          is_active?: boolean
           name?: string
-          particles_enabled?: boolean
-          particles_intensity?: number
-          products_cta_link?: string
-          products_intro?: string
-          role?: string
-          sites_intro?: string
-          social_discord?: string
-          social_email?: string
-          social_github?: string
-          social_instagram?: string
-          social_linkedin?: string
-          social_tiktok?: string
-          social_twitter?: string
-          social_website?: string
-          social_whatsapp?: string
-          social_youtube?: string
-          tab_inicio_label?: string
-          tab_inicio_order?: number
-          tab_inicio_visible?: boolean
-          tab_produtos_label?: string
-          tab_produtos_order?: number
-          tab_produtos_visible?: boolean
-          tab_sites_label?: string
-          tab_sites_order?: number
-          tab_sites_visible?: boolean
-          tab_trajetoria_label?: string
-          tab_trajetoria_order?: number
-          tab_trajetoria_visible?: boolean
+          slug?: string
           updated_at?: string
         }
         Relationships: []
       }
-      sites: {
+      contact_submissions: {
         Row: {
-          banner_url: string
+          company: string | null
           created_at: string
-          description: string
+          email: string
           id: string
-          position: number
-          title: string
-          url: string
+          locale: string | null
+          message: string
+          name: string
+          phone: string | null
+          status: string
+          subject: string
+          topic: string | null
+          updated_at: string
+          user_agent: string | null
         }
         Insert: {
-          banner_url?: string
+          company?: string | null
           created_at?: string
-          description?: string
+          email: string
           id?: string
-          position?: number
-          title?: string
-          url?: string
+          locale?: string | null
+          message: string
+          name: string
+          phone?: string | null
+          status?: string
+          subject: string
+          topic?: string | null
+          updated_at?: string
+          user_agent?: string | null
         }
         Update: {
-          banner_url?: string
+          company?: string | null
           created_at?: string
-          description?: string
+          email?: string
           id?: string
-          position?: number
+          locale?: string | null
+          message?: string
+          name?: string
+          phone?: string | null
+          status?: string
+          subject?: string
+          topic?: string | null
+          updated_at?: string
+          user_agent?: string | null
+        }
+        Relationships: []
+      }
+      music_tracks: {
+        Row: {
+          artist: string | null
+          cover_url: string | null
+          created_at: string
+          display_order: number
+          external_link: string | null
+          id: string
+          is_active: boolean
+          title: string
+          track_url: string
+          updated_at: string
+        }
+        Insert: {
+          artist?: string | null
+          cover_url?: string | null
+          created_at?: string
+          display_order?: number
+          external_link?: string | null
+          id?: string
+          is_active?: boolean
+          title: string
+          track_url: string
+          updated_at?: string
+        }
+        Update: {
+          artist?: string | null
+          cover_url?: string | null
+          created_at?: string
+          display_order?: number
+          external_link?: string | null
+          id?: string
+          is_active?: boolean
           title?: string
-          url?: string
+          track_url?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      projects: {
+        Row: {
+          banner_url: string | null
+          category_id: string | null
+          company: string | null
+          created_at: string
+          description: string | null
+          display_order: number
+          end_date: string | null
+          external_url: string | null
+          icon_url: string | null
+          id: string
+          name: string
+          notes: string | null
+          related_links: Json
+          role: string | null
+          start_date: string | null
+          status: string
+          technologies: string[]
+          tools: string[]
+          updated_at: string
+        }
+        Insert: {
+          banner_url?: string | null
+          category_id?: string | null
+          company?: string | null
+          created_at?: string
+          description?: string | null
+          display_order?: number
+          end_date?: string | null
+          external_url?: string | null
+          icon_url?: string | null
+          id?: string
+          name: string
+          notes?: string | null
+          related_links?: Json
+          role?: string | null
+          start_date?: string | null
+          status?: string
+          technologies?: string[]
+          tools?: string[]
+          updated_at?: string
+        }
+        Update: {
+          banner_url?: string | null
+          category_id?: string | null
+          company?: string | null
+          created_at?: string
+          description?: string | null
+          display_order?: number
+          end_date?: string | null
+          external_url?: string | null
+          icon_url?: string | null
+          id?: string
+          name?: string
+          notes?: string | null
+          related_links?: Json
+          role?: string | null
+          start_date?: string | null
+          status?: string
+          technologies?: string[]
+          tools?: string[]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "projects_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "categories"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      social_profiles: {
+        Row: {
+          banner_url: string | null
+          bio: string | null
+          button_label: string | null
+          color: string
+          created_at: string
+          display_order: number
+          external_url: string
+          icon_url: string | null
+          id: string
+          is_active: boolean
+          platform: string
+          updated_at: string
+          username: string | null
+        }
+        Insert: {
+          banner_url?: string | null
+          bio?: string | null
+          button_label?: string | null
+          color?: string
+          created_at?: string
+          display_order?: number
+          external_url: string
+          icon_url?: string | null
+          id?: string
+          is_active?: boolean
+          platform: string
+          updated_at?: string
+          username?: string | null
+        }
+        Update: {
+          banner_url?: string | null
+          bio?: string | null
+          button_label?: string | null
+          color?: string
+          created_at?: string
+          display_order?: number
+          external_url?: string
+          icon_url?: string | null
+          id?: string
+          is_active?: boolean
+          platform?: string
+          updated_at?: string
+          username?: string | null
         }
         Relationships: []
       }
