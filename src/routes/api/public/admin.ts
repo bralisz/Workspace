@@ -4,11 +4,17 @@ import { createHash, timingSafeEqual } from "node:crypto";
 const BUCKET = "site-uploads";
 
 function checkPassword(input: unknown): boolean {
-  const expected = process.env.ADMIN_PASSWORD;
-  if (!expected || typeof input !== "string") return false;
+  if (typeof input !== "string" || !input) return false;
+  const candidates = [process.env.ADMIN_TOKEN, process.env.ADMIN_PASSWORD].filter(
+    (v): v is string => typeof v === "string" && v.length > 0,
+  );
+  if (candidates.length === 0) return false;
   const a = createHash("sha256").update(input, "utf8").digest();
-  const b = createHash("sha256").update(expected, "utf8").digest();
-  return timingSafeEqual(a, b);
+  for (const expected of candidates) {
+    const b = createHash("sha256").update(expected, "utf8").digest();
+    if (a.length === b.length && timingSafeEqual(a, b)) return true;
+  }
+  return false;
 }
 
 function slugify(s: string): string {
