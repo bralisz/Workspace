@@ -138,6 +138,16 @@ function MusicEditor({ initial, onClose, onSave }: {
   const set = (k: keyof MusicTrack, v: any) => setForm((f) => ({ ...f, [k]: v }));
 
   async function handleUpload(field: "cover_url" | "track_url", file: File) {
+    if (field === "track_url") {
+      const isMp3 =
+        file.type === "audio/mpeg" ||
+        file.type === "audio/mp3" ||
+        file.name.toLowerCase().endsWith(".mp3");
+      if (!isMp3) {
+        alert("Envie um arquivo .mp3 válido.");
+        return;
+      }
+    }
     const u = await upload.mutateAsync(file);
     set(field, u.url);
   }
@@ -165,15 +175,15 @@ function MusicEditor({ initial, onClose, onSave }: {
             onUpload={(f) => handleUpload("cover_url", f)}
             uploading={upload.isPending}
             accept="image/*"
+            allowUrl
           />
-          <FileField
-            label="Áudio (arquivo)"
+          <Mp3Field
+            label="Áudio (.mp3)"
             required
             value={form.track_url ?? ""}
-            onChange={(v) => set("track_url", v)}
             onUpload={(f) => handleUpload("track_url", f)}
+            onClear={() => set("track_url", "")}
             uploading={upload.isPending}
-            accept="audio/*"
           />
           <Field label="Link externo (Spotify, YouTube, Bandcamp, etc.)">
             <input value={form.external_link ?? ""} onChange={(e) => set("external_link", e.target.value)}
