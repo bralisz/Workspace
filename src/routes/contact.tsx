@@ -234,7 +234,7 @@ function ContactPage() {
                   <input name="topic" type="text" maxLength={120} className="win2k-input" />
                 </Field>
                 <Field label={t("contact.form.subject")}>
-                  <select name="subject" required defaultValue="commercial" className="win2k-input">
+                  <select name="subject" required value={subject} onChange={(e) => setSubject(e.target.value)} className="win2k-input">
                     {subjects.map((s) => (
                       <option key={s.value} value={s.value} className="bg-[#111]">
                         {s.label}
