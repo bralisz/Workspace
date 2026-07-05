@@ -179,7 +179,6 @@ function SocialWindow({ social, index, visitLabel }: { social: PublicSocial; ind
         </motion.div>
         <div className="pt-8 min-w-0">
           {social.username && <div className="font-medium text-sm truncate">{social.username}</div>}
-          <div className="mono-caption text-[9px] mt-0.5" style={{ color }}>{social.platform}</div>
         </div>
       </div>
 

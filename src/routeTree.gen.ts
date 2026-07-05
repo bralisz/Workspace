@@ -15,11 +15,9 @@ import { Route as MiguelRouteImport } from './routes/miguel'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as MiguelIndexRouteImport } from './routes/miguel.index'
-import { Route as MiguelUploadsRouteImport } from './routes/miguel.uploads'
 import { Route as MiguelTextsRouteImport } from './routes/miguel.texts'
-import { Route as MiguelSystemRouteImport } from './routes/miguel.system'
 import { Route as MiguelSocialRouteImport } from './routes/miguel.social'
-import { Route as MiguelSettingsRouteImport } from './routes/miguel.settings'
+import { Route as MiguelResumeRouteImport } from './routes/miguel.resume'
 import { Route as MiguelProjectsRouteImport } from './routes/miguel.projects'
 import { Route as MiguelMusicRouteImport } from './routes/miguel.music'
 import { Route as MiguelMessagesRouteImport } from './routes/miguel.messages'
@@ -60,19 +58,9 @@ const MiguelIndexRoute = MiguelIndexRouteImport.update({
   path: '/',
   getParentRoute: () => MiguelRoute,
 } as any)
-const MiguelUploadsRoute = MiguelUploadsRouteImport.update({
-  id: '/uploads',
-  path: '/uploads',
-  getParentRoute: () => MiguelRoute,
-} as any)
 const MiguelTextsRoute = MiguelTextsRouteImport.update({
   id: '/texts',
   path: '/texts',
-  getParentRoute: () => MiguelRoute,
-} as any)
-const MiguelSystemRoute = MiguelSystemRouteImport.update({
-  id: '/system',
-  path: '/system',
   getParentRoute: () => MiguelRoute,
 } as any)
 const MiguelSocialRoute = MiguelSocialRouteImport.update({
@@ -80,9 +68,9 @@ const MiguelSocialRoute = MiguelSocialRouteImport.update({
   path: '/social',
   getParentRoute: () => MiguelRoute,
 } as any)
-const MiguelSettingsRoute = MiguelSettingsRouteImport.update({
-  id: '/settings',
-  path: '/settings',
+const MiguelResumeRoute = MiguelResumeRouteImport.update({
+  id: '/resume',
+  path: '/resume',
   getParentRoute: () => MiguelRoute,
 } as any)
 const MiguelProjectsRoute = MiguelProjectsRouteImport.update({
@@ -143,11 +131,9 @@ export interface FileRoutesByFullPath {
   '/miguel/messages': typeof MiguelMessagesRoute
   '/miguel/music': typeof MiguelMusicRoute
   '/miguel/projects': typeof MiguelProjectsRoute
-  '/miguel/settings': typeof MiguelSettingsRoute
+  '/miguel/resume': typeof MiguelResumeRoute
   '/miguel/social': typeof MiguelSocialRoute
-  '/miguel/system': typeof MiguelSystemRoute
   '/miguel/texts': typeof MiguelTextsRoute
-  '/miguel/uploads': typeof MiguelUploadsRoute
   '/miguel/': typeof MiguelIndexRoute
   '/api/public/admin': typeof ApiPublicAdminRoute
   '/api/public/contact': typeof ApiPublicContactRoute
@@ -164,11 +150,9 @@ export interface FileRoutesByTo {
   '/miguel/messages': typeof MiguelMessagesRoute
   '/miguel/music': typeof MiguelMusicRoute
   '/miguel/projects': typeof MiguelProjectsRoute
-  '/miguel/settings': typeof MiguelSettingsRoute
+  '/miguel/resume': typeof MiguelResumeRoute
   '/miguel/social': typeof MiguelSocialRoute
-  '/miguel/system': typeof MiguelSystemRoute
   '/miguel/texts': typeof MiguelTextsRoute
-  '/miguel/uploads': typeof MiguelUploadsRoute
   '/miguel': typeof MiguelIndexRoute
   '/api/public/admin': typeof ApiPublicAdminRoute
   '/api/public/contact': typeof ApiPublicContactRoute
@@ -187,11 +171,9 @@ export interface FileRoutesById {
   '/miguel/messages': typeof MiguelMessagesRoute
   '/miguel/music': typeof MiguelMusicRoute
   '/miguel/projects': typeof MiguelProjectsRoute
-  '/miguel/settings': typeof MiguelSettingsRoute
+  '/miguel/resume': typeof MiguelResumeRoute
   '/miguel/social': typeof MiguelSocialRoute
-  '/miguel/system': typeof MiguelSystemRoute
   '/miguel/texts': typeof MiguelTextsRoute
-  '/miguel/uploads': typeof MiguelUploadsRoute
   '/miguel/': typeof MiguelIndexRoute
   '/api/public/admin': typeof ApiPublicAdminRoute
   '/api/public/contact': typeof ApiPublicContactRoute
@@ -211,11 +193,9 @@ export interface FileRouteTypes {
     | '/miguel/messages'
     | '/miguel/music'
     | '/miguel/projects'
-    | '/miguel/settings'
+    | '/miguel/resume'
     | '/miguel/social'
-    | '/miguel/system'
     | '/miguel/texts'
-    | '/miguel/uploads'
     | '/miguel/'
     | '/api/public/admin'
     | '/api/public/contact'
@@ -232,11 +212,9 @@ export interface FileRouteTypes {
     | '/miguel/messages'
     | '/miguel/music'
     | '/miguel/projects'
-    | '/miguel/settings'
+    | '/miguel/resume'
     | '/miguel/social'
-    | '/miguel/system'
     | '/miguel/texts'
-    | '/miguel/uploads'
     | '/miguel'
     | '/api/public/admin'
     | '/api/public/contact'
@@ -254,11 +232,9 @@ export interface FileRouteTypes {
     | '/miguel/messages'
     | '/miguel/music'
     | '/miguel/projects'
-    | '/miguel/settings'
+    | '/miguel/resume'
     | '/miguel/social'
-    | '/miguel/system'
     | '/miguel/texts'
-    | '/miguel/uploads'
     | '/miguel/'
     | '/api/public/admin'
     | '/api/public/contact'
@@ -320,25 +296,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MiguelIndexRouteImport
       parentRoute: typeof MiguelRoute
     }
-    '/miguel/uploads': {
-      id: '/miguel/uploads'
-      path: '/uploads'
-      fullPath: '/miguel/uploads'
-      preLoaderRoute: typeof MiguelUploadsRouteImport
-      parentRoute: typeof MiguelRoute
-    }
     '/miguel/texts': {
       id: '/miguel/texts'
       path: '/texts'
       fullPath: '/miguel/texts'
       preLoaderRoute: typeof MiguelTextsRouteImport
-      parentRoute: typeof MiguelRoute
-    }
-    '/miguel/system': {
-      id: '/miguel/system'
-      path: '/system'
-      fullPath: '/miguel/system'
-      preLoaderRoute: typeof MiguelSystemRouteImport
       parentRoute: typeof MiguelRoute
     }
     '/miguel/social': {
@@ -348,11 +310,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MiguelSocialRouteImport
       parentRoute: typeof MiguelRoute
     }
-    '/miguel/settings': {
-      id: '/miguel/settings'
-      path: '/settings'
-      fullPath: '/miguel/settings'
-      preLoaderRoute: typeof MiguelSettingsRouteImport
+    '/miguel/resume': {
+      id: '/miguel/resume'
+      path: '/resume'
+      fullPath: '/miguel/resume'
+      preLoaderRoute: typeof MiguelResumeRouteImport
       parentRoute: typeof MiguelRoute
     }
     '/miguel/projects': {
@@ -428,11 +390,9 @@ interface MiguelRouteChildren {
   MiguelMessagesRoute: typeof MiguelMessagesRoute
   MiguelMusicRoute: typeof MiguelMusicRoute
   MiguelProjectsRoute: typeof MiguelProjectsRoute
-  MiguelSettingsRoute: typeof MiguelSettingsRoute
+  MiguelResumeRoute: typeof MiguelResumeRoute
   MiguelSocialRoute: typeof MiguelSocialRoute
-  MiguelSystemRoute: typeof MiguelSystemRoute
   MiguelTextsRoute: typeof MiguelTextsRoute
-  MiguelUploadsRoute: typeof MiguelUploadsRoute
   MiguelIndexRoute: typeof MiguelIndexRoute
 }
 
@@ -443,11 +403,9 @@ const MiguelRouteChildren: MiguelRouteChildren = {
   MiguelMessagesRoute: MiguelMessagesRoute,
   MiguelMusicRoute: MiguelMusicRoute,
   MiguelProjectsRoute: MiguelProjectsRoute,
-  MiguelSettingsRoute: MiguelSettingsRoute,
+  MiguelResumeRoute: MiguelResumeRoute,
   MiguelSocialRoute: MiguelSocialRoute,
-  MiguelSystemRoute: MiguelSystemRoute,
   MiguelTextsRoute: MiguelTextsRoute,
-  MiguelUploadsRoute: MiguelUploadsRoute,
   MiguelIndexRoute: MiguelIndexRoute,
 }
 

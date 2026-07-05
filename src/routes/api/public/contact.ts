@@ -7,7 +7,7 @@ const schema = z.object({
   company: z.string().trim().max(120).optional().or(z.literal("")),
   phone: z.string().trim().max(60).optional().or(z.literal("")),
   topic: z.string().trim().max(120).optional().or(z.literal("")),
-  subject: z.enum(["commercial", "collab", "contractual", "website", "other"]),
+  subject: z.enum(["commercial", "collab", "contractual", "website", "hire", "other"]),
   message: z.string().trim().min(1).max(5000),
   locale: z.enum(["pt", "en"]).optional(),
 });
@@ -17,6 +17,7 @@ const subjectLabels: Record<string, string> = {
   collab: "Colaboração",
   contractual: "Contratual",
   website: "Website",
+  hire: "Me contratar",
   other: "Outro",
 };
 

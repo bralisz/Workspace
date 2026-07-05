@@ -138,6 +138,16 @@ function MusicEditor({ initial, onClose, onSave }: {
   const set = (k: keyof MusicTrack, v: any) => setForm((f) => ({ ...f, [k]: v }));
 
   async function handleUpload(field: "cover_url" | "track_url", file: File) {
+    if (field === "track_url") {
+      const isMp3 =
+        file.type === "audio/mpeg" ||
+        file.type === "audio/mp3" ||
+        file.name.toLowerCase().endsWith(".mp3");
+      if (!isMp3) {
+        alert("Envie um arquivo .mp3 válido.");
+        return;
+      }
+    }
     const u = await upload.mutateAsync(file);
     set(field, u.url);
   }
@@ -165,15 +175,15 @@ function MusicEditor({ initial, onClose, onSave }: {
             onUpload={(f) => handleUpload("cover_url", f)}
             uploading={upload.isPending}
             accept="image/*"
+            allowUrl
           />
-          <FileField
-            label="Áudio (arquivo)"
+          <Mp3Field
+            label="Áudio (.mp3)"
             required
             value={form.track_url ?? ""}
-            onChange={(v) => set("track_url", v)}
             onUpload={(f) => handleUpload("track_url", f)}
+            onClear={() => set("track_url", "")}
             uploading={upload.isPending}
-            accept="audio/*"
           />
           <Field label="Link externo (Spotify, YouTube, Bandcamp, etc.)">
             <input value={form.external_link ?? ""} onChange={(e) => set("external_link", e.target.value)}
@@ -210,16 +220,18 @@ function Field({ label, children, required }: any) {
   );
 }
 
-function FileField({ label, value, onChange, onUpload, uploading, accept, required }: {
+function FileField({ label, value, onChange, onUpload, uploading, accept, required, allowUrl = true }: {
   label: string; value: string; onChange: (v: string) => void;
-  onUpload: (f: File) => void; uploading: boolean; accept?: string; required?: boolean;
+  onUpload: (f: File) => void; uploading: boolean; accept?: string; required?: boolean; allowUrl?: boolean;
 }) {
   return (
     <Field label={label} required={required}>
       <div className="flex items-center gap-2">
-        <input value={value} onChange={(e) => onChange(e.target.value)}
-          placeholder="URL ou envie um arquivo"
-          className="flex-1 rounded-md bg-neutral-900 border border-neutral-800 px-3 py-2 text-sm" />
+        {allowUrl && (
+          <input value={value} onChange={(e) => onChange(e.target.value)}
+            placeholder="URL ou envie um arquivo"
+            className="flex-1 rounded-md bg-neutral-900 border border-neutral-800 px-3 py-2 text-sm" />
+        )}
         <label className="rounded-md bg-neutral-900 border border-neutral-800 px-3 py-2 text-xs cursor-pointer hover:bg-neutral-800 flex items-center gap-1.5">
           <UploadIcon className="w-3.5 h-3.5" /> {uploading ? "..." : "Upload"}
           <input type="file" accept={accept} hidden
@@ -229,8 +241,36 @@ function FileField({ label, value, onChange, onUpload, uploading, accept, requir
       {value && accept?.startsWith("image") && (
         <img src={value} alt="" className="mt-2 w-24 h-24 rounded-md object-cover border border-neutral-800" />
       )}
-      {value && accept?.startsWith("audio") && (
+    </Field>
+  );
+}
+
+function Mp3Field({ label, value, onUpload, onClear, uploading, required }: {
+  label: string; value: string; onUpload: (f: File) => void; onClear: () => void;
+  uploading: boolean; required?: boolean;
+}) {
+  return (
+    <Field label={label} required={required}>
+      <div className="flex items-center gap-2">
+        <label className="rounded-md bg-neutral-900 border border-neutral-800 px-3 py-2 text-xs cursor-pointer hover:bg-neutral-800 flex items-center gap-1.5">
+          <UploadIcon className="w-3.5 h-3.5" /> {uploading ? "Enviando..." : value ? "Substituir MP3" : "Enviar MP3"}
+          <input
+            type="file"
+            accept=".mp3,audio/mpeg"
+            hidden
+            onChange={(e) => { const f = e.target.files?.[0]; if (f) onUpload(f); e.currentTarget.value = ""; }}
+          />
+        </label>
+        {value && (
+          <button type="button" onClick={onClear} className="text-xs text-neutral-500 hover:text-red-400 px-2">
+            Remover
+          </button>
+        )}
+      </div>
+      {value ? (
         <audio src={value} controls className="mt-2 w-full h-8" />
+      ) : (
+        <div className="mt-2 text-[11px] text-neutral-600">Somente arquivos .mp3.</div>
       )}
     </Field>
   );

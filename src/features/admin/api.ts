@@ -1,16 +1,33 @@
 import type { Category, ContactMessage, CursorConfig, MusicTrack, Project, SocialProfile, UploadItem } from "./types";
 
-const STORAGE_KEY = "miguel_admin_pw";
+// Centralized storage keys for the admin auth token.
+const STORAGE_KEY = "miguel_admin_token";
+const REMEMBER_KEY = "miguel_admin_remember";
 
 export function getAdminPassword(): string | null {
   if (typeof window === "undefined") return null;
-  return window.sessionStorage.getItem(STORAGE_KEY);
+  return (
+    window.localStorage.getItem(STORAGE_KEY) ??
+    window.sessionStorage.getItem(STORAGE_KEY)
+  );
 }
-export function setAdminPassword(pw: string) {
-  window.sessionStorage.setItem(STORAGE_KEY, pw);
+export function setAdminPassword(pw: string, remember = false) {
+  if (typeof window === "undefined") return;
+  if (remember) {
+    window.localStorage.setItem(STORAGE_KEY, pw);
+    window.localStorage.setItem(REMEMBER_KEY, "1");
+    window.sessionStorage.removeItem(STORAGE_KEY);
+  } else {
+    window.sessionStorage.setItem(STORAGE_KEY, pw);
+    window.localStorage.removeItem(STORAGE_KEY);
+    window.localStorage.removeItem(REMEMBER_KEY);
+  }
 }
 export function clearAdminPassword() {
+  if (typeof window === "undefined") return;
   window.sessionStorage.removeItem(STORAGE_KEY);
+  window.localStorage.removeItem(STORAGE_KEY);
+  window.localStorage.removeItem(REMEMBER_KEY);
 }
 
 async function call<T = any>(action: string, payload?: any, passwordOverride?: string): Promise<T> {

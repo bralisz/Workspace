@@ -3,14 +3,14 @@ import { useEffect, useState } from "react";
 import { AdminShell } from "@/features/admin/components/AdminShell";
 import { useCursorConfig, useSaveCursorConfig, useUploadFile } from "@/features/admin/hooks";
 import type { CursorConfig } from "@/features/admin/types";
-import { Upload as UploadIcon, RotateCcw, Save, Link as LinkIcon, MousePointer } from "lucide-react";
+import { Upload as UploadIcon, RotateCcw, Save, MousePointer } from "lucide-react";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/miguel/cursor")({
   component: CursorPage,
 });
 
-const ACCEPT = ".cur,.png,.svg,image/png,image/svg+xml,image/x-icon,application/octet-stream";
+const ACCEPT = ".cur,application/octet-stream";
 
 const emptyCfg: CursorConfig = {
   enabled: false,
@@ -43,6 +43,14 @@ function CursorPage() {
     setCfg((prev) => ({ ...prev, [k]: v }));
 
   const handleUpload = async (file: File, key: FieldKey) => {
+    const isCur =
+      file.name.toLowerCase().endsWith(".cur") ||
+      file.type === "application/octet-stream" ||
+      file.type === "image/x-icon";
+    if (!isCur) {
+      toast.error("Envie um arquivo .cur válido.");
+      return;
+    }
     try {
       const up = await upload.mutateAsync(file);
       setField(key, up.url);
@@ -127,7 +135,7 @@ function CursorPage() {
                 <div className="flex flex-wrap items-center gap-2">
                   <label className="rounded-md border border-neutral-800 px-3 py-1.5 text-xs flex items-center gap-2 cursor-pointer hover:bg-neutral-900">
                     <UploadIcon className="w-3.5 h-3.5" />
-                    {upload.isPending ? "Enviando..." : "Enviar arquivo (.cur, .png, .svg)"}
+                    {upload.isPending ? "Enviando..." : cfg[f.key] ? "Substituir .cur" : "Enviar .cur"}
                     <input
                       type="file"
                       accept={ACCEPT}
@@ -139,15 +147,6 @@ function CursorPage() {
                       }}
                     />
                   </label>
-                  <div className="relative flex-1 min-w-[220px]">
-                    <LinkIcon className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-neutral-500" />
-                    <input
-                      value={cfg[f.key] ?? ""}
-                      onChange={(e) => setField(f.key, e.target.value || null)}
-                      placeholder="ou cole uma URL"
-                      className="w-full bg-neutral-950 border border-neutral-800 rounded-md pl-8 pr-3 py-1.5 text-xs"
-                    />
-                  </div>
                   {cfg[f.key] && (
                     <button
                       onClick={() => setField(f.key, null)}
@@ -157,6 +156,7 @@ function CursorPage() {
                     </button>
                   )}
                 </div>
+                <div className="mt-2 text-[11px] text-neutral-600">Aceita apenas arquivos .cur.</div>
               </div>
             ))}
           </div>
