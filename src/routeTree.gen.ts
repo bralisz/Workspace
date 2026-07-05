@@ -17,6 +17,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as MiguelIndexRouteImport } from './routes/miguel.index'
 import { Route as MiguelTextsRouteImport } from './routes/miguel.texts'
 import { Route as MiguelSocialRouteImport } from './routes/miguel.social'
+import { Route as MiguelResumeRouteImport } from './routes/miguel.resume'
 import { Route as MiguelProjectsRouteImport } from './routes/miguel.projects'
 import { Route as MiguelMusicRouteImport } from './routes/miguel.music'
 import { Route as MiguelMessagesRouteImport } from './routes/miguel.messages'
@@ -65,6 +66,11 @@ const MiguelTextsRoute = MiguelTextsRouteImport.update({
 const MiguelSocialRoute = MiguelSocialRouteImport.update({
   id: '/social',
   path: '/social',
+  getParentRoute: () => MiguelRoute,
+} as any)
+const MiguelResumeRoute = MiguelResumeRouteImport.update({
+  id: '/resume',
+  path: '/resume',
   getParentRoute: () => MiguelRoute,
 } as any)
 const MiguelProjectsRoute = MiguelProjectsRouteImport.update({
@@ -125,6 +131,7 @@ export interface FileRoutesByFullPath {
   '/miguel/messages': typeof MiguelMessagesRoute
   '/miguel/music': typeof MiguelMusicRoute
   '/miguel/projects': typeof MiguelProjectsRoute
+  '/miguel/resume': typeof MiguelResumeRoute
   '/miguel/social': typeof MiguelSocialRoute
   '/miguel/texts': typeof MiguelTextsRoute
   '/miguel/': typeof MiguelIndexRoute
@@ -143,6 +150,7 @@ export interface FileRoutesByTo {
   '/miguel/messages': typeof MiguelMessagesRoute
   '/miguel/music': typeof MiguelMusicRoute
   '/miguel/projects': typeof MiguelProjectsRoute
+  '/miguel/resume': typeof MiguelResumeRoute
   '/miguel/social': typeof MiguelSocialRoute
   '/miguel/texts': typeof MiguelTextsRoute
   '/miguel': typeof MiguelIndexRoute
@@ -163,6 +171,7 @@ export interface FileRoutesById {
   '/miguel/messages': typeof MiguelMessagesRoute
   '/miguel/music': typeof MiguelMusicRoute
   '/miguel/projects': typeof MiguelProjectsRoute
+  '/miguel/resume': typeof MiguelResumeRoute
   '/miguel/social': typeof MiguelSocialRoute
   '/miguel/texts': typeof MiguelTextsRoute
   '/miguel/': typeof MiguelIndexRoute
@@ -184,6 +193,7 @@ export interface FileRouteTypes {
     | '/miguel/messages'
     | '/miguel/music'
     | '/miguel/projects'
+    | '/miguel/resume'
     | '/miguel/social'
     | '/miguel/texts'
     | '/miguel/'
@@ -202,6 +212,7 @@ export interface FileRouteTypes {
     | '/miguel/messages'
     | '/miguel/music'
     | '/miguel/projects'
+    | '/miguel/resume'
     | '/miguel/social'
     | '/miguel/texts'
     | '/miguel'
@@ -221,6 +232,7 @@ export interface FileRouteTypes {
     | '/miguel/messages'
     | '/miguel/music'
     | '/miguel/projects'
+    | '/miguel/resume'
     | '/miguel/social'
     | '/miguel/texts'
     | '/miguel/'
@@ -298,6 +310,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MiguelSocialRouteImport
       parentRoute: typeof MiguelRoute
     }
+    '/miguel/resume': {
+      id: '/miguel/resume'
+      path: '/resume'
+      fullPath: '/miguel/resume'
+      preLoaderRoute: typeof MiguelResumeRouteImport
+      parentRoute: typeof MiguelRoute
+    }
     '/miguel/projects': {
       id: '/miguel/projects'
       path: '/projects'
@@ -371,6 +390,7 @@ interface MiguelRouteChildren {
   MiguelMessagesRoute: typeof MiguelMessagesRoute
   MiguelMusicRoute: typeof MiguelMusicRoute
   MiguelProjectsRoute: typeof MiguelProjectsRoute
+  MiguelResumeRoute: typeof MiguelResumeRoute
   MiguelSocialRoute: typeof MiguelSocialRoute
   MiguelTextsRoute: typeof MiguelTextsRoute
   MiguelIndexRoute: typeof MiguelIndexRoute
@@ -383,6 +403,7 @@ const MiguelRouteChildren: MiguelRouteChildren = {
   MiguelMessagesRoute: MiguelMessagesRoute,
   MiguelMusicRoute: MiguelMusicRoute,
   MiguelProjectsRoute: MiguelProjectsRoute,
+  MiguelResumeRoute: MiguelResumeRoute,
   MiguelSocialRoute: MiguelSocialRoute,
   MiguelTextsRoute: MiguelTextsRoute,
   MiguelIndexRoute: MiguelIndexRoute,
