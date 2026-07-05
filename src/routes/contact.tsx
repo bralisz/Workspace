@@ -1,14 +1,23 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { motion, useDragControls } from "framer-motion";
+import { useQuery } from "@tanstack/react-query";
+import { motion, useDragControls, AnimatePresence } from "framer-motion";
 import { Download, Check, AlertCircle } from "lucide-react";
 import { z } from "zod";
 import { PageShell } from "@/components/site/PageShell";
 import { useT, useI18n } from "@/lib/i18n";
+import type { ResumeConfig } from "./miguel.resume";
 
-
-// Placeholder file — replace with the real CV in /public/curriculo.pdf later.
-const RESUME_URL = "/curriculo.pdf";
+async function fetchResume(): Promise<ResumeConfig | null> {
+  try {
+    const res = await fetch("/api/public/settings?key=resume");
+    if (!res.ok) return null;
+    const json = await res.json();
+    return (json?.data as ResumeConfig) ?? null;
+  } catch {
+    return null;
+  }
+}
 
 export const Route = createFileRoute("/contact")({
   head: () => ({
@@ -28,7 +37,7 @@ const contactSchema = z.object({
   company: z.string().trim().max(120).optional().or(z.literal("")),
   phone: z.string().trim().max(60).optional().or(z.literal("")),
   topic: z.string().trim().max(120).optional().or(z.literal("")),
-  subject: z.enum(["commercial", "collab", "contractual", "website", "other"]),
+  subject: z.enum(["commercial", "collab", "contractual", "website", "hire", "other"]),
   message: z.string().trim().min(1).max(5000),
 });
 
@@ -38,8 +47,16 @@ function ContactPage() {
   const t = useT();
   const { locale } = useI18n();
   const [state, setState] = useState<FormState>("idle");
+  const [subject, setSubject] = useState<string>("commercial");
   const resumeDrag = useDragControls();
   const formDrag = useDragControls();
+  const resumeQuery = useQuery({
+    queryKey: ["public", "resume"],
+    queryFn: fetchResume,
+    staleTime: 60_000,
+  });
+  const resume = resumeQuery.data;
+  const showResume = subject === "hire";
 
 
   const subjects = [
@@ -47,6 +64,7 @@ function ContactPage() {
     { value: "collab", label: t("contact.form.subject.collab") },
     { value: "contractual", label: t("contact.form.subject.contractual") },
     { value: "website", label: t("contact.form.subject.website") },
+    { value: "hire", label: t("contact.form.subject.hire") },
     { value: "other", label: t("contact.form.subject.other") },
   ];
 
