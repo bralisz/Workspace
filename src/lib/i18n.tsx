@@ -262,6 +262,7 @@ const en: Dict = {
   "contact.form.subject.collab": "Collaboration",
   "contact.form.subject.contractual": "Contractual",
   "contact.form.subject.website": "Website",
+  "contact.form.subject.hire": "Hire me",
   "contact.form.subject.other": "Other",
   "contact.form.message": "Message",
   "contact.form.message.placeholder": "Write your message here...",
