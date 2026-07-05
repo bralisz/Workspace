@@ -3,14 +3,14 @@ import { useEffect, useState } from "react";
 import { AdminShell } from "@/features/admin/components/AdminShell";
 import { useCursorConfig, useSaveCursorConfig, useUploadFile } from "@/features/admin/hooks";
 import type { CursorConfig } from "@/features/admin/types";
-import { Upload as UploadIcon, RotateCcw, Save, Link as LinkIcon, MousePointer } from "lucide-react";
+import { Upload as UploadIcon, RotateCcw, Save, MousePointer } from "lucide-react";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/miguel/cursor")({
   component: CursorPage,
 });
 
-const ACCEPT = ".cur,.png,.svg,image/png,image/svg+xml,image/x-icon,application/octet-stream";
+const ACCEPT = ".cur,application/octet-stream";
 
 const emptyCfg: CursorConfig = {
   enabled: false,
