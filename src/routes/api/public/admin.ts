@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { createHash, timingSafeEqual } from "node:crypto";
 
-const BUCKET = "project-assets";
+const BUCKET = "site-uploads";
 
 function checkPassword(input: unknown): boolean {
   const expected = process.env.ADMIN_PASSWORD;
