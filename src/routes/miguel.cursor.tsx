@@ -43,6 +43,14 @@ function CursorPage() {
     setCfg((prev) => ({ ...prev, [k]: v }));
 
   const handleUpload = async (file: File, key: FieldKey) => {
+    const isCur =
+      file.name.toLowerCase().endsWith(".cur") ||
+      file.type === "application/octet-stream" ||
+      file.type === "image/x-icon";
+    if (!isCur) {
+      toast.error("Envie um arquivo .cur válido.");
+      return;
+    }
     try {
       const up = await upload.mutateAsync(file);
       setField(key, up.url);
