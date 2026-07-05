@@ -135,7 +135,7 @@ function CursorPage() {
                 <div className="flex flex-wrap items-center gap-2">
                   <label className="rounded-md border border-neutral-800 px-3 py-1.5 text-xs flex items-center gap-2 cursor-pointer hover:bg-neutral-900">
                     <UploadIcon className="w-3.5 h-3.5" />
-                    {upload.isPending ? "Enviando..." : "Enviar arquivo (.cur, .png, .svg)"}
+                    {upload.isPending ? "Enviando..." : cfg[f.key] ? "Substituir .cur" : "Enviar .cur"}
                     <input
                       type="file"
                       accept={ACCEPT}
@@ -147,15 +147,6 @@ function CursorPage() {
                       }}
                     />
                   </label>
-                  <div className="relative flex-1 min-w-[220px]">
-                    <LinkIcon className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-neutral-500" />
-                    <input
-                      value={cfg[f.key] ?? ""}
-                      onChange={(e) => setField(f.key, e.target.value || null)}
-                      placeholder="ou cole uma URL"
-                      className="w-full bg-neutral-950 border border-neutral-800 rounded-md pl-8 pr-3 py-1.5 text-xs"
-                    />
-                  </div>
                   {cfg[f.key] && (
                     <button
                       onClick={() => setField(f.key, null)}
@@ -165,6 +156,7 @@ function CursorPage() {
                     </button>
                   )}
                 </div>
+                <div className="mt-2 text-[11px] text-neutral-600">Aceita apenas arquivos .cur.</div>
               </div>
             ))}
           </div>
