@@ -1,6 +1,6 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import type { ReactNode } from "react";
-import { LayoutDashboard, FolderKanban, Tags, LogOut, ExternalLink, Music2, Users, Mail, MousePointer, Type, Image as ImageIcon, FileText } from "lucide-react";
+import { LayoutDashboard, FolderKanban, Tags, LogOut, ExternalLink, Music2, Users, Mail, MousePointer, Type, Image as ImageIcon, FileText, Heading } from "lucide-react";
 import { clearAdminPassword } from "../api";
 import { useUnreadMessagesCount } from "../hooks";
 
@@ -11,6 +11,7 @@ const nav: Array<{ to: string; label: string; icon: any; exact?: boolean; badgeK
   { to: "/miguel/social", label: "Redes Sociais", icon: Users },
   { to: "/miguel/music", label: "Música", icon: Music2 },
   { to: "/miguel/messages", label: "Mensagens", icon: Mail, badgeKey: "unread" },
+  { to: "/miguel/hero", label: "Título", icon: Heading },
   { to: "/miguel/texts", label: "Textos", icon: Type },
   { to: "/miguel/images", label: "Imagens", icon: ImageIcon },
   { to: "/miguel/cursor", label: "Cursor", icon: MousePointer },
