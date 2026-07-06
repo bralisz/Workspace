@@ -1,4 +1,5 @@
 import { motion } from "framer-motion";
+import { useQuery } from "@tanstack/react-query";
 import { useT } from "@/lib/i18n";
 import { RevealTitle } from "@/components/site/RevealTitle";
 import {
@@ -7,6 +8,22 @@ import {
   OffscreenImage,
   ClusterImages,
 } from "@/components/site/SectionImages";
+
+export interface HeroTitleStyle {
+  text?: string;
+  size?: number; // vw units
+  family?: string;
+  weight?: number;
+  letterSpacing?: number; // em
+}
+async function fetchHeroTitle(): Promise<HeroTitleStyle | null> {
+  try {
+    const res = await fetch("/api/public/settings?key=hero_title_style");
+    if (!res.ok) return null;
+    const json = await res.json();
+    return (json?.data as HeroTitleStyle) ?? null;
+  } catch { return null; }
+}
 
 type Extra = "banner_02" | "offscreen_03" | "banner_04" | "cluster_05";
 
