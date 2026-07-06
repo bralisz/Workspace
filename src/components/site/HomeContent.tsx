@@ -89,6 +89,16 @@ export function AboutBlocks() {
 
 export function HomeHero() {
   const t = useT();
+  const { data: hero } = useQuery({
+    queryKey: ["public", "hero_title_style"] as const,
+    queryFn: fetchHeroTitle,
+    staleTime: 60_000,
+  });
+  const title = (hero?.text?.trim() || "Miguel Rodrigues");
+  const size = hero?.size ?? 11;
+  const family = hero?.family || "'Inter Display','Inter','SF Pro Display',system-ui,sans-serif";
+  const weight = hero?.weight ?? 500;
+  const letter = hero?.letterSpacing ?? -0.055;
   return (
     <section className="relative min-h-screen flex flex-col justify-between pt-16 pb-16 px-6 md:px-16">
       <div className="mono-caption flex justify-end">
@@ -104,15 +114,16 @@ export function HomeHero() {
         >
           <RevealTitle
             as="h1"
-            className="chroma text-white/95 select-none font-medium"
+            className="chroma text-white/95 select-none"
             style={{
-              fontSize: "clamp(3rem, 11vw, 12rem)",
-              letterSpacing: "-0.055em",
-              lineHeight: 0.88,
-              fontFamily: "'Inter Display','Inter','SF Pro Display',system-ui,sans-serif",
+              fontSize: `clamp(2.5rem, ${size}vw, 12rem)`,
+              letterSpacing: `${letter}em`,
+              lineHeight: 0.9,
+              fontWeight: weight,
+              fontFamily: family,
             }}
           >
-            MIGUEL
+            {title}
           </RevealTitle>
           <div className="mt-8 max-w-md text-white/60 text-sm leading-relaxed">
             <p>{t("hero.tagline")}</p>
@@ -134,3 +145,4 @@ export function HomeHero() {
     </section>
   );
 }
+
