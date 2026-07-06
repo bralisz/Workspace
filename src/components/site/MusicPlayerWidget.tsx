@@ -244,17 +244,16 @@ function CoverArt3D({
 }) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const innerRef = useRef<HTMLDivElement>(null);
-  const lightRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const wrap = wrapRef.current;
     const inner = innerRef.current;
-    const light = lightRef.current;
-    if (!wrap || !inner || !light) return;
+    if (!wrap || !inner) return;
 
     let raf = 0;
     let mx = 0, my = 0;      // target -1..1
     let cx = 0, cy = 0;      // current -1..1
+    let vx = 0, vy = 0;      // velocity for reactive scale
     let idle = 0;
     let hovering = false;
 
@@ -262,32 +261,37 @@ function CoverArt3D({
       const r = wrap.getBoundingClientRect();
       const cxp = r.left + r.width / 2;
       const cyp = r.top + r.height / 2;
-      // Larger denominator = wider influence radius, softer response
-      mx = Math.max(-1, Math.min(1, (e.clientX - cxp) / (Math.max(r.width, 120) * 2.4)));
-      my = Math.max(-1, Math.min(1, (e.clientY - cyp) / (Math.max(r.height, 120) * 2.4)));
+      // Wider influence radius but stronger response for reactive feel
+      const nmx = Math.max(-1.2, Math.min(1.2, (e.clientX - cxp) / 260));
+      const nmy = Math.max(-1.2, Math.min(1.2, (e.clientY - cyp) / 260));
+      vx = nmx - mx;
+      vy = nmy - my;
+      mx = nmx; my = nmy;
       const nearX = (e.clientX - r.left) / r.width;
       const nearY = (e.clientY - r.top) / r.height;
-      hovering = nearX >= -0.4 && nearX <= 1.4 && nearY >= -0.4 && nearY <= 1.4;
+      hovering = nearX >= -0.6 && nearX <= 1.6 && nearY >= -0.6 && nearY <= 1.6;
     };
     window.addEventListener("mousemove", onMove, { passive: true });
 
     const loop = () => {
       idle += 0.006;
-      const idleX = Math.sin(idle) * 0.22;
-      const idleY = Math.cos(idle * 0.8) * 0.16;
-      const tx = mx + idleX * 0.55;
-      const ty = my + idleY * 0.55;
-      // Inertia — slow follow, slow return
-      cx += (tx - cx) * 0.05;
-      cy += (ty - cy) * 0.05;
-      const ry = cx * 16;   // rotate Y from horizontal
-      const rx = -cy * 12;  // rotate X from vertical
-      const tz = hovering ? 6 : 0;
-      inner.style.transform = `rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translateZ(${tz}px)`;
-      // Dynamic light — position tracks tilt
-      const lx = 50 + cx * 55;
-      const ly = 50 + cy * 55;
-      light.style.background = `radial-gradient(circle at ${lx}% ${ly}%, rgba(255,255,255,0.34), rgba(255,255,255,0.06) 30%, transparent 60%)`;
+      const idleX = Math.sin(idle) * 0.28;
+      const idleY = Math.cos(idle * 0.8) * 0.22;
+      const tx = mx + idleX * 0.5;
+      const ty = my + idleY * 0.5;
+      // Slightly faster follow for stronger reactivity, still smooth
+      cx += (tx - cx) * 0.09;
+      cy += (ty - cy) * 0.09;
+      const ry = cx * 26;   // rotate Y — stronger
+      const rx = -cy * 20;  // rotate X — stronger
+      // Reactive pop based on movement speed + hover state
+      const speed = Math.min(1, Math.hypot(vx, vy) * 6);
+      const tz = (hovering ? 14 : 4) + speed * 12;
+      const scale = 1 + (hovering ? 0.04 : 0) + speed * 0.05;
+      inner.style.transform =
+        `rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translateZ(${tz.toFixed(1)}px) scale(${scale.toFixed(3)})`;
+      // decay velocity so scale relaxes smoothly
+      vx *= 0.85; vy *= 0.85;
       raf = requestAnimationFrame(loop);
     };
     raf = requestAnimationFrame(loop);
@@ -297,11 +301,11 @@ function CoverArt3D({
     };
   }, []);
 
-  const inner = (
+  const card = (
     <div
       ref={wrapRef}
       className="pointer-events-auto shrink-0 self-end"
-      style={{ perspective: "700px", width: 72, height: 72 }}
+      style={{ perspective: "800px", width: 72, height: 72 }}
       aria-label={alt}
     >
       <div
@@ -312,7 +316,7 @@ function CoverArt3D({
           transformStyle: "preserve-3d",
           willChange: "transform",
           boxShadow:
-            "0 24px 40px -14px rgba(0,0,0,0.85), 0 10px 18px -6px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.06)",
+            "0 26px 44px -14px rgba(0,0,0,0.9), 0 12px 20px -6px rgba(0,0,0,0.65), 0 0 0 1px rgba(255,255,255,0.07)",
         }}
       >
         {src ? (
@@ -329,32 +333,33 @@ function CoverArt3D({
             <Music2 size={22} />
           </div>
         )}
-        {/* Dynamic light — updated imperatively */}
-        <div
-          ref={lightRef}
-          className="absolute inset-0 pointer-events-none"
-          style={{ mixBlendMode: "screen" }}
-        />
+        {/* Diagonal light stripe — passes across every 10s */}
+        <div className="mp-shine absolute inset-0 pointer-events-none" aria-hidden />
         {/* Subtle static gloss */}
         <div
           className="absolute inset-0 pointer-events-none"
           style={{
             background:
-              "linear-gradient(135deg, rgba(255,255,255,0.14) 0%, rgba(255,255,255,0.02) 38%, transparent 55%)",
+              "linear-gradient(135deg, rgba(255,255,255,0.12) 0%, rgba(255,255,255,0.02) 40%, transparent 58%)",
             mixBlendMode: "screen",
           }}
         />
-        <div className="absolute inset-0 rounded-md ring-1 ring-inset ring-white/8 pointer-events-none" />
+        <div className="absolute inset-0 rounded-md ring-1 ring-inset ring-white/10 pointer-events-none" />
       </div>
     </div>
   );
 
-  if (href) {
-    return (
-      <a href={href} target="_blank" rel="noreferrer" className="contents">
-        {inner}
-      </a>
-    );
-  }
-  return inner;
+  // Always wrap in a stable <a> to keep the same tree structure regardless of href
+  return (
+    <a
+      href={href ?? undefined}
+      target={href ? "_blank" : undefined}
+      rel={href ? "noreferrer" : undefined}
+      onClick={(e) => { if (!href) e.preventDefault(); }}
+      className="contents"
+      aria-disabled={!href}
+    >
+      {card}
+    </a>
+  );
 }

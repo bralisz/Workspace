@@ -22,6 +22,7 @@ import { Route as MiguelProjectsRouteImport } from './routes/miguel.projects'
 import { Route as MiguelMusicRouteImport } from './routes/miguel.music'
 import { Route as MiguelMessagesRouteImport } from './routes/miguel.messages'
 import { Route as MiguelImagesRouteImport } from './routes/miguel.images'
+import { Route as MiguelHeroRouteImport } from './routes/miguel.hero'
 import { Route as MiguelCursorRouteImport } from './routes/miguel.cursor'
 import { Route as MiguelCategoriesRouteImport } from './routes/miguel.categories'
 import { Route as ApiPublicSettingsRouteImport } from './routes/api/public/settings'
@@ -93,6 +94,11 @@ const MiguelImagesRoute = MiguelImagesRouteImport.update({
   path: '/images',
   getParentRoute: () => MiguelRoute,
 } as any)
+const MiguelHeroRoute = MiguelHeroRouteImport.update({
+  id: '/hero',
+  path: '/hero',
+  getParentRoute: () => MiguelRoute,
+} as any)
 const MiguelCursorRoute = MiguelCursorRouteImport.update({
   id: '/cursor',
   path: '/cursor',
@@ -127,6 +133,7 @@ export interface FileRoutesByFullPath {
   '/projects': typeof ProjectsRoute
   '/miguel/categories': typeof MiguelCategoriesRoute
   '/miguel/cursor': typeof MiguelCursorRoute
+  '/miguel/hero': typeof MiguelHeroRoute
   '/miguel/images': typeof MiguelImagesRoute
   '/miguel/messages': typeof MiguelMessagesRoute
   '/miguel/music': typeof MiguelMusicRoute
@@ -146,6 +153,7 @@ export interface FileRoutesByTo {
   '/projects': typeof ProjectsRoute
   '/miguel/categories': typeof MiguelCategoriesRoute
   '/miguel/cursor': typeof MiguelCursorRoute
+  '/miguel/hero': typeof MiguelHeroRoute
   '/miguel/images': typeof MiguelImagesRoute
   '/miguel/messages': typeof MiguelMessagesRoute
   '/miguel/music': typeof MiguelMusicRoute
@@ -167,6 +175,7 @@ export interface FileRoutesById {
   '/projects': typeof ProjectsRoute
   '/miguel/categories': typeof MiguelCategoriesRoute
   '/miguel/cursor': typeof MiguelCursorRoute
+  '/miguel/hero': typeof MiguelHeroRoute
   '/miguel/images': typeof MiguelImagesRoute
   '/miguel/messages': typeof MiguelMessagesRoute
   '/miguel/music': typeof MiguelMusicRoute
@@ -189,6 +198,7 @@ export interface FileRouteTypes {
     | '/projects'
     | '/miguel/categories'
     | '/miguel/cursor'
+    | '/miguel/hero'
     | '/miguel/images'
     | '/miguel/messages'
     | '/miguel/music'
@@ -208,6 +218,7 @@ export interface FileRouteTypes {
     | '/projects'
     | '/miguel/categories'
     | '/miguel/cursor'
+    | '/miguel/hero'
     | '/miguel/images'
     | '/miguel/messages'
     | '/miguel/music'
@@ -228,6 +239,7 @@ export interface FileRouteTypes {
     | '/projects'
     | '/miguel/categories'
     | '/miguel/cursor'
+    | '/miguel/hero'
     | '/miguel/images'
     | '/miguel/messages'
     | '/miguel/music'
@@ -345,6 +357,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MiguelImagesRouteImport
       parentRoute: typeof MiguelRoute
     }
+    '/miguel/hero': {
+      id: '/miguel/hero'
+      path: '/hero'
+      fullPath: '/miguel/hero'
+      preLoaderRoute: typeof MiguelHeroRouteImport
+      parentRoute: typeof MiguelRoute
+    }
     '/miguel/cursor': {
       id: '/miguel/cursor'
       path: '/cursor'
@@ -386,6 +405,7 @@ declare module '@tanstack/react-router' {
 interface MiguelRouteChildren {
   MiguelCategoriesRoute: typeof MiguelCategoriesRoute
   MiguelCursorRoute: typeof MiguelCursorRoute
+  MiguelHeroRoute: typeof MiguelHeroRoute
   MiguelImagesRoute: typeof MiguelImagesRoute
   MiguelMessagesRoute: typeof MiguelMessagesRoute
   MiguelMusicRoute: typeof MiguelMusicRoute
@@ -399,6 +419,7 @@ interface MiguelRouteChildren {
 const MiguelRouteChildren: MiguelRouteChildren = {
   MiguelCategoriesRoute: MiguelCategoriesRoute,
   MiguelCursorRoute: MiguelCursorRoute,
+  MiguelHeroRoute: MiguelHeroRoute,
   MiguelImagesRoute: MiguelImagesRoute,
   MiguelMessagesRoute: MiguelMessagesRoute,
   MiguelMusicRoute: MiguelMusicRoute,

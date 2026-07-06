@@ -297,7 +297,7 @@ interface I18nCtx {
 const I18nContext = createContext<I18nCtx | null>(null);
 
 export function I18nProvider({ children }: { children: ReactNode }) {
-  const [locale, setLocaleState] = useState<Locale>("pt");
+  const [locale, setLocaleState] = useState<Locale>("en");
   const [overrides, setOverrides] = useState<Dict>({});
 
   useEffect(() => {

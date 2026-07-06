@@ -14,12 +14,14 @@ const nav = [
 export function Sidebar() {
   const t = useT();
   const [collapsed, setCollapsed] = useState(false);
+  const [closed, setClosed] = useState(false);
   const pathname = useRouterState({ select: (s) => s.location.pathname });
 
   return (
     <>
+      {/* Desktop miguel.exe window */}
       <AnimatePresence initial={false} mode="wait">
-        {!collapsed ? (
+        {!collapsed && !closed ? (
           <motion.aside
             key="open"
             initial={{ x: 40, opacity: 0 }}
@@ -31,16 +33,38 @@ export function Sidebar() {
             <div className="luna-titlebar h-6 flex items-center justify-between px-1.5 text-[10px] font-medium shrink-0">
               <span className="tracking-wide">miguel.exe</span>
               <div className="flex gap-0.5">
-                <button onClick={() => setCollapsed(true)} title="Minimize" className="win-btn !w-3.5 !h-3.5 text-[8px]">_</button>
-                <span className="win-btn !w-3.5 !h-3.5 text-[8px]">□</span>
-                <span className="win-btn win-btn-close !w-3.5 !h-3.5 text-[8px]">×</span>
+                <button
+                  type="button"
+                  onClick={() => setCollapsed(true)}
+                  title="Minimizar"
+                  aria-label="Minimizar"
+                  className="win-btn !w-3.5 !h-3.5 text-[8px]"
+                >
+                  −
+                </button>
+                <button
+                  type="button"
+                  title="Maximizar"
+                  aria-label="Maximizar"
+                  className="win-btn !w-3.5 !h-3.5 text-[8px]"
+                >
+                  □
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setClosed(true)}
+                  title="Fechar"
+                  aria-label="Fechar"
+                  className="win-btn win-btn-close !w-3.5 !h-3.5 text-[8px]"
+                >
+                  ×
+                </button>
               </div>
             </div>
 
             <div className="px-3 py-3 flex flex-col text-sm">
               <div className="pb-2.5 border-b border-white/5">
-                <div className="text-[13px] font-medium tracking-tight leading-none">Miguel</div>
-                <p className="mono-caption mt-1.5 normal-case tracking-normal text-[9px] text-white/40 leading-snug">
+                <p className="mono-caption normal-case tracking-normal text-[9px] text-white/40 leading-snug">
                   {t("sidebar.tagline")}
                 </p>
               </div>
@@ -77,9 +101,9 @@ export function Sidebar() {
             animate={{ x: 0, opacity: 1 }}
             exit={{ x: 60, opacity: 0 }}
             transition={{ type: "spring", damping: 26, stiffness: 240 }}
-            onClick={() => setCollapsed(false)}
+            onClick={() => { setCollapsed(false); setClosed(false); }}
             className="fixed top-4 right-4 z-40 w-9 hidden lg:flex flex-col items-center py-1.5 rounded-md glass-panel hover:border-[color:var(--luna)]/30 transition-colors"
-            title="Restore"
+            title="Restaurar"
           >
             <div className="luna-titlebar w-full h-7 rounded-t-[3px] flex items-center justify-center text-[10px]">◨</div>
             <div className="flex flex-col gap-1 mt-3 w-full px-1.5">
@@ -98,6 +122,30 @@ export function Sidebar() {
           </motion.button>
         )}
       </AnimatePresence>
+
+      {/* Mobile floating glass dock */}
+      <motion.nav
+        initial={{ y: 80, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        transition={{ type: "spring", damping: 22, stiffness: 220, delay: 0.2 }}
+        className="mobile-dock lg:hidden fixed z-50 left-1/2 -translate-x-1/2 bottom-4 flex items-center gap-1 px-2 py-2 rounded-full"
+        aria-label="Navegação"
+      >
+        {nav.map(({ to, icon: Icon, labelKey }) => {
+          const active = pathname === to;
+          return (
+            <Link
+              key={to}
+              to={to}
+              aria-label={t(labelKey)}
+              title={t(labelKey)}
+              className={`mobile-dock-btn ${active ? "is-active" : ""}`}
+            >
+              <Icon size={18} strokeWidth={1.8} />
+            </Link>
+          );
+        })}
+      </motion.nav>
     </>
   );
 }

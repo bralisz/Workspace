@@ -584,3 +584,62 @@ html.is-scrolling *::-webkit-scrollbar-thumb {
 .mini-progress:hover .mini-progress-thumb,
 .mini-progress[data-dragging="true"] .mini-progress-thumb { opacity: 1; }
 
+
+/* ============ Cover diagonal shine — 10s loop ============ */
+@keyframes cover-shine {
+  0%   { transform: translateX(-140%) skewX(-22deg); opacity: 0; }
+  6%   { opacity: 0.9; }
+  22%  { transform: translateX(140%) skewX(-22deg); opacity: 0; }
+  100% { transform: translateX(140%) skewX(-22deg); opacity: 0; }
+}
+.mp-shine {
+  overflow: hidden;
+  mix-blend-mode: screen;
+}
+.mp-shine::before {
+  content: "";
+  position: absolute;
+  top: -20%;
+  left: 0;
+  width: 55%;
+  height: 140%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255,255,255,0.05) 20%,
+    rgba(255,255,255,0.55) 50%,
+    rgba(255,255,255,0.05) 80%,
+    transparent 100%
+  );
+  filter: blur(2px);
+  animation: cover-shine 10s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+/* ============ Mobile floating glass dock (iOS-inspired) ============ */
+.mobile-dock {
+  background: rgba(18, 20, 26, 0.55);
+  border: 1px solid rgba(255,255,255,0.10);
+  backdrop-filter: blur(28px) saturate(180%);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.10),
+    0 12px 40px -12px rgba(0,0,0,0.75),
+    0 4px 14px -4px rgba(0,0,0,0.5);
+}
+.mobile-dock-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  color: rgba(255,255,255,0.75);
+  transition: transform .2s ease, color .2s ease, background .2s ease;
+}
+.mobile-dock-btn:hover { color: #fff; }
+.mobile-dock-btn:active { transform: scale(0.9); }
+.mobile-dock-btn.is-active {
+  color: #fff;
+  background: rgba(255,255,255,0.10);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,0.12);
+}
