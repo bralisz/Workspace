@@ -51,6 +51,7 @@ type FormState = "idle" | "sending" | "success" | "error";
 function ContactPage() {
   const t = useT();
   const { locale } = useI18n();
+  const content = useContent();
   const [state, setState] = useState<FormState>("idle");
   const [subject, setSubject] = useState<string>("commercial");
   const resumeDrag = useDragControls();
@@ -62,6 +63,9 @@ function ContactPage() {
   });
   const resume = resumeQuery.data;
   const showResume = subject === "hire";
+  const visibleLinks = content.contact.links.filter((l) => !l.hidden);
+
+
 
 
   const subjects = [
