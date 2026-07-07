@@ -9,10 +9,10 @@ import { usePublicSocials, type PublicSocial } from "@/features/socials/usePubli
 export const Route = createFileRoute("/profile")({
   head: () => ({
     meta: [
-      { title: "Perfil — Miguel" },
-      { name: "description", content: "Perfis do Miguel pela internet — cada rede social apresentada como uma janela independente com estética Glass Premium." },
-      { property: "og:title", content: "Perfil — Miguel" },
-      { property: "og:description", content: "Perfis pela internet." },
+      { title: "Profile — Miguel" },
+      { name: "description", content: "Miguel's profiles across the internet — each social network presented as an independent window with Glass Premium aesthetics." },
+      { property: "og:title", content: "Profile — Miguel" },
+      { property: "og:description", content: "Profiles across the internet." },
     ],
   }),
   component: ProfilePage,

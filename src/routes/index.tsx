@@ -5,16 +5,16 @@ import { HomeHero, AboutBlocks } from "@/components/site/HomeContent";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Miguel — Arquivo pessoal" },
+      { title: "Miguel — Personal archive" },
       {
         name: "description",
         content:
-          "Site pessoal do Miguel — projetos criativos, música, jogos e vida cotidiana. Um sistema operacional reconstruído a partir do ano 2000.",
+          "Miguel's personal site — creative projects, music, games and daily life. An operating system rebuilt from the year 2000.",
       },
-      { property: "og:title", content: "Miguel — Arquivo pessoal" },
+      { property: "og:title", content: "Miguel — Personal archive" },
       {
         property: "og:description",
-        content: "Arquivo pessoal, projetos criativos, música, jogos e vida diária.",
+        content: "Personal archive, creative projects, music, games and daily life.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

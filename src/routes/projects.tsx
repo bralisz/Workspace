@@ -10,10 +10,10 @@ import type { Project, RelatedLink } from "@/features/admin/types";
 export const Route = createFileRoute("/projects")({
   head: () => ({
     meta: [
-      { title: "Projetos — Miguel" },
-      { name: "description", content: "Um Explorador de Arquivos de projetos com estética Windows XP reinterpretada em Glassmorphism moderno." },
-      { property: "og:title", content: "Projetos — Miguel" },
-      { property: "og:description", content: "Um Explorador de Arquivos de projetos com estética Windows XP reinterpretada em Glassmorphism moderno." },
+      { title: "Projects — Miguel" },
+      { name: "description", content: "A projects File Explorer with Windows XP aesthetics reinterpreted through modern Glassmorphism." },
+      { property: "og:title", content: "Projects — Miguel" },
+      { property: "og:description", content: "A projects File Explorer with Windows XP aesthetics reinterpreted through modern Glassmorphism." },
     ],
   }),
   component: ProjectsPage,

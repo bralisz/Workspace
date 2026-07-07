@@ -22,10 +22,10 @@ async function fetchResume(): Promise<ResumeConfig | null> {
 export const Route = createFileRoute("/contact")({
   head: () => ({
     meta: [
-      { title: "Contato — Miguel" },
-      { name: "description", content: "Fale comigo — envie uma mensagem ou baixe o currículo." },
-      { property: "og:title", content: "Contato — Miguel" },
-      { property: "og:description", content: "Envie uma mensagem." },
+      { title: "Contact — Miguel" },
+      { name: "description", content: "Say hello — send a message or download the resume." },
+      { property: "og:title", content: "Contact — Miguel" },
+      { property: "og:description", content: "Send a message." },
     ],
   }),
   component: ContactPage,
