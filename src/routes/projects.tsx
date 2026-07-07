@@ -6,18 +6,23 @@ import { PageShell } from "@/components/site/PageShell";
 import { useT } from "@/lib/i18n";
 import { usePublicProjects } from "@/features/projects/usePublicProjects";
 import type { Project, RelatedLink } from "@/features/admin/types";
+import { pt } from "@/content";
 
 export const Route = createFileRoute("/projects")({
-  head: () => ({
-    meta: [
-      { title: "Projects — Miguel" },
-      { name: "description", content: "A projects File Explorer with Windows XP aesthetics reinterpreted through modern Glassmorphism." },
-      { property: "og:title", content: "Projects — Miguel" },
-      { property: "og:description", content: "A projects File Explorer with Windows XP aesthetics reinterpreted through modern Glassmorphism." },
-    ],
-  }),
+  head: () => {
+    const m = pt.meta.projects;
+    return {
+      meta: [
+        { title: m.title },
+        { name: "description", content: m.description },
+        { property: "og:title", content: m.ogTitle ?? m.title },
+        { property: "og:description", content: m.ogDescription ?? m.description },
+      ],
+    };
+  },
   component: ProjectsPage,
 });
+
 
 function ProjectsPage() {
   const { data, isLoading } = usePublicProjects();

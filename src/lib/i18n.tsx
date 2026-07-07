@@ -1,304 +1,155 @@
-import { createContext, useContext, useEffect, useState, useCallback, type ReactNode } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  useCallback,
+  type ReactNode,
+} from "react";
 import { AnimatePresence, motion } from "framer-motion";
+import {
+  resolveContent,
+  type ContentOverrides,
+  type Locale,
+  type SiteContent,
+} from "@/content";
 
-export type Locale = "pt" | "en";
+export type { Locale };
 
-type Dict = Record<string, string>;
+/**
+ * Legacy flat-key API mapping.
+ *
+ * Historic components call `t("home.s01.title")` etc. These keys are
+ * projected on top of the new nested `SiteContent`, so old call sites keep
+ * working while new components use `useContent()` for typed access.
+ */
+function projectFlatKeys(c: SiteContent): Record<string, string> {
+  const home = c.home.blocks;
+  const p = c.projects;
+  const pf = c.profile;
+  const ct = c.contact;
+  const pl = c.globals.player;
+  const flat: Record<string, string> = {
+    "nav.home": c.nav.home,
+    "nav.projects": c.nav.projects,
+    "nav.contact": c.nav.contact,
+    "nav.profile": c.nav.profile,
 
-const pt: Dict = {
-  "nav.home": "INÍCIO",
-  "nav.projects": "PROJETOS",
-  "nav.contact": "CONTATO",
-  "nav.profile": "PERFIL",
+    "sidebar.tagline": c.sidebar.tagline,
+    "sidebar.navigation": c.sidebar.navigation,
 
-  "sidebar.tagline": "Arquivo pessoal e projetos criativos.",
-  "sidebar.navigation": "Navegação",
+    "hero.tagline": c.hero.tagline,
+    "hero.subline": c.hero.subline,
+    "hero.location": c.hero.locationLabel,
+    "hero.locationValue": c.hero.locationValue,
+    "hero.system": c.hero.system,
+    "hero.scroll": c.hero.scroll,
 
-  "hero.tagline": "Um sistema operacional reconstruído a partir do ano 2000.",
-  "hero.subline": "Arquivo pessoal · Projetos criativos · Música · Jogos · Vida diária.",
-  "hero.location": "Localização",
-  "hero.locationValue": "Brasil",
-  "hero.system": "Sistema",
-  "hero.scroll": "Rolar ↓",
+    "projects.section": p.section,
+    "projects.title": p.title,
+    "projects.open": p.open,
+    "projects.window.title": p.windowTitle,
+    "projects.menu.file": p.menu.file,
+    "projects.menu.edit": p.menu.edit,
+    "projects.menu.view": p.menu.view,
+    "projects.menu.favorites": p.menu.favorites,
+    "projects.address.label": p.address.label,
+    "projects.address.value": p.address.value,
+    "projects.loading": p.loading,
+    "projects.empty": p.empty,
+    "projects.status.location": p.statusLocation,
+    "projects.item.one": p.itemOne,
+    "projects.item.many": p.itemMany,
+    "projects.object.one": p.objectOne,
+    "projects.object.many": p.objectMany,
+    "projects.date.current": p.dateCurrent,
+    "projects.section.description": p.sections.description,
+    "projects.section.tech": p.sections.tech,
+    "projects.section.tools": p.sections.tools,
+    "projects.section.links": p.sections.links,
+    "projects.section.notes": p.sections.notes,
+    "projects.link.open": p.linkOpen,
+    "projects.aria.close": p.closeAria,
 
-  "home.s01.section": "01 · Introdução",
-  "home.s01.title": "Olá...",
-  "home.s01.p1": "Meu nome é Miguel.",
-  "home.s01.p2": "Tenho uma enorme paixão por criar projetos pessoais originais.",
-  "home.s01.p3": "Sempre gostei de criar coisas diferentes e colocar minhas ideias na internet.",
+    "profile.section": pf.section,
+    "profile.title": pf.title,
+    "profile.visit": pf.visit,
+    "profile.ready": pf.ready,
+    "profile.connected": pf.connected,
+    "profile.window.title": pf.windowTitle,
+    "profile.menu.file": pf.menu.file,
+    "profile.menu.view": pf.menu.view,
+    "profile.menu.order": pf.menu.order,
+    "profile.loading": pf.loading,
+    "profile.empty.prefix": pf.empty.prefix,
+    "profile.empty.path": pf.empty.path,
+    "profile.item.one": pf.itemOne,
+    "profile.item.many": pf.itemMany,
 
-  "home.s02.section": "02 · Sobre mim",
-  "home.s02.title": "Quem sou eu?",
-  "home.s02.p1": "Não assisto muitos filmes ou séries, mas sempre aceito recomendações.",
-  "home.s02.p2": "Uma das minhas maiores paixões é música. Ouço praticamente todos os gêneros imagináveis.",
-  "home.s02.p3": "Se você conhece um artista, álbum ou música que ama, me recomende. Adoro descobrir sons novos.",
+    "contact.section": ct.section,
+    "contact.title": ct.title,
+    "contact.resume.title": ct.resume.title,
+    "contact.resume.preview": ct.resume.preview,
+    "contact.resume.download": ct.resume.download,
+    "contact.form.title": ct.form.title,
+    "contact.form.to": ct.form.to,
+    "contact.form.name": ct.form.name,
+    "contact.form.email": ct.form.email,
+    "contact.form.company": ct.form.company,
+    "contact.form.phone": ct.form.phone,
+    "contact.form.topic": ct.form.topic,
+    "contact.form.subject": ct.form.subject,
+    "contact.form.subject.select": ct.form.subjectPlaceholder,
+    "contact.form.subject.commercial": ct.form.subjectOptions.commercial,
+    "contact.form.subject.collab": ct.form.subjectOptions.collab,
+    "contact.form.subject.contractual": ct.form.subjectOptions.contractual,
+    "contact.form.subject.website": ct.form.subjectOptions.website,
+    "contact.form.subject.hire": ct.form.subjectOptions.hire,
+    "contact.form.subject.other": ct.form.subjectOptions.other,
+    "contact.form.message": ct.form.message,
+    "contact.form.message.placeholder": ct.form.messagePlaceholder,
+    "contact.form.send": ct.form.send,
+    "contact.form.sending": ct.form.sending,
+    "contact.form.success": ct.form.success,
+    "contact.form.error": ct.form.error,
+    "contact.form.required": ct.form.required,
+    "contact.form.optional": ct.form.optional,
 
-  "home.s03.section": "03 · Comunidade",
-  "home.s03.title": "Comunidades",
-  "home.s03.p1": "Sempre gostei de participar de comunidades.",
-  "home.s03.p2": "Gosto de trabalhar com outras pessoas, conhecer gente nova e construir ideias em conjunto.",
-  "home.s03.p3": "A internet sempre foi um lugar onde fiz grandes amizades.",
+    "player.title": pl.title,
+    "player.cover": pl.cover,
+    "player.play": pl.play,
+    "player.pause": pl.pause,
+    "player.stop": pl.stop,
+    "player.prev": pl.prev,
+    "player.next": pl.next,
+    "player.volume": pl.volume,
+  };
 
-  "home.s04.section": "04 · Sobre este site",
-  "home.s04.title": "Este Site",
-  "home.s04.p1": "Este site existe como um pequeno arquivo pessoal.",
-  "home.s04.p2": "Aqui compartilho projetos, interesses, meu dia a dia e algumas curiosidades.",
-  "home.s04.p3": "Também serve como uma espécie de diário digital.",
-  "home.s04.p4": "Se quiser saber mais sobre mim, meus perfis estão disponíveis na aba Perfil.",
+  home.forEach((b, i) => {
+    const n = String(i + 1).padStart(2, "0");
+    flat[`home.s${n}.section`] = b.section;
+    flat[`home.s${n}.title`] = b.title;
+    b.paragraphs.forEach((p, j) => {
+      flat[`home.s${n}.p${j + 1}`] = p;
+    });
+  });
 
-  "home.s05.section": "05 · Antes de me seguir",
-  "home.s05.title": "Antes de me seguir...",
-  "home.s05.p1": "Sou do Brasil.",
-  "home.s05.p2": "Sempre tento ser amigável. É muito bom ter você aqui.",
-  "home.s05.p3": "Se quiser conhecer mais sobre mim, confira meus perfis na aba Perfil.",
-
-  "home.s06.section": "06 · Hobbies",
-  "home.s06.title": "Hobbies",
-  "home.s06.p1": "Ouço música praticamente todos os dias. Gosto de videogames.",
-  "home.s06.p2": "Crio projetos pessoais. Gosto de design, interfaces e computadores antigos.",
-  "home.s06.p3": "Tecnologia e internet. Sempre estou aprendendo alguma coisa nova.",
-
-  "home.s07.section": "07 · Trabalho",
-  "home.s07.title": "Trabalho atual",
-  "home.s07.p1": "Atualmente participo de diversos projetos envolvendo criadores de conteúdo.",
-  "home.s07.p2": "Também ajudo em projetos criativos voltados para entretenimento.",
-  "home.s07.p3": "Meu foco é criar experiências interessantes para comunidades e aproximar pessoas pela internet.",
-
-  "projects.section": "Projetos",
-  "projects.title": "Projetos.",
-  "projects.open": "ABRIR",
-  "projects.window.title": "projetos.exe — Explorador",
-  "projects.menu.file": "Arquivo",
-  "projects.menu.edit": "Editar",
-  "projects.menu.view": "Exibir",
-  "projects.menu.favorites": "Favoritos",
-  "projects.address.label": "Endereço:",
-  "projects.address.value": "C:\\Miguel\\Projetos",
-  "projects.loading": "Carregando pastas…",
-  "projects.empty": "Nenhum projeto ainda.",
-  "projects.status.location": "Meu Computador",
-  "projects.item.one": "item",
-  "projects.item.many": "itens",
-  "projects.object.one": "objeto",
-  "projects.object.many": "objetos",
-  "projects.date.current": "Atual",
-  "projects.section.description": "Descrição",
-  "projects.section.tech": "Tecnologias",
-  "projects.section.tools": "Ferramentas",
-  "projects.section.links": "Links",
-  "projects.section.notes": "Observações",
-  "projects.link.open": "Abrir",
-  "projects.aria.close": "Fechar",
-
-  "profile.section": "Perfil",
-  "profile.title": "Perfis.",
-  "profile.visit": "VISITAR PERFIL",
-  "profile.ready": "Pronto",
-  "profile.connected": "Conectado · 100%",
-  "profile.window.title": "profiles.exe — Miguel",
-  "profile.menu.file": "Arquivo",
-  "profile.menu.view": "Exibir",
-  "profile.menu.order": "Ordenar",
-  "profile.loading": "Carregando perfis…",
-  "profile.empty.prefix": "Nenhuma rede social cadastrada. Adicione pelo painel",
-  "profile.empty.path": "/miguel/social",
-  "profile.item.one": "item",
-  "profile.item.many": "itens",
-
-  "contact.section": "Contato",
-  "contact.title": "Fale comigo.",
-  "contact.resume.title": "curriculo.exe",
-  "contact.resume.preview": "Prévia do currículo",
-  "contact.resume.download": "Baixar Currículo (PDF)",
-  "contact.form.title": "novo_email.exe",
-  "contact.form.to": "Para:",
-  "contact.form.name": "Nome",
-  "contact.form.email": "E-mail",
-  "contact.form.company": "Empresa",
-  "contact.form.phone": "Número de telefone",
-  "contact.form.topic": "Tópico",
-  "contact.form.subject": "Assunto",
-  "contact.form.subject.select": "Selecione um assunto",
-  "contact.form.subject.commercial": "Comercial",
-  "contact.form.subject.collab": "Colaboração",
-  "contact.form.subject.contractual": "Contratual",
-  "contact.form.subject.website": "Website",
- "contact.form.subject.hire": "Me contratar",
- "contact.form.subject.other": "Outro",
-  "contact.form.message": "Mensagem",
-  "contact.form.message.placeholder": "Escreva sua mensagem aqui...",
-  "contact.form.send": "Enviar mensagem",
-  "contact.form.sending": "Enviando...",
-  "contact.form.success": "Mensagem enviada com sucesso.",
-  "contact.form.error": "Não foi possível enviar. Tente novamente.",
-  "contact.form.required": "obrigatório",
-  "contact.form.optional": "opcional",
-
-  "player.title": "Tocando agora",
-  "player.cover": "Capa do Álbum",
-  "player.play": "Reproduzir",
-  "player.pause": "Pausar",
-  "player.stop": "Parar",
-  "player.prev": "Anterior",
-  "player.next": "Próxima",
-  "player.volume": "Volume",
-};
-
-const en: Dict = {
-  "nav.home": "HOME",
-  "nav.projects": "PROJECTS",
-  "nav.contact": "CONTACT",
-  "nav.profile": "PROFILE",
-
-  "sidebar.tagline": "Personal archive & creative projects.",
-  "sidebar.navigation": "Navigation",
-
-  "hero.tagline": "An operating system rebuilt from the year 2000.",
-  "hero.subline": "Personal archive · Creative projects · Music · Games · Daily life.",
-  "hero.location": "Location",
-  "hero.locationValue": "Brazil",
-  "hero.system": "System",
-  "hero.scroll": "Scroll ↓",
-
-  "home.s01.section": "01 · Introduction",
-  "home.s01.title": "Howdy...",
-  "home.s01.p1": "My name is Miguel.",
-  "home.s01.p2": "I have a huge passion for creating original personal projects.",
-  "home.s01.p3": "I've always enjoyed making different things and putting my ideas out on the internet.",
-
-  "home.s02.section": "02 · About me",
-  "home.s02.title": "Who am I?",
-  "home.s02.p1": "I don't watch many movies or TV shows, but I always welcome recommendations.",
-  "home.s02.p2": "One of my biggest passions is music. I listen to practically every genre imaginable.",
-  "home.s02.p3": "If you know an artist, album or song you love, recommend it to me — I love discovering new music.",
-
-  "home.s03.section": "03 · Community",
-  "home.s03.title": "Communities",
-  "home.s03.p1": "I've always liked being part of communities.",
-  "home.s03.p2": "I enjoy working with other people, meeting new folks and building ideas together.",
-  "home.s03.p3": "The internet has always been a place where I made great friendships.",
-
-  "home.s04.section": "04 · This site",
-  "home.s04.title": "This Website",
-  "home.s04.p1": "This site exists as a small personal archive.",
-  "home.s04.p2": "Here I share projects, interests, day-to-day life and a few curiosities.",
-  "home.s04.p3": "It also serves as a kind of digital diary.",
-  "home.s04.p4": "If you want to know more about me, my profiles are on the Profile tab.",
-
-  "home.s05.section": "05 · Before you follow",
-  "home.s05.title": "Before you follow...",
-  "home.s05.p1": "I'm from Brazil.",
-  "home.s05.p2": "I always try to be friendly. It's really good to have you here.",
-  "home.s05.p3": "If you want to know more about me, check my profiles on the Profile tab.",
-
-  "home.s06.section": "06 · Hobbies",
-  "home.s06.title": "Hobbies",
-  "home.s06.p1": "I listen to music practically every day. I love video games.",
-  "home.s06.p2": "I build personal projects. I love design, interfaces and old computers.",
-  "home.s06.p3": "Technology and the internet. I'm always learning something new.",
-
-  "home.s07.section": "07 · Work",
-  "home.s07.title": "Current Work",
-  "home.s07.p1": "I currently work on several projects involving content creators.",
-  "home.s07.p2": "I also help with creative projects aimed at entertainment.",
-  "home.s07.p3": "My focus is creating interesting experiences for communities and bringing people together through the internet.",
-
-  "projects.section": "Projects",
-  "projects.title": "Projects.",
-  "projects.open": "OPEN",
-  "projects.window.title": "projects.exe — Explorer",
-  "projects.menu.file": "File",
-  "projects.menu.edit": "Edit",
-  "projects.menu.view": "View",
-  "projects.menu.favorites": "Favorites",
-  "projects.address.label": "Address:",
-  "projects.address.value": "C:\\Miguel\\Projects",
-  "projects.loading": "Loading folders…",
-  "projects.empty": "No projects yet.",
-  "projects.status.location": "My Computer",
-  "projects.item.one": "item",
-  "projects.item.many": "items",
-  "projects.object.one": "object",
-  "projects.object.many": "objects",
-  "projects.date.current": "Current",
-  "projects.section.description": "Description",
-  "projects.section.tech": "Technologies",
-  "projects.section.tools": "Tools",
-  "projects.section.links": "Links",
-  "projects.section.notes": "Notes",
-  "projects.link.open": "Open",
-  "projects.aria.close": "Close",
-
-  "profile.section": "Profile",
-  "profile.title": "Profiles.",
-  "profile.visit": "VISIT PROFILE",
-  "profile.ready": "Ready",
-  "profile.connected": "Connected · 100%",
-  "profile.window.title": "profiles.exe — Miguel",
-  "profile.menu.file": "File",
-  "profile.menu.view": "View",
-  "profile.menu.order": "Sort",
-  "profile.loading": "Loading profiles…",
-  "profile.empty.prefix": "No social profiles yet. Add them through",
-  "profile.empty.path": "/miguel/social",
-  "profile.item.one": "item",
-  "profile.item.many": "items",
-
-  "contact.section": "Contact",
-  "contact.title": "Say hello.",
-  "contact.resume.title": "resume.exe",
-  "contact.resume.preview": "Resume preview",
-  "contact.resume.download": "Download Resume (PDF)",
-  "contact.form.title": "new_email.exe",
-  "contact.form.to": "To:",
-  "contact.form.name": "Name",
-  "contact.form.email": "Email",
-  "contact.form.company": "Company",
-  "contact.form.phone": "Phone number",
-  "contact.form.topic": "Topic",
-  "contact.form.subject": "Subject",
-  "contact.form.subject.select": "Select a subject",
-  "contact.form.subject.commercial": "Commercial",
-  "contact.form.subject.collab": "Collaboration",
-  "contact.form.subject.contractual": "Contractual",
-  "contact.form.subject.website": "Website",
-  "contact.form.subject.hire": "Hire me",
-  "contact.form.subject.other": "Other",
-  "contact.form.message": "Message",
-  "contact.form.message.placeholder": "Write your message here...",
-  "contact.form.send": "Send message",
-  "contact.form.sending": "Sending...",
-  "contact.form.success": "Message sent successfully.",
-  "contact.form.error": "Couldn't send. Please try again.",
-  "contact.form.required": "required",
-  "contact.form.optional": "optional",
-
-  "player.title": "Now playing",
-  "player.cover": "Album Cover",
-  "player.play": "Play",
-  "player.pause": "Pause",
-  "player.stop": "Stop",
-  "player.prev": "Previous",
-  "player.next": "Next",
-  "player.volume": "Volume",
-};
-
-const dict: Record<Locale, Dict> = { pt, en };
-
-// Exported so the admin editor can iterate over every string.
-export const PT_DEFAULTS: Dict = pt;
+  return flat;
+}
 
 interface I18nCtx {
   locale: Locale;
   setLocale: (l: Locale) => void;
   t: (key: string) => string;
+  content: SiteContent;
 }
 
 const I18nContext = createContext<I18nCtx | null>(null);
 
 export function I18nProvider({ children }: { children: ReactNode }) {
   const [locale, setLocaleState] = useState<Locale>("en");
-  const [overrides, setOverrides] = useState<Dict>({});
+  const [overrides, setOverrides] = useState<ContentOverrides>({});
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -306,7 +157,8 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     if (stored === "pt" || stored === "en") setLocaleState(stored);
   }, []);
 
-  // Fetch admin overrides once (PT only — as decided).
+  // Load admin overrides once. The new format is `{ pt: {...}, en: {...} }`.
+  // Legacy flat format is ignored (kept in the DB but unused).
   useEffect(() => {
     let cancelled = false;
     (async () => {
@@ -315,14 +167,17 @@ export function I18nProvider({ children }: { children: ReactNode }) {
         if (!res.ok) return;
         const json = await res.json();
         const val = json?.data;
-        if (!cancelled && val && typeof val === "object") {
-          setOverrides(val as Dict);
-        }
+        if (cancelled || !val || typeof val !== "object") return;
+        const looksNested =
+          "pt" in (val as object) || "en" in (val as object);
+        if (looksNested) setOverrides(val as ContentOverrides);
       } catch {
         /* ignore */
       }
     })();
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   useEffect(() => {
@@ -336,19 +191,15 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     if (typeof window !== "undefined") window.localStorage.setItem("locale", l);
   }, []);
 
-  const t = useCallback(
-    (key: string) => {
-      // Overrides only affect PT — EN stays static per user preference.
-      if (locale === "pt" && overrides[key] && overrides[key].trim() !== "") {
-        return overrides[key];
-      }
-      return dict[locale][key] ?? key;
-    },
+  const content = useMemo(
+    () => resolveContent(locale, overrides),
     [locale, overrides],
   );
+  const flat = useMemo(() => projectFlatKeys(content), [content]);
+  const t = useCallback((key: string) => flat[key] ?? key, [flat]);
 
   return (
-    <I18nContext.Provider value={{ locale, setLocale, t }}>
+    <I18nContext.Provider value={{ locale, setLocale, t, content }}>
       <AnimatePresence mode="wait" initial={false}>
         <motion.div
           key={locale}
@@ -372,4 +223,9 @@ export function useI18n() {
 
 export function useT() {
   return useI18n().t;
+}
+
+/** Typed accessor for the structured content of the current locale. */
+export function useContent(): SiteContent {
+  return useI18n().content;
 }

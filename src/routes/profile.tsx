@@ -4,19 +4,24 @@ import { ExternalLink, Users } from "lucide-react";
 import { PageShell } from "@/components/site/PageShell";
 import { useT } from "@/lib/i18n";
 import { usePublicSocials, type PublicSocial } from "@/features/socials/usePublicSocials";
+import { pt } from "@/content";
 
 
 export const Route = createFileRoute("/profile")({
-  head: () => ({
-    meta: [
-      { title: "Profile — Miguel" },
-      { name: "description", content: "Miguel's profiles across the internet — each social network presented as an independent window with Glass Premium aesthetics." },
-      { property: "og:title", content: "Profile — Miguel" },
-      { property: "og:description", content: "Profiles across the internet." },
-    ],
-  }),
+  head: () => {
+    const m = pt.meta.profile;
+    return {
+      meta: [
+        { title: m.title },
+        { name: "description", content: m.description },
+        { property: "og:title", content: m.ogTitle ?? m.title },
+        { property: "og:description", content: m.ogDescription ?? m.description },
+      ],
+    };
+  },
   component: ProfilePage,
 });
+
 
 function ProfilePage() {
   const t = useT();

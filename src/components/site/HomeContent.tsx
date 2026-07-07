@@ -1,6 +1,6 @@
 import { motion } from "framer-motion";
 import { useQuery } from "@tanstack/react-query";
-import { useT } from "@/lib/i18n";
+import { useT, useContent } from "@/lib/i18n";
 import { RevealTitle } from "@/components/site/RevealTitle";
 import {
   HeroImageWindow,
@@ -25,67 +25,64 @@ async function fetchHeroTitle(): Promise<HeroTitleStyle | null> {
   } catch { return null; }
 }
 
-type Extra = "banner_02" | "offscreen_03" | "banner_04" | "cluster_05";
-
-interface Block {
-  sectionKey: string;
-  titleKey: string;
-  paragraphKeys: string[];
-  heart?: boolean;
-  extra?: Extra;
-}
-
-const blocks: Block[] = [
-  { sectionKey: "home.s01.section", titleKey: "home.s01.title", paragraphKeys: ["home.s01.p1", "home.s01.p2", "home.s01.p3"] },
-  { sectionKey: "home.s02.section", titleKey: "home.s02.title", paragraphKeys: ["home.s02.p1", "home.s02.p2", "home.s02.p3"], extra: "banner_02" },
-  { sectionKey: "home.s03.section", titleKey: "home.s03.title", paragraphKeys: ["home.s03.p1", "home.s03.p2", "home.s03.p3"], extra: "offscreen_03" },
-  { sectionKey: "home.s04.section", titleKey: "home.s04.title", paragraphKeys: ["home.s04.p1", "home.s04.p2", "home.s04.p3", "home.s04.p4"], extra: "banner_04" },
-  { sectionKey: "home.s05.section", titleKey: "home.s05.title", paragraphKeys: ["home.s05.p1", "home.s05.p2", "home.s05.p3"], heart: true, extra: "cluster_05" },
-  { sectionKey: "home.s06.section", titleKey: "home.s06.title", paragraphKeys: ["home.s06.p1", "home.s06.p2", "home.s06.p3"] },
-  { sectionKey: "home.s07.section", titleKey: "home.s07.title", paragraphKeys: ["home.s07.p1", "home.s07.p2", "home.s07.p3"] },
-];
+// Visual extras rendered around specific blocks (0-indexed).
+// Purely presentational — content stays in `content.home.blocks`.
+const extras: Record<number, "banner_02" | "offscreen_03" | "banner_04" | "cluster_05"> = {
+  1: "banner_02",
+  2: "offscreen_03",
+  3: "banner_04",
+  4: "cluster_05",
+};
+const heartIndexes = new Set<number>([4]);
 
 export function AboutBlocks() {
-  const t = useT();
+  const { home } = useContent();
   return (
     <div className="px-6 md:px-16 pb-40">
-      {blocks.map((b, i) => (
-        <section
-          key={b.titleKey}
-          className={`relative max-w-4xl py-24 md:py-32 ${i % 2 ? "md:ml-auto md:mr-0 md:pl-16" : ""}`}
-        >
-          {b.extra === "offscreen_03" && <OffscreenImage />}
-          {b.extra === "cluster_05" && <ClusterImages />}
+      {home.blocks.map((b, i) => {
+        const extra = extras[i];
+        return (
+          <section
+            key={`${b.title}-${i}`}
+            className={`relative max-w-4xl py-24 md:py-32 ${i % 2 ? "md:ml-auto md:mr-0 md:pl-16" : ""}`}
+          >
+            {extra === "offscreen_03" && <OffscreenImage />}
+            {extra === "cluster_05" && <ClusterImages />}
 
-          <div className="relative">
-            <div className="mono-caption mb-6">{t(b.sectionKey)}</div>
-            <RevealTitle
-              as="h2"
-              className="text-[clamp(2.5rem,7vw,6rem)] font-medium tracking-tight leading-[0.9]"
-            >
-              {t(b.titleKey)}
-            </RevealTitle>
-            <div className="mt-8 max-w-xl space-y-4 text-white/70 text-[15px] leading-relaxed">
-              {b.paragraphKeys.map((k) => (
-                <p key={k}>{t(k)}</p>
-              ))}
-              {b.heart && (
-                <div className="pt-2 text-[color:var(--luna)] text-lg" aria-hidden>❤</div>
+            <div className="relative">
+              <div className="mono-caption mb-6">{b.section}</div>
+              <RevealTitle
+                as="h2"
+                className="text-[clamp(2.5rem,7vw,6rem)] font-medium tracking-tight leading-[0.9]"
+              >
+                {b.title}
+              </RevealTitle>
+              <div className="mt-8 max-w-xl space-y-4 text-white/70 text-[15px] leading-relaxed">
+                {b.paragraphs.map((p, j) => (
+                  <p key={j}>{p}</p>
+                ))}
+                {b.note && (
+                  <p className="text-white/50 text-sm italic">{b.note}</p>
+                )}
+                {heartIndexes.has(i) && (
+                  <div className="pt-2 text-[color:var(--luna)] text-lg" aria-hidden>❤</div>
+                )}
+              </div>
+
+              {extra === "banner_02" && (
+                <div className="mt-10"><BannerImage slot="section_02" /></div>
+              )}
+              {extra === "banner_04" && (
+                <div className="mt-10"><BannerImage slot="section_04" /></div>
               )}
             </div>
-
-            {b.extra === "banner_02" && (
-              <div className="mt-10"><BannerImage slot="section_02" /></div>
-            )}
-            {b.extra === "banner_04" && (
-              <div className="mt-10"><BannerImage slot="section_04" /></div>
-            )}
-          </div>
-        </section>
-      ))}
+          </section>
+        );
+      })}
     </div>
   );
 }
+
 
 export function HomeHero() {
   const t = useT();

@@ -2,11 +2,12 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { motion, useDragControls, AnimatePresence } from "framer-motion";
-import { Download, Check, AlertCircle } from "lucide-react";
+import { Download, Check, AlertCircle, ExternalLink } from "lucide-react";
 import { z } from "zod";
 import { PageShell } from "@/components/site/PageShell";
-import { useT, useI18n } from "@/lib/i18n";
+import { useT, useI18n, useContent } from "@/lib/i18n";
 import type { ResumeConfig } from "./miguel.resume";
+import { pt } from "@/content";
 
 async function fetchResume(): Promise<ResumeConfig | null> {
   try {
@@ -20,16 +21,20 @@ async function fetchResume(): Promise<ResumeConfig | null> {
 }
 
 export const Route = createFileRoute("/contact")({
-  head: () => ({
-    meta: [
-      { title: "Contact — Miguel" },
-      { name: "description", content: "Say hello — send a message or download the resume." },
-      { property: "og:title", content: "Contact — Miguel" },
-      { property: "og:description", content: "Send a message." },
-    ],
-  }),
+  head: () => {
+    const m = pt.meta.contact;
+    return {
+      meta: [
+        { title: m.title },
+        { name: "description", content: m.description },
+        { property: "og:title", content: m.ogTitle ?? m.title },
+        { property: "og:description", content: m.ogDescription ?? m.description },
+      ],
+    };
+  },
   component: ContactPage,
 });
+
 
 const contactSchema = z.object({
   name: z.string().trim().min(1).max(120),
@@ -46,6 +51,7 @@ type FormState = "idle" | "sending" | "success" | "error";
 function ContactPage() {
   const t = useT();
   const { locale } = useI18n();
+  const content = useContent();
   const [state, setState] = useState<FormState>("idle");
   const [subject, setSubject] = useState<string>("commercial");
   const resumeDrag = useDragControls();
@@ -57,6 +63,9 @@ function ContactPage() {
   });
   const resume = resumeQuery.data;
   const showResume = subject === "hire";
+  const visibleLinks = content.contact.links.filter((l) => !l.hidden);
+
+
 
 
   const subjects = [
@@ -215,6 +224,26 @@ function ContactPage() {
               <span className="text-white/50">{t("contact.form.to")} </span>
               <span className="text-white/80">bralisofc@gmail.com</span>
             </div>
+
+            {visibleLinks.length > 0 && (
+              <div className="bg-white/[0.02] border-b border-white/5 px-4 py-2.5 flex flex-wrap gap-x-4 gap-y-1.5 text-[11px] text-white/70">
+                {visibleLinks.map((l) => (
+                  <a
+                    key={l.id}
+                    href={l.url || undefined}
+                    target={l.url ? "_blank" : undefined}
+                    rel={l.url ? "noreferrer" : undefined}
+                    className="inline-flex items-center gap-1.5 hover:text-white transition-colors"
+                    title={l.helper}
+                  >
+                    <span className="text-white/45">{l.label}</span>
+                    <span>{l.value}</span>
+                    {l.url && <ExternalLink size={10} className="opacity-50" />}
+                  </a>
+                ))}
+              </div>
+            )}
+
 
             <form onSubmit={onSubmit} className="p-5 flex flex-col gap-3.5">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
