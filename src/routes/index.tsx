@@ -1,25 +1,22 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { PageShell } from "@/components/site/PageShell";
 import { HomeHero, AboutBlocks } from "@/components/site/HomeContent";
+import { pt } from "@/content";
 
 export const Route = createFileRoute("/")({
-  head: () => ({
-    meta: [
-      { title: "Miguel — Personal archive" },
-      {
-        name: "description",
-        content:
-          "Miguel's personal site — creative projects, music, games and daily life. An operating system rebuilt from the year 2000.",
-      },
-      { property: "og:title", content: "Miguel — Personal archive" },
-      {
-        property: "og:description",
-        content: "Personal archive, creative projects, music, games and daily life.",
-      },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-  }),
+  head: () => {
+    const m = pt.meta.home;
+    return {
+      meta: [
+        { title: m.title },
+        { name: "description", content: m.description },
+        { property: "og:title", content: m.ogTitle ?? m.title },
+        { property: "og:description", content: m.ogDescription ?? m.description },
+        { property: "og:type", content: "website" },
+        { name: "twitter:card", content: "summary_large_image" },
+      ],
+    };
+  },
   component: Index,
 });
 

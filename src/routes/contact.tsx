@@ -2,11 +2,12 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { motion, useDragControls, AnimatePresence } from "framer-motion";
-import { Download, Check, AlertCircle } from "lucide-react";
+import { Download, Check, AlertCircle, ExternalLink } from "lucide-react";
 import { z } from "zod";
 import { PageShell } from "@/components/site/PageShell";
-import { useT, useI18n } from "@/lib/i18n";
+import { useT, useI18n, useContent } from "@/lib/i18n";
 import type { ResumeConfig } from "./miguel.resume";
+import { pt } from "@/content";
 
 async function fetchResume(): Promise<ResumeConfig | null> {
   try {
@@ -20,16 +21,20 @@ async function fetchResume(): Promise<ResumeConfig | null> {
 }
 
 export const Route = createFileRoute("/contact")({
-  head: () => ({
-    meta: [
-      { title: "Contact — Miguel" },
-      { name: "description", content: "Say hello — send a message or download the resume." },
-      { property: "og:title", content: "Contact — Miguel" },
-      { property: "og:description", content: "Send a message." },
-    ],
-  }),
+  head: () => {
+    const m = pt.meta.contact;
+    return {
+      meta: [
+        { title: m.title },
+        { name: "description", content: m.description },
+        { property: "og:title", content: m.ogTitle ?? m.title },
+        { property: "og:description", content: m.ogDescription ?? m.description },
+      ],
+    };
+  },
   component: ContactPage,
 });
+
 
 const contactSchema = z.object({
   name: z.string().trim().min(1).max(120),
