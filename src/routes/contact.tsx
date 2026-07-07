@@ -225,6 +225,26 @@ function ContactPage() {
               <span className="text-white/80">bralisofc@gmail.com</span>
             </div>
 
+            {visibleLinks.length > 0 && (
+              <div className="bg-white/[0.02] border-b border-white/5 px-4 py-2.5 flex flex-wrap gap-x-4 gap-y-1.5 text-[11px] text-white/70">
+                {visibleLinks.map((l) => (
+                  <a
+                    key={l.id}
+                    href={l.url || undefined}
+                    target={l.url ? "_blank" : undefined}
+                    rel={l.url ? "noreferrer" : undefined}
+                    className="inline-flex items-center gap-1.5 hover:text-white transition-colors"
+                    title={l.helper}
+                  >
+                    <span className="text-white/45">{l.label}</span>
+                    <span>{l.value}</span>
+                    {l.url && <ExternalLink size={10} className="opacity-50" />}
+                  </a>
+                ))}
+              </div>
+            )}
+
+
             <form onSubmit={onSubmit} className="p-5 flex flex-col gap-3.5">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
                 <Field label={t("contact.form.name")} required={t("contact.form.required")}>
