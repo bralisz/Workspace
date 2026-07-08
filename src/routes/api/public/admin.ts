@@ -97,7 +97,7 @@ async function handle(action: string, payload: any) {
       if (!rest.name) throw new Error("name required");
       // Normalize empty strings to null on optional columns
       const cleaned: any = { ...rest };
-      for (const k of ["description","banner_url","icon_url","start_date","end_date","category_id","external_url","company","role","notes"]) {
+      for (const k of ["description","name_pt","name_en","description_pt","description_en","banner_url","icon_url","start_date","end_date","category_id","external_url","company","role","notes"]) {
         if (cleaned[k] === "" || cleaned[k] === undefined) cleaned[k] = null;
       }
       if (!Array.isArray(cleaned.technologies)) cleaned.technologies = [];
