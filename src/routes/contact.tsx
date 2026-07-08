@@ -232,7 +232,7 @@ function ContactPage() {
                 className="glass-panel rounded-md overflow-hidden flex flex-col"
               >
                 <div className="luna-titlebar h-7 flex items-center px-2 text-[11px] font-medium select-none">
-                  <span className="tracking-wide">{t("contact.links.title")}</span>
+                  <span className="tracking-wide">{t("contact.linksTitle")}</span>
                 </div>
 
                 <div className="p-4 bg-white/[0.02] backdrop-blur-md flex flex-col gap-4">
