@@ -247,6 +247,8 @@ export const pt: SiteContent = {
       next: "Próxima",
       volume: "Volume",
       progress: "Progresso",
+      caption:
+        "As músicas listadas aqui fazem parte das minhas favoritas/salvas no Spotify. Clique em uma capa para ouvir por lá.",
     },
   },
 };
