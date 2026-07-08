@@ -223,7 +223,10 @@ export const en: SiteContent = {
       required: "required",
       optional: "optional",
     },
-    links: [],
+    links: [
+      { id: "resume", label: "Resume", value: "", url: "", helper: "Download my resume (PDF)" },
+      { id: "linkedin", label: "LinkedIn", value: "", url: "", helper: "My LinkedIn profile" },
+    ],
   },
 
   footer: {
