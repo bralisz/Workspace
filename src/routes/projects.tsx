@@ -697,6 +697,3 @@ function LinkPill({ label, url }: { label: string; url: string }) {
     </a>
   );
 }
-
-// Keep unused `Folder` import from lucide out — placeholder for future use.
-void Folder;
