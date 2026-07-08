@@ -3,6 +3,8 @@ export type ProjectStatus = "current" | "finished";
 export interface Category {
   id: string;
   name: string;
+  name_pt?: string | null;
+  name_en?: string | null;
   slug: string;
   display_order: number;
   is_active: boolean;
