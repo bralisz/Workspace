@@ -167,6 +167,8 @@ export interface Player {
   next: string;
   volume: string;
   progress: string;
+  /** Small caption rendered under the mini-player. Optional. */
+  caption?: string;
 }
 
 export interface Footer {
