@@ -244,6 +244,8 @@ export const en: SiteContent = {
       next: "Next",
       volume: "Volume",
       progress: "Progress",
+      caption:
+        "The tracks listed here are among my favorites/saved on Spotify. Click a cover to listen there.",
     },
   },
 };
