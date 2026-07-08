@@ -95,6 +95,8 @@ export interface Contact {
   };
   form: ContactForm;
   links: ContactLink[];
+  /** Title of the links + resume panel rendered below the form. */
+  linksTitle: string;
 }
 
 export interface Projects {
