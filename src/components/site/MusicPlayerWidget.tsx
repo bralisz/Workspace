@@ -26,6 +26,8 @@ function fmt(s: number) {
 
 export function MusicPlayerWidget() {
   const t = useT();
+  const content = useContent();
+  const caption = content.globals.player.caption;
   const query = usePublicTracks();
   const tracks = useMemo<MusicTrack[]>(() => {
     const list = query.data ?? [];
