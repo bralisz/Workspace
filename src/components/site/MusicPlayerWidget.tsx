@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Play, Pause, SkipBack, SkipForward, Music2 } from "lucide-react";
 import { motion } from "framer-motion";
-import { useT } from "@/lib/i18n";
+import { useT, useContent } from "@/lib/i18n";
 import { usePublicTracks, type MusicTrack } from "@/features/music/usePublicTracks";
 import trackAsset from "@/assets/track.mp3.asset.json";
 import coverAsset from "@/assets/album-cover.png.asset.json";
