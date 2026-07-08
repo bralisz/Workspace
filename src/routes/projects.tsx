@@ -278,6 +278,16 @@ function FolderTile({
   );
 }
 
+function FolderTileSkeleton() {
+  return (
+    <div className="flex flex-col items-center gap-1.5 px-2 py-2 rounded-md animate-pulse">
+      <div className="w-16 h-14 sm:w-[68px] sm:h-[58px] rounded-md bg-white/10" />
+      <div className="h-3 w-16 rounded-sm bg-white/10" />
+      <div className="h-2.5 w-10 rounded-sm bg-white/5" />
+    </div>
+  );
+}
+
 /* ------------------------------ Project card (inside folder) ------------------------------ */
 
 function ProjectCard({
