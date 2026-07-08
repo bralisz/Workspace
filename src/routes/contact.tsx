@@ -63,7 +63,11 @@ function ContactPage() {
   });
   const resume = resumeQuery.data;
   const showResume = subject === "hire";
-  const visibleLinks = content.contact.links.filter((l) => !l.hidden);
+  // Only show links the user has actually filled in — hidden or empty
+  // entries stay reserved in the config until content is added.
+  const visibleLinks = content.contact.links.filter(
+    (l) => !l.hidden && ((l.value && l.value.trim()) || (l.url && l.url.trim())),
+  );
 
 
 
