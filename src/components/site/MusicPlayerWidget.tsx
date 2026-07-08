@@ -160,86 +160,91 @@ export function MusicPlayerWidget() {
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.7, delay: 0.4, ease: [0.16, 1, 0.3, 1] }}
-      className="fixed z-40 bottom-4 right-4 hidden lg:flex flex-row items-end gap-2 select-none pointer-events-none"
+      className="fixed z-40 bottom-4 right-4 hidden lg:flex flex-col items-end gap-1.5 select-none pointer-events-none"
     >
       <audio ref={audioRef} src={track.track_url} preload="metadata" />
 
-      {/* 3D floating album cover — outside the player, on the LEFT */}
-      <CoverArt3D
-        src={track.cover_url}
-        alt={track.title}
-        href={track.external_link || undefined}
-        swapping={swapping}
-      />
+      {/* Row 1: cover + player side by side */}
+      <div className="flex flex-row items-end gap-2">
+        <CoverArt3D
+          src={track.cover_url}
+          alt={track.title}
+          href={track.external_link || undefined}
+          swapping={swapping}
+        />
 
-      {/* Ultra-minimal dark glass mini player — on the RIGHT */}
-      <div className="pointer-events-auto flex flex-col items-end gap-1.5" style={{ width: 168 }}>
-        <div className="music-mini rounded-lg px-2.5 py-2 flex flex-col gap-1.5 w-full">
-          {/* transport */}
-          <div className="flex items-center justify-center gap-1.5">
-            <button
-              type="button"
-              onClick={prev}
-              className="mini-btn w-6 h-6"
-              title={t("player.prev") || "Anterior"}
-              aria-label="Anterior"
-            >
-              <SkipBack size={10} fill="currentColor" />
-            </button>
-            <button
-              type="button"
-              onClick={toggle}
-              className="mini-btn mini-btn-primary w-7 h-7"
-              title={playing ? t("player.pause") : t("player.play")}
-              aria-label={playing ? "Pausar" : "Tocar"}
-            >
-              {playing
-                ? <Pause size={11} fill="currentColor" />
-                : <Play size={11} fill="currentColor" className="ml-[1px]" />}
-            </button>
-            <button
-              type="button"
-              onClick={next}
-              className="mini-btn w-6 h-6"
-              title={t("player.next") || "Próxima"}
-              aria-label="Próxima"
-            >
-              <SkipForward size={10} fill="currentColor" />
-            </button>
-          </div>
+        <div className="pointer-events-auto" style={{ width: 168 }}>
+          <div className="music-mini rounded-lg px-2.5 py-2 flex flex-col gap-1.5 w-full">
+            {/* transport */}
+            <div className="flex items-center justify-center gap-1.5">
+              <button
+                type="button"
+                onClick={prev}
+                className="mini-btn w-6 h-6"
+                title={t("player.prev") || "Anterior"}
+                aria-label="Anterior"
+              >
+                <SkipBack size={10} fill="currentColor" />
+              </button>
+              <button
+                type="button"
+                onClick={toggle}
+                className="mini-btn mini-btn-primary w-7 h-7"
+                title={playing ? t("player.pause") : t("player.play")}
+                aria-label={playing ? "Pausar" : "Tocar"}
+              >
+                {playing
+                  ? <Pause size={11} fill="currentColor" />
+                  : <Play size={11} fill="currentColor" className="ml-[1px]" />}
+              </button>
+              <button
+                type="button"
+                onClick={next}
+                className="mini-btn w-6 h-6"
+                title={t("player.next") || "Próxima"}
+                aria-label="Próxima"
+              >
+                <SkipForward size={10} fill="currentColor" />
+              </button>
+            </div>
 
-          {/* progress */}
-          <div
-            ref={progressRef}
-            className="mini-progress"
-            data-dragging={dragging ? "true" : "false"}
-            onPointerDown={onProgressPointerDown}
-            onPointerMove={onProgressPointerMove}
-            onPointerUp={onProgressPointerUp}
-            onPointerCancel={onProgressPointerUp}
-            role="slider"
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-valuenow={Math.round(progress)}
-            aria-label="Progresso"
-          >
-            <div className="mini-progress-fill" style={{ width: `${progress}%` }} />
-            <div className="mini-progress-thumb" style={{ left: `${progress}%` }} />
-          </div>
+            {/* progress */}
+            <div
+              ref={progressRef}
+              className="mini-progress"
+              data-dragging={dragging ? "true" : "false"}
+              onPointerDown={onProgressPointerDown}
+              onPointerMove={onProgressPointerMove}
+              onPointerUp={onProgressPointerUp}
+              onPointerCancel={onProgressPointerUp}
+              role="slider"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={Math.round(progress)}
+              aria-label="Progresso"
+            >
+              <div className="mini-progress-fill" style={{ width: `${progress}%` }} />
+              <div className="mini-progress-thumb" style={{ left: `${progress}%` }} />
+            </div>
 
-          {/* time */}
-          <div className="flex justify-between font-mono text-[9px] text-white/45 tabular-nums leading-none">
-            <span>{fmt(dragPct != null ? dragPct * duration : current)}</span>
-            <span>{fmt(duration)}</span>
+            {/* time */}
+            <div className="flex justify-between font-mono text-[9px] text-white/45 tabular-nums leading-none">
+              <span>{fmt(dragPct != null ? dragPct * duration : current)}</span>
+              <span>{fmt(duration)}</span>
+            </div>
           </div>
         </div>
-
-        {caption && (
-          <p className="text-[10px] leading-snug text-white/45 text-right max-w-[180px]">
-            {caption}
-          </p>
-        )}
       </div>
+
+      {/* Row 2: caption spans the width of cover + player */}
+      {caption && (
+        <p
+          className="pointer-events-auto text-[9.5px] leading-snug text-white/45 text-right"
+          style={{ width: 72 + 8 + 168 }}
+        >
+          {caption}
+        </p>
+      )}
     </motion.div>
   );
 }
