@@ -230,7 +230,7 @@ function ContactPage() {
             </div>
 
             {visibleLinks.length > 0 && (
-              <div className="bg-white/[0.02] border-b border-white/5 px-4 py-2.5 flex flex-col sm:flex-row sm:flex-wrap gap-x-4 gap-y-2 text-[11px] text-white/70">
+              <div className="hidden sm:flex bg-white/[0.02] border-b border-white/5 px-4 py-2.5 flex-row flex-wrap gap-x-4 gap-y-2 text-[11px] text-white/70">
                 {visibleLinks.map((l) => (
                   <a
                     key={l.id}
@@ -247,6 +247,7 @@ function ContactPage() {
                 ))}
               </div>
             )}
+
 
 
             <form onSubmit={onSubmit} className="p-5 flex flex-col gap-3.5">
@@ -318,6 +319,26 @@ function ContactPage() {
                 </button>
               </div>
             </form>
+
+            {/* Mobile: Currículo / LinkedIn below the New Email block */}
+            {visibleLinks.length > 0 && (
+              <div className="sm:hidden bg-white/[0.02] border-t border-white/5 px-4 py-3 flex flex-col gap-2 text-[12px] text-white/70">
+                {visibleLinks.map((l) => (
+                  <a
+                    key={l.id}
+                    href={l.url || undefined}
+                    target={l.url ? "_blank" : undefined}
+                    rel={l.url ? "noreferrer" : undefined}
+                    className="inline-flex items-center gap-2 hover:text-white transition-colors min-w-0"
+                    title={l.helper}
+                  >
+                    <span className="text-white/45 shrink-0">{l.label}</span>
+                    <span className="truncate">{l.value || l.url || "—"}</span>
+                    {l.url && <ExternalLink size={11} className="opacity-50 shrink-0" />}
+                  </a>
+                ))}
+              </div>
+            )}
           </motion.div>
         </div>
       </div>

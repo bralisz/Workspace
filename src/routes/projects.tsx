@@ -30,48 +30,12 @@ function ProjectsPage() {
   const { data, isLoading } = usePublicProjects();
   const [selected, setSelected] = useState<Project | null>(null);
   const [openFolderId, setOpenFolderId] = useState<string | null>(null);
+  const content = useContent();
+  const { locale } = useI18n();
+  const t = useT();
 
   const projects = data?.projects ?? [];
   const categories = data?.categories ?? [];
-
-  return (
-    <PageShell>
-      <div className="px-4 md:px-10 py-16 md:py-24">
-        <ExplorerWindow
-          projects={projects}
-          categories={categories}
-          isLoading={isLoading}
-          openFolderId={openFolderId}
-          onOpenFolder={setOpenFolderId}
-          onOpenProject={(p) => setSelected(p)}
-        />
-      </div>
-      <ProjectDialog project={selected} onClose={() => setSelected(null)} />
-    </PageShell>
-  );
-}
-
-/* ------------------------------ Explorer window ------------------------------ */
-
-function ExplorerWindow({
-  projects,
-  categories,
-  isLoading,
-  openFolderId,
-  onOpenFolder,
-  onOpenProject,
-}: {
-  projects: Project[];
-  categories: Category[];
-  isLoading: boolean;
-  openFolderId: string | null;
-  onOpenFolder: (id: string | null) => void;
-  onOpenProject: (p: Project) => void;
-}) {
-  const t = useT();
-  const content = useContent();
-  const { locale } = useI18n();
-  const dragControls = useDragControls();
 
   const folderLabels = content.projects.folders ?? {
     uncategorized: locale === "en" ? "Uncategorized" : "Sem categoria",
@@ -81,7 +45,7 @@ function ExplorerWindow({
     projectMany: locale === "en" ? "projects" : "projetos",
   };
 
-  // Build folder list: active categories + uncategorized bucket (only if has items)
+  // Build folder list: active categories + uncategorized bucket
   const folders = useMemo(() => {
     const counts = new Map<string, number>();
     let uncategorized = 0;
@@ -113,150 +77,168 @@ function ExplorerWindow({
     return projects.filter((p) => p.category_id === openFolder.id);
   }, [openFolder, projects]);
 
-  const totalCount = openFolder ? folderProjects.length : folders.length;
-
   return (
-    <motion.div
-      drag
-      dragListener={false}
-      dragControls={dragControls}
-      dragMomentum={false}
-      dragElastic={0}
-      whileDrag={{ scale: 1.005, cursor: "grabbing" }}
-      initial={{ opacity: 0, y: 20, scale: 0.98 }}
-      animate={{ opacity: 1, y: 0, scale: 1 }}
-      transition={{ type: "spring", damping: 24, stiffness: 220 }}
-      className="glass-panel rounded-md overflow-hidden w-full max-w-6xl mx-auto"
-    >
-      {/* Luna titlebar — draggable */}
-      <div
-        onPointerDown={(e) => dragControls.start(e)}
-        className="luna-titlebar h-8 flex items-center justify-between px-3 cursor-grab active:cursor-grabbing select-none touch-none"
-      >
-        <div className="flex items-center gap-2 text-xs font-medium min-w-0">
-          <div className="w-4 h-4 rounded-sm bg-white/20 border border-white/40 shrink-0" />
-          <span className="truncate">{t("projects.window.title")}</span>
-        </div>
-        <div className="flex gap-1 shrink-0 opacity-60 pointer-events-none">
-          <span className="win-btn">_</span>
-          <span className="win-btn">□</span>
-          <span className="win-btn win-btn-close">×</span>
-        </div>
-      </div>
-
-      {/* Menu bar */}
-      <div className="bg-white/[0.03] backdrop-blur-md border-b border-white/5 px-4 py-2 flex items-center gap-4 mono-caption text-[10px]">
-        <span className="text-white/70">{t("projects.menu.file")}</span>
-        <span className="text-white/70">{t("projects.menu.edit")}</span>
-        <span className="text-white/70">{t("projects.menu.view")}</span>
-        <span className="text-white/70">{t("projects.menu.favorites")}</span>
-        <span className="ml-auto text-white/40">
-          {totalCount} {openFolder
-            ? (totalCount === 1 ? folderLabels.projectOne : folderLabels.projectMany)
-            : (totalCount === 1 ? t("projects.item.one") : t("projects.item.many"))}
-        </span>
-      </div>
-
-      {/* Address bar / breadcrumb */}
-      <div
-        className="flex items-center gap-2 px-4 py-2 text-[11px] font-mono text-white/70"
-        style={{
-          background: "linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01))",
-          borderBottom: "1px solid rgba(255,255,255,0.06)",
-        }}
-      >
-        {openFolder ? (
-          <button
-            type="button"
-            onClick={() => onOpenFolder(null)}
-            className="flex items-center gap-1 px-2 py-0.5 rounded hover:bg-white/5 transition-colors text-white/70 hover:text-white"
-            aria-label={folderLabels.back}
+    <PageShell>
+      <div className="relative px-4 md:px-10 py-16 md:py-24 min-h-[80vh]">
+        {/* Desktop area — folders live here on the background */}
+        <div className="relative">
+          {isLoading && (
+            <div className="text-white/50 text-sm font-mono">{t("projects.loading")}</div>
+          )}
+          {!isLoading && folders.length === 0 && (
+            <div className="text-white/50 text-sm font-mono">
+              {locale === "en" ? "No folders yet." : "Nenhuma pasta ainda."}
+            </div>
+          )}
+          <div
+            className="grid gap-4 sm:gap-6 max-w-4xl"
+            style={{ gridTemplateColumns: "repeat(auto-fill, minmax(112px, 1fr))" }}
           >
-            <ChevronLeft size={12} />
-            <span>{folderLabels.back}</span>
-          </button>
-        ) : (
-          <span className="opacity-60">{t("projects.address.label")}</span>
-        )}
-        <div
-          className="flex items-center gap-2 px-2.5 py-1 rounded-md flex-1 min-w-0"
-          style={{
-            background: "rgba(0,0,0,0.28)",
-            border: "1px solid rgba(255,255,255,0.08)",
-          }}
-        >
-          <FolderGlyph size={12} />
-          <span className="truncate text-white/85">
-            {t("projects.address.value")}
-            {openFolder ? ` \\ ${openFolder.name}` : ""}
-          </span>
+            {folders.map((f) => (
+              <FolderTile
+                key={f.id}
+                name={f.name}
+                count={f.count}
+                countLabel={f.count === 1 ? folderLabels.projectOne : folderLabels.projectMany}
+                onOpen={() => setOpenFolderId(f.id)}
+              />
+            ))}
+          </div>
         </div>
-      </div>
 
-      {/* File area */}
-      <div className="relative min-h-[420px] p-4 sm:p-6 bg-white/[0.02] backdrop-blur-md">
-        {isLoading && (
-          <div className="text-white/50 text-sm font-mono">{t("projects.loading")}</div>
-        )}
-
-        <AnimatePresence mode="wait">
-          {!openFolder ? (
-            <motion.div
-              key="folders"
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -8 }}
-              transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-            >
-              {!isLoading && folders.length === 0 && (
-                <div className="text-white/50 text-sm font-mono">{t("projects.empty")}</div>
-              )}
-              <div
-                className="grid gap-3 sm:gap-4"
-                style={{ gridTemplateColumns: "repeat(auto-fill, minmax(112px, 1fr))" }}
-              >
-                {folders.map((f) => (
-                  <FolderTile
-                    key={f.id}
-                    name={f.name}
-                    count={f.count}
-                    countLabel={f.count === 1 ? folderLabels.projectOne : folderLabels.projectMany}
-                    onOpen={() => onOpenFolder(f.id)}
-                  />
-                ))}
-              </div>
-            </motion.div>
-          ) : (
-            <motion.div
-              key={`folder-${openFolder.id}`}
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -8 }}
-              transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-            >
-              {folderProjects.length === 0 ? (
-                <div className="text-white/50 text-sm font-mono py-6">{folderLabels.emptyFolder}</div>
-              ) : (
-                <div className="grid gap-4 sm:gap-5 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
-                  {folderProjects.map((p) => (
-                    <ProjectCard key={p.id} project={p} locale={locale} onOpen={() => onOpenProject(p)} />
-                  ))}
-                </div>
-              )}
-            </motion.div>
+        {/* Explorer window — appears only when a folder is opened */}
+        <AnimatePresence>
+          {openFolder && (
+            <FolderWindow
+              key={openFolder.id}
+              folderName={openFolder.name}
+              projects={folderProjects}
+              locale={locale}
+              labels={folderLabels}
+              onClose={() => setOpenFolderId(null)}
+              onOpenProject={(p) => setSelected(p)}
+            />
           )}
         </AnimatePresence>
       </div>
+      <ProjectDialog project={selected} onClose={() => setSelected(null)} />
+    </PageShell>
+  );
+}
 
-      {/* Status bar */}
-      <div className="bg-white/[0.02] backdrop-blur-md border-t border-white/5 px-3 py-1.5 mono-caption text-[9px] text-white/40 flex justify-between">
-        <span>
-          {totalCount} {openFolder
-            ? (totalCount === 1 ? folderLabels.projectOne : folderLabels.projectMany)
-            : (totalCount === 1 ? t("projects.object.one") : t("projects.object.many"))}
-        </span>
-        <span>{openFolder ? openFolder.name : t("projects.status.location")}</span>
-      </div>
+/* ------------------------------ Folder window (opens on folder click) ------------------------------ */
+
+function FolderWindow({
+  folderName,
+  projects,
+  locale,
+  labels,
+  onClose,
+  onOpenProject,
+}: {
+  folderName: string;
+  projects: Project[];
+  locale: "pt" | "en";
+  labels: { back: string; emptyFolder: string; projectOne: string; projectMany: string; uncategorized: string };
+  onClose: () => void;
+  onOpenProject: (p: Project) => void;
+}) {
+  const t = useT();
+  const dragControls = useDragControls();
+  const totalCount = projects.length;
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [onClose]);
+
+  return (
+    <motion.div
+      className="fixed inset-0 z-[90] flex items-start justify-center pt-16 md:pt-24 px-4 pointer-events-none"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.2 }}
+    >
+      <motion.div
+        className="absolute inset-0 pointer-events-auto"
+        style={{ background: "rgba(5,5,8,0.35)", backdropFilter: "blur(6px)" }}
+        onClick={onClose}
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+      />
+
+      <motion.div
+        drag
+        dragListener={false}
+        dragControls={dragControls}
+        dragMomentum={false}
+        dragElastic={0}
+        initial={{ opacity: 0, y: 20, scale: 0.96 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        exit={{ opacity: 0, y: 12, scale: 0.97 }}
+        transition={{ type: "spring", damping: 26, stiffness: 240 }}
+        className="glass-panel rounded-md overflow-hidden w-full max-w-5xl max-h-[80vh] flex flex-col pointer-events-auto relative"
+      >
+        {/* Titlebar — folder name replaces ".exe"; a single "Back" button replaces min/max/close */}
+        <div
+          onPointerDown={(e) => dragControls.start(e)}
+          className="luna-titlebar h-8 flex items-center justify-between px-3 cursor-grab active:cursor-grabbing select-none touch-none"
+        >
+          <div className="flex items-center gap-2 text-xs font-medium min-w-0">
+            <FolderGlyph size={14} />
+            <span className="truncate">{folderName}</span>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            onPointerDown={(e) => e.stopPropagation()}
+            className="inline-flex items-center gap-1 px-2 h-6 rounded-sm text-[11px] bg-white/10 hover:bg-white/20 border border-white/20 text-white"
+            aria-label={labels.back}
+            title={labels.back}
+          >
+            <ChevronLeft size={12} />
+            <span>{labels.back}</span>
+          </button>
+        </div>
+
+        {/* Address bar */}
+        <div
+          className="flex items-center gap-2 px-4 py-2 text-[11px] font-mono text-white/70"
+          style={{
+            background: "linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01))",
+            borderBottom: "1px solid rgba(255,255,255,0.06)",
+          }}
+        >
+          <div
+            className="flex items-center gap-2 px-2.5 py-1 rounded-md flex-1 min-w-0"
+            style={{ background: "rgba(0,0,0,0.28)", border: "1px solid rgba(255,255,255,0.08)" }}
+          >
+            <FolderGlyph size={12} />
+            <span className="truncate text-white/85">
+              {t("projects.address.value")} \ {folderName}
+            </span>
+          </div>
+          <span className="text-white/40 shrink-0">
+            {totalCount} {totalCount === 1 ? labels.projectOne : labels.projectMany}
+          </span>
+        </div>
+
+        {/* File area */}
+        <div className="flex-1 overflow-y-auto p-4 sm:p-6 bg-white/[0.02] backdrop-blur-md">
+          {totalCount === 0 ? (
+            <div className="text-white/50 text-sm font-mono py-6">{labels.emptyFolder}</div>
+          ) : (
+            <div className="grid gap-4 sm:gap-5 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
+              {projects.map((p) => (
+                <ProjectCard key={p.id} project={p} locale={locale} onOpen={() => onOpenProject(p)} />
+              ))}
+            </div>
+          )}
+        </div>
+      </motion.div>
     </motion.div>
   );
 }
