@@ -7,6 +7,7 @@ import { useT, useI18n, useContent } from "@/lib/i18n";
 import { usePublicProjects } from "@/features/projects/usePublicProjects";
 import { pickLocalized } from "@/features/projects/localize";
 import type { Category, Project, RelatedLink } from "@/features/admin/types";
+import { pickCategoryName } from "@/features/projects/localizeCategory";
 import { pt } from "@/content";
 
 export const Route = createFileRoute("/projects")({
@@ -55,12 +56,12 @@ function ProjectsPage() {
     }
     const list = categories
       .filter((c) => c.is_active)
-      .map((c) => ({ id: c.id, name: c.name, count: counts.get(c.id) ?? 0 }));
+      .map((c) => ({ id: c.id, name: pickCategoryName(c, locale), count: counts.get(c.id) ?? 0 }));
     if (uncategorized > 0) {
       list.push({ id: UNCATEGORIZED, name: folderLabels.uncategorized, count: uncategorized });
     }
     return list;
-  }, [projects, categories, folderLabels.uncategorized]);
+  }, [projects, categories, folderLabels.uncategorized, locale]);
 
   const openFolder = useMemo(() => {
     if (!openFolderId) return null;
@@ -68,8 +69,8 @@ function ProjectsPage() {
       return { id: UNCATEGORIZED, name: folderLabels.uncategorized };
     }
     const c = categories.find((cat) => cat.id === openFolderId);
-    return c ? { id: c.id, name: c.name } : null;
-  }, [openFolderId, categories, folderLabels.uncategorized]);
+    return c ? { id: c.id, name: pickCategoryName(c, locale) } : null;
+  }, [openFolderId, categories, folderLabels.uncategorized, locale]);
 
   const folderProjects = useMemo(() => {
     if (!openFolder) return [];
@@ -82,9 +83,6 @@ function ProjectsPage() {
       <div className="relative px-4 md:px-10 py-16 md:py-24 min-h-[80vh]">
         {/* Desktop area — folders live here on the background */}
         <div className="relative">
-          {isLoading && (
-            <div className="text-white/50 text-sm font-mono">{t("projects.loading")}</div>
-          )}
           {!isLoading && folders.length === 0 && (
             <div className="text-white/50 text-sm font-mono">
               {locale === "en" ? "No folders yet." : "Nenhuma pasta ainda."}
@@ -94,15 +92,17 @@ function ProjectsPage() {
             className="grid gap-4 sm:gap-6 max-w-4xl"
             style={{ gridTemplateColumns: "repeat(auto-fill, minmax(112px, 1fr))" }}
           >
-            {folders.map((f) => (
-              <FolderTile
-                key={f.id}
-                name={f.name}
-                count={f.count}
-                countLabel={f.count === 1 ? folderLabels.projectOne : folderLabels.projectMany}
-                onOpen={() => setOpenFolderId(f.id)}
-              />
-            ))}
+            {isLoading
+              ? Array.from({ length: 6 }).map((_, i) => <FolderTileSkeleton key={i} />)
+              : folders.map((f) => (
+                  <FolderTile
+                    key={f.id}
+                    name={f.name}
+                    count={f.count}
+                    countLabel={f.count === 1 ? folderLabels.projectOne : folderLabels.projectMany}
+                    onOpen={() => setOpenFolderId(f.id)}
+                  />
+                ))}
           </div>
         </div>
 
@@ -275,6 +275,16 @@ function FolderTile({
         {count} {countLabel}
       </div>
     </motion.button>
+  );
+}
+
+function FolderTileSkeleton() {
+  return (
+    <div className="flex flex-col items-center gap-1.5 px-2 py-2 rounded-md animate-pulse">
+      <div className="w-16 h-14 sm:w-[68px] sm:h-[58px] rounded-md bg-white/10" />
+      <div className="h-3 w-16 rounded-sm bg-white/10" />
+      <div className="h-2.5 w-10 rounded-sm bg-white/5" />
+    </div>
   );
 }
 

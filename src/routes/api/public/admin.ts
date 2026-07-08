@@ -44,10 +44,12 @@ async function handle(action: string, payload: any) {
       return { data };
     }
     case "categories.upsert": {
-      const { id, name, slug, is_active, display_order } = payload ?? {};
+      const { id, name, name_pt, name_en, slug, is_active, display_order } = payload ?? {};
       if (!name || typeof name !== "string") throw new Error("name required");
       const row: any = {
         name,
+        name_pt: name_pt || null,
+        name_en: name_en || null,
         slug: slug || slugify(name),
         is_active: is_active ?? true,
       };
