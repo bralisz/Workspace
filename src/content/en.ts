@@ -227,6 +227,7 @@ export const en: SiteContent = {
       { id: "resume", label: "Resume", value: "", url: "", helper: "Download my resume (PDF)" },
       { id: "linkedin", label: "LinkedIn", value: "", url: "", helper: "My LinkedIn profile" },
     ],
+    linksTitle: "links.exe",
   },
 
   footer: {
