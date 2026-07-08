@@ -230,6 +230,7 @@ export const pt: SiteContent = {
       { id: "resume", label: "Currículo", value: "", url: "", helper: "Baixe meu currículo em PDF" },
       { id: "linkedin", label: "LinkedIn", value: "", url: "", helper: "Meu perfil no LinkedIn" },
     ],
+    linksTitle: "links.exe",
   },
 
   footer: {

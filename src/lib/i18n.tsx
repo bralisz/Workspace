@@ -92,6 +92,7 @@ function projectFlatKeys(c: SiteContent): Record<string, string> {
     "contact.resume.title": ct.resume.title,
     "contact.resume.preview": ct.resume.preview,
     "contact.resume.download": ct.resume.download,
+    "contact.linksTitle": ct.linksTitle,
     "contact.form.title": ct.form.title,
     "contact.form.to": ct.form.to,
     "contact.form.name": ct.form.name,
