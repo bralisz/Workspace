@@ -19,6 +19,12 @@ export interface Project {
   id: string;
   name: string;
   description: string | null;
+  /** Localized name — falls back to `name` when empty. */
+  name_pt?: string | null;
+  name_en?: string | null;
+  /** Localized description — falls back to `description` when empty. */
+  description_pt?: string | null;
+  description_en?: string | null;
   banner_url: string | null;
   icon_url: string | null;
   start_date: string | null;
