@@ -159,6 +159,13 @@ export const en: SiteContent = {
     },
     linkOpen: "Open",
     closeAria: "Close",
+    folders: {
+      uncategorized: "Uncategorized",
+      back: "Back",
+      emptyFolder: "No projects in this folder yet.",
+      projectOne: "project",
+      projectMany: "projects",
+    },
   },
 
   profile: {
