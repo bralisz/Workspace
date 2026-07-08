@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion, useDragControls } from "framer-motion";
-import { Calendar, ArrowRight, ExternalLink, ChevronLeft, Folder } from "lucide-react";
+import { Calendar, ArrowRight, ExternalLink, ChevronLeft } from "lucide-react";
 import { PageShell } from "@/components/site/PageShell";
 import { useT, useI18n, useContent } from "@/lib/i18n";
 import { usePublicProjects } from "@/features/projects/usePublicProjects";
