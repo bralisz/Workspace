@@ -1,11 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion, useDragControls } from "framer-motion";
-import { Calendar, ArrowRight, ExternalLink } from "lucide-react";
+import { Calendar, ArrowRight, ExternalLink, ChevronLeft } from "lucide-react";
 import { PageShell } from "@/components/site/PageShell";
-import { useT } from "@/lib/i18n";
+import { useT, useI18n, useContent } from "@/lib/i18n";
 import { usePublicProjects } from "@/features/projects/usePublicProjects";
-import type { Project, RelatedLink } from "@/features/admin/types";
+import { pickLocalized } from "@/features/projects/localize";
+import type { Category, Project, RelatedLink } from "@/features/admin/types";
 import { pt } from "@/content";
 
 export const Route = createFileRoute("/projects")({
@@ -23,23 +24,26 @@ export const Route = createFileRoute("/projects")({
   component: ProjectsPage,
 });
 
+const UNCATEGORIZED = "__uncategorized__";
 
 function ProjectsPage() {
   const { data, isLoading } = usePublicProjects();
   const [selected, setSelected] = useState<Project | null>(null);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [openFolderId, setOpenFolderId] = useState<string | null>(null);
 
   const projects = data?.projects ?? [];
+  const categories = data?.categories ?? [];
 
   return (
     <PageShell>
       <div className="px-4 md:px-10 py-16 md:py-24">
         <ExplorerWindow
           projects={projects}
+          categories={categories}
           isLoading={isLoading}
-          selectedId={selectedId}
-          onSelect={setSelectedId}
-          onOpen={(p) => setSelected(p)}
+          openFolderId={openFolderId}
+          onOpenFolder={setOpenFolderId}
+          onOpenProject={(p) => setSelected(p)}
         />
       </div>
       <ProjectDialog project={selected} onClose={() => setSelected(null)} />
@@ -51,19 +55,65 @@ function ProjectsPage() {
 
 function ExplorerWindow({
   projects,
+  categories,
   isLoading,
-  selectedId,
-  onSelect,
-  onOpen,
+  openFolderId,
+  onOpenFolder,
+  onOpenProject,
 }: {
   projects: Project[];
+  categories: Category[];
   isLoading: boolean;
-  selectedId: string | null;
-  onSelect: (id: string | null) => void;
-  onOpen: (p: Project) => void;
+  openFolderId: string | null;
+  onOpenFolder: (id: string | null) => void;
+  onOpenProject: (p: Project) => void;
 }) {
   const t = useT();
+  const content = useContent();
+  const { locale } = useI18n();
   const dragControls = useDragControls();
+
+  const folderLabels = content.projects.folders ?? {
+    uncategorized: locale === "en" ? "Uncategorized" : "Sem categoria",
+    back: locale === "en" ? "Back" : "Voltar",
+    emptyFolder: locale === "en" ? "No projects in this folder yet." : "Nenhum projeto nesta pasta.",
+    projectOne: locale === "en" ? "project" : "projeto",
+    projectMany: locale === "en" ? "projects" : "projetos",
+  };
+
+  // Build folder list: active categories + uncategorized bucket (only if has items)
+  const folders = useMemo(() => {
+    const counts = new Map<string, number>();
+    let uncategorized = 0;
+    for (const p of projects) {
+      if (p.category_id) counts.set(p.category_id, (counts.get(p.category_id) ?? 0) + 1);
+      else uncategorized += 1;
+    }
+    const list = categories
+      .filter((c) => c.is_active)
+      .map((c) => ({ id: c.id, name: c.name, count: counts.get(c.id) ?? 0 }));
+    if (uncategorized > 0) {
+      list.push({ id: UNCATEGORIZED, name: folderLabels.uncategorized, count: uncategorized });
+    }
+    return list;
+  }, [projects, categories, folderLabels.uncategorized]);
+
+  const openFolder = useMemo(() => {
+    if (!openFolderId) return null;
+    if (openFolderId === UNCATEGORIZED) {
+      return { id: UNCATEGORIZED, name: folderLabels.uncategorized };
+    }
+    const c = categories.find((cat) => cat.id === openFolderId);
+    return c ? { id: c.id, name: c.name } : null;
+  }, [openFolderId, categories, folderLabels.uncategorized]);
+
+  const folderProjects = useMemo(() => {
+    if (!openFolder) return [];
+    if (openFolder.id === UNCATEGORIZED) return projects.filter((p) => !p.category_id);
+    return projects.filter((p) => p.category_id === openFolder.id);
+  }, [openFolder, projects]);
+
+  const totalCount = openFolder ? folderProjects.length : folders.length;
 
   return (
     <motion.div
@@ -77,7 +127,6 @@ function ExplorerWindow({
       animate={{ opacity: 1, y: 0, scale: 1 }}
       transition={{ type: "spring", damping: 24, stiffness: 220 }}
       className="glass-panel rounded-md overflow-hidden w-full max-w-6xl mx-auto"
-      onClick={() => onSelect(null)}
     >
       {/* Luna titlebar — draggable */}
       <div
@@ -95,135 +144,257 @@ function ExplorerWindow({
         </div>
       </div>
 
-      {(
-        <>
+      {/* Menu bar */}
+      <div className="bg-white/[0.03] backdrop-blur-md border-b border-white/5 px-4 py-2 flex items-center gap-4 mono-caption text-[10px]">
+        <span className="text-white/70">{t("projects.menu.file")}</span>
+        <span className="text-white/70">{t("projects.menu.edit")}</span>
+        <span className="text-white/70">{t("projects.menu.view")}</span>
+        <span className="text-white/70">{t("projects.menu.favorites")}</span>
+        <span className="ml-auto text-white/40">
+          {totalCount} {openFolder
+            ? (totalCount === 1 ? folderLabels.projectOne : folderLabels.projectMany)
+            : (totalCount === 1 ? t("projects.item.one") : t("projects.item.many"))}
+        </span>
+      </div>
 
-          {/* Menu bar */}
-          <div className="bg-white/[0.03] backdrop-blur-md border-b border-white/5 px-4 py-2 flex items-center gap-4 mono-caption text-[10px]">
-            <span className="text-white/70">{t("projects.menu.file")}</span>
-            <span className="text-white/70">{t("projects.menu.edit")}</span>
-            <span className="text-white/70">{t("projects.menu.view")}</span>
-            <span className="text-white/70">{t("projects.menu.favorites")}</span>
-            <span className="ml-auto text-white/40">
-              {projects.length} {projects.length === 1 ? t("projects.item.one") : t("projects.item.many")}
-            </span>
-          </div>
-
-          {/* Address bar */}
-          <div
-            className="flex items-center gap-2 px-4 py-2 text-[11px] font-mono text-white/70"
-            style={{
-              background: "linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01))",
-              borderBottom: "1px solid rgba(255,255,255,0.06)",
-            }}
+      {/* Address bar / breadcrumb */}
+      <div
+        className="flex items-center gap-2 px-4 py-2 text-[11px] font-mono text-white/70"
+        style={{
+          background: "linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01))",
+          borderBottom: "1px solid rgba(255,255,255,0.06)",
+        }}
+      >
+        {openFolder ? (
+          <button
+            type="button"
+            onClick={() => onOpenFolder(null)}
+            className="flex items-center gap-1 px-2 py-0.5 rounded hover:bg-white/5 transition-colors text-white/70 hover:text-white"
+            aria-label={folderLabels.back}
           >
-            <span className="opacity-60">{t("projects.address.label")}</span>
-            <div
-              className="flex items-center gap-2 px-2.5 py-1 rounded-md flex-1 min-w-0"
-              style={{
-                background: "rgba(0,0,0,0.28)",
-                border: "1px solid rgba(255,255,255,0.08)",
-              }}
-            >
-              <FolderGlyph size={12} />
-              <span className="truncate text-white/85">{t("projects.address.value")}</span>
-            </div>
-          </div>
+            <ChevronLeft size={12} />
+            <span>{folderLabels.back}</span>
+          </button>
+        ) : (
+          <span className="opacity-60">{t("projects.address.label")}</span>
+        )}
+        <div
+          className="flex items-center gap-2 px-2.5 py-1 rounded-md flex-1 min-w-0"
+          style={{
+            background: "rgba(0,0,0,0.28)",
+            border: "1px solid rgba(255,255,255,0.08)",
+          }}
+        >
+          <FolderGlyph size={12} />
+          <span className="truncate text-white/85">
+            {t("projects.address.value")}
+            {openFolder ? ` \\ ${openFolder.name}` : ""}
+          </span>
+        </div>
+      </div>
 
-          {/* File area */}
-          <div className="relative min-h-[420px] p-4 sm:p-6 bg-white/[0.02] backdrop-blur-md">
-            {isLoading && (
-              <div className="text-white/50 text-sm font-mono">{t("projects.loading")}</div>
-            )}
-            {!isLoading && projects.length === 0 && (
-              <div className="text-white/50 text-sm font-mono">{t("projects.empty")}</div>
-            )}
-            <div
-              className="grid gap-3 sm:gap-4"
-              style={{ gridTemplateColumns: "repeat(auto-fill, minmax(112px, 1fr))" }}
-            >
-              {projects.map((p) => (
-                <FolderIcon
-                  key={p.id}
-                  project={p}
-                  selected={selectedId === p.id}
-                  onSelect={(e) => { e.stopPropagation(); onSelect(p.id); }}
-                  onOpen={(e) => { e.stopPropagation(); onOpen(p); }}
-                />
-              ))}
-            </div>
-          </div>
+      {/* File area */}
+      <div className="relative min-h-[420px] p-4 sm:p-6 bg-white/[0.02] backdrop-blur-md">
+        {isLoading && (
+          <div className="text-white/50 text-sm font-mono">{t("projects.loading")}</div>
+        )}
 
-          {/* Status bar */}
-          <div className="bg-white/[0.02] backdrop-blur-md border-t border-white/5 px-3 py-1.5 mono-caption text-[9px] text-white/40 flex justify-between">
-            <span>
-              {projects.length} {projects.length === 1 ? t("projects.object.one") : t("projects.object.many")}
-            </span>
-            <span>{t("projects.status.location")}</span>
-          </div>
-        </>
-      )}
+        <AnimatePresence mode="wait">
+          {!openFolder ? (
+            <motion.div
+              key="folders"
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+            >
+              {!isLoading && folders.length === 0 && (
+                <div className="text-white/50 text-sm font-mono">{t("projects.empty")}</div>
+              )}
+              <div
+                className="grid gap-3 sm:gap-4"
+                style={{ gridTemplateColumns: "repeat(auto-fill, minmax(112px, 1fr))" }}
+              >
+                {folders.map((f) => (
+                  <FolderTile
+                    key={f.id}
+                    name={f.name}
+                    count={f.count}
+                    countLabel={f.count === 1 ? folderLabels.projectOne : folderLabels.projectMany}
+                    onOpen={() => onOpenFolder(f.id)}
+                  />
+                ))}
+              </div>
+            </motion.div>
+          ) : (
+            <motion.div
+              key={`folder-${openFolder.id}`}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+            >
+              {folderProjects.length === 0 ? (
+                <div className="text-white/50 text-sm font-mono py-6">{folderLabels.emptyFolder}</div>
+              ) : (
+                <div className="grid gap-4 sm:gap-5 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
+                  {folderProjects.map((p) => (
+                    <ProjectCard key={p.id} project={p} locale={locale} onOpen={() => onOpenProject(p)} />
+                  ))}
+                </div>
+              )}
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+
+      {/* Status bar */}
+      <div className="bg-white/[0.02] backdrop-blur-md border-t border-white/5 px-3 py-1.5 mono-caption text-[9px] text-white/40 flex justify-between">
+        <span>
+          {totalCount} {openFolder
+            ? (totalCount === 1 ? folderLabels.projectOne : folderLabels.projectMany)
+            : (totalCount === 1 ? t("projects.object.one") : t("projects.object.many"))}
+        </span>
+        <span>{openFolder ? openFolder.name : t("projects.status.location")}</span>
+      </div>
     </motion.div>
   );
 }
 
+/* ------------------------------ Folder tile ------------------------------ */
 
-/* ------------------------------ Folder icon ------------------------------ */
-
-function FolderIcon({
-  project,
-  selected,
-  onSelect,
-  onOpen,
+function FolderTile({
+  name, count, countLabel, onOpen,
 }: {
-  project: Project;
-  selected: boolean;
-  onSelect: (e: React.MouseEvent) => void;
-  onOpen: (e: React.MouseEvent) => void;
+  name: string;
+  count: number;
+  countLabel: string;
+  onOpen: () => void;
 }) {
   return (
     <motion.button
       type="button"
-      onClick={selected ? onOpen : onSelect}
-      onDoubleClick={onOpen}
+      onClick={onOpen}
       whileHover={{ scale: 1.04 }}
       whileTap={{ scale: 0.97 }}
       transition={{ type: "spring", stiffness: 380, damping: 26 }}
       className="group relative flex flex-col items-center gap-1.5 px-2 py-2 rounded-md focus:outline-none"
-      style={{
-        background: selected
-          ? "linear-gradient(180deg, rgba(90,150,240,0.28), rgba(50,110,220,0.22))"
-          : "transparent",
-        border: `1px solid ${selected ? "rgba(140,190,255,0.45)" : "transparent"}`,
-        boxShadow: selected
-          ? "inset 0 1px 0 rgba(255,255,255,0.2), 0 4px 18px rgba(60,120,220,0.25)"
-          : "none",
-      }}
     >
       <div className="relative w-16 h-14 sm:w-[68px] sm:h-[58px] transition-transform duration-200 group-hover:-translate-y-0.5">
-        <FolderGlyph size={68} withGlow icon={project.icon_url} />
+        <FolderGlyph size={68} withGlow />
       </div>
       <div
         className="text-[12px] leading-tight text-center px-1.5 py-0.5 rounded-sm max-w-full break-words"
-        style={{
-          color: "rgba(255,255,255,0.92)",
-          textShadow: "0 1px 0 rgba(0,0,0,0.55)",
-        }}
+        style={{ color: "rgba(255,255,255,0.92)", textShadow: "0 1px 0 rgba(0,0,0,0.55)" }}
       >
-        {project.name}
+        {name}
+      </div>
+      <div className="text-[10px] font-mono text-white/45">
+        {count} {countLabel}
       </div>
     </motion.button>
   );
 }
 
+/* ------------------------------ Project card (inside folder) ------------------------------ */
+
+function ProjectCard({
+  project, locale, onOpen,
+}: {
+  project: Project;
+  locale: "pt" | "en";
+  onOpen: () => void;
+}) {
+  const { name, description } = pickLocalized(project, locale);
+  const hasBanner = !!project.banner_url;
+  const hasIcon = !!project.icon_url;
+  const initial = name.slice(0, 1).toUpperCase();
+
+  return (
+    <motion.button
+      type="button"
+      onClick={onOpen}
+      whileHover={{ y: -3 }}
+      transition={{ type: "spring", stiffness: 300, damping: 24 }}
+      className="text-left w-full rounded-xl overflow-hidden border border-white/10 bg-white/[0.03] hover:border-white/25 hover:bg-white/[0.05] transition-colors focus:outline-none"
+    >
+      {hasBanner ? (
+        <div className="relative aspect-[16/9] overflow-hidden">
+          <img
+            src={project.banner_url ?? undefined}
+            alt=""
+            loading="lazy"
+            decoding="async"
+            className="w-full h-full object-cover"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent pointer-events-none" />
+          {hasIcon && (
+            <img
+              src={project.icon_url ?? undefined}
+              alt=""
+              loading="lazy"
+              decoding="async"
+              className="absolute left-3 bottom-3 w-9 h-9 rounded-md object-cover border border-white/25 shadow-md"
+            />
+          )}
+        </div>
+      ) : (
+        <div className="flex items-center gap-3 px-4 pt-4">
+          {hasIcon ? (
+            <img
+              src={project.icon_url ?? undefined}
+              alt=""
+              loading="lazy"
+              decoding="async"
+              className="w-10 h-10 rounded-md object-cover border border-white/15 shrink-0"
+            />
+          ) : (
+            <div
+              className="w-10 h-10 rounded-md grid place-items-center text-sm font-mono text-white/70 shrink-0"
+              style={{ background: "linear-gradient(135deg, rgba(140,190,255,0.18), rgba(255,255,255,0.03))", border: "1px solid rgba(255,255,255,0.12)" }}
+            >
+              {initial}
+            </div>
+          )}
+          <div className="min-w-0 flex-1">
+            <div className="text-[10px] uppercase tracking-wider text-white/40 font-mono">
+              {project.status === "current"
+                ? (locale === "en" ? "In progress" : "Em andamento")
+                : (locale === "en" ? "Finished" : "Finalizado")}
+            </div>
+          </div>
+        </div>
+      )}
+      <div className="p-4 space-y-2">
+        <h3 className="text-base font-medium text-white leading-snug line-clamp-2">{name}</h3>
+        {description && (
+          <p className="text-sm text-white/60 leading-relaxed line-clamp-3">{description}</p>
+        )}
+        {(project.technologies?.length ?? 0) > 0 && (
+          <div className="flex flex-wrap gap-1.5 pt-1">
+            {project.technologies!.slice(0, 4).map((tech, i) => (
+              <span
+                key={i}
+                className="text-[10px] px-1.5 py-0.5 rounded text-white/70 border border-white/10 bg-white/5"
+              >
+                {tech}
+              </span>
+            ))}
+          </div>
+        )}
+      </div>
+    </motion.button>
+  );
+}
+
+/* ------------------------------ Folder icon (SVG) ------------------------------ */
+
 function FolderGlyph({
   size = 64,
   withGlow = false,
-  icon = null,
 }: {
   size?: number;
   withGlow?: boolean;
-  icon?: string | null;
 }) {
   const w = size;
   const h = Math.round(size * 0.86);
@@ -251,46 +422,30 @@ function FolderGlyph({
             <stop offset="100%" stopColor="rgba(255,255,255,0)" />
           </linearGradient>
         </defs>
-        {/* back tab */}
         <path d="M6 14 Q6 8 12 8 H36 L44 16 H86 Q92 16 92 22 V26 H6 Z" fill="url(#tab)" />
-        {/* body */}
         <path
           d="M6 24 Q6 20 10 20 H90 Q94 20 94 24 V76 Q94 82 88 82 H12 Q6 82 6 76 Z"
           fill="url(#body)"
           stroke="rgba(120,70,10,0.4)"
           strokeWidth="0.6"
         />
-        {/* top shine */}
         <path d="M8 24 H92 V34 Q50 46 8 34 Z" fill="url(#shine)" opacity="0.7" />
       </svg>
-      {icon && (
-        <img
-          src={icon}
-          alt=""
-          className="absolute rounded-[3px] object-cover"
-          style={{
-            width: w * 0.42,
-            height: w * 0.42,
-            right: w * 0.08,
-            bottom: h * 0.08,
-            boxShadow: "0 2px 4px rgba(0,0,0,0.45), 0 0 0 1px rgba(255,255,255,0.35)",
-          }}
-        />
-      )}
     </div>
   );
 }
 
 /* ------------------------------ Popup ------------------------------ */
 
-function formatDate(d: string | null) {
+function formatDate(d: string | null, locale: "pt" | "en") {
   if (!d) return null;
   const date = new Date(d);
-  return date.toLocaleDateString("pt-BR", { month: "short", year: "numeric" });
+  return date.toLocaleDateString(locale === "en" ? "en-US" : "pt-BR", { month: "short", year: "numeric" });
 }
 
 function ProjectDialog({ project, onClose }: { project: Project | null; onClose: () => void }) {
   const t = useT();
+  const { locale } = useI18n();
   useEffect(() => {
     if (!project) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
@@ -302,9 +457,11 @@ function ProjectDialog({ project, onClose }: { project: Project | null; onClose:
     };
   }, [project, onClose]);
 
-  const start = formatDate(project?.start_date ?? null);
-  const end = project?.status === "current" ? t("projects.date.current") : formatDate(project?.end_date ?? null);
+  const localized = project ? pickLocalized(project, locale) : { name: "", description: null };
+  const start = formatDate(project?.start_date ?? null, locale);
+  const end = project?.status === "current" ? t("projects.date.current") : formatDate(project?.end_date ?? null, locale);
   const showPeriod = !!(start || end);
+  const hasBanner = !!project?.banner_url;
 
   return (
     <AnimatePresence>
@@ -318,17 +475,14 @@ function ProjectDialog({ project, onClose }: { project: Project | null; onClose:
         >
           <motion.div
             className="absolute inset-0"
-            style={{
-              background: "rgba(5,5,8,0.55)",
-              backdropFilter: "blur(18px) saturate(120%)",
-            }}
+            style={{ background: "rgba(5,5,8,0.55)", backdropFilter: "blur(18px) saturate(120%)" }}
             onClick={onClose}
           />
 
           <motion.div
             role="dialog"
             aria-modal="true"
-            aria-label={project.name}
+            aria-label={localized.name}
             initial={{ opacity: 0, scale: 0.9, y: 24 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.94, y: 12 }}
@@ -342,11 +496,10 @@ function ProjectDialog({ project, onClose }: { project: Project | null; onClose:
                 "0 40px 120px rgba(0,0,0,0.7), 0 0 0 1px rgba(255,255,255,0.04), inset 0 1px 0 rgba(255,255,255,0.14)",
             }}
           >
-            {/* Luna titlebar */}
             <div className="luna-titlebar h-8 flex items-center justify-between px-3 select-none">
               <div className="flex items-center gap-2 text-xs font-medium min-w-0">
                 <div className="w-4 h-4 rounded-sm bg-white/20 border border-white/40 shrink-0" />
-                <span className="truncate">{project.name}</span>
+                <span className="truncate">{localized.name}</span>
               </div>
               <div className="flex gap-1 shrink-0">
                 <button className="win-btn" onClick={onClose} aria-label="Minimizar">_</button>
@@ -355,9 +508,6 @@ function ProjectDialog({ project, onClose }: { project: Project | null; onClose:
               </div>
             </div>
 
-
-
-
             <div className="overflow-y-auto">
               {/* Banner */}
               <div className="relative">
@@ -365,13 +515,19 @@ function ProjectDialog({ project, onClose }: { project: Project | null; onClose:
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   transition={{ duration: 0.6, delay: 0.05 }}
-                  className="relative h-44 md:h-60 overflow-hidden"
+                  className={`relative ${hasBanner ? "h-44 md:h-60" : "h-24 md:h-28"} overflow-hidden`}
                   style={{
                     background: "linear-gradient(135deg, rgba(110,168,255,0.2), rgba(255,255,255,0.02))",
                   }}
                 >
-                  {project.banner_url && (
-                    <img src={project.banner_url} alt="" className="w-full h-full object-cover" />
+                  {hasBanner && (
+                    <img
+                      src={project.banner_url ?? undefined}
+                      alt=""
+                      loading="lazy"
+                      decoding="async"
+                      className="w-full h-full object-cover"
+                    />
                   )}
                   <div
                     className="absolute inset-0 pointer-events-none"
@@ -413,10 +569,16 @@ function ProjectDialog({ project, onClose }: { project: Project | null; onClose:
                   }}
                 >
                   {project.icon_url ? (
-                    <img src={project.icon_url} alt="" className="w-full h-full object-cover" />
+                    <img
+                      src={project.icon_url}
+                      alt=""
+                      loading="lazy"
+                      decoding="async"
+                      className="w-full h-full object-cover"
+                    />
                   ) : (
                     <div className="w-full h-full flex items-center justify-center text-2xl font-mono text-white/50">
-                      {project.name.slice(0, 1).toUpperCase()}
+                      {localized.name.slice(0, 1).toUpperCase()}
                     </div>
                   )}
                 </motion.div>
@@ -430,7 +592,7 @@ function ProjectDialog({ project, onClose }: { project: Project | null; onClose:
                 className="pt-14 md:pt-16 px-6 md:px-10 pb-10 space-y-8"
               >
                 <div>
-                  <h2 className="text-3xl md:text-4xl font-medium tracking-tight text-white">{project.name}</h2>
+                  <h2 className="text-3xl md:text-4xl font-medium tracking-tight text-white">{localized.name}</h2>
                   {(project.company || project.role) && (
                     <div className="mt-2 text-sm text-white/70">
                       {project.role}
@@ -440,9 +602,9 @@ function ProjectDialog({ project, onClose }: { project: Project | null; onClose:
                   )}
                 </div>
 
-                {project.description && (
+                {localized.description && (
                   <Section label={t("projects.section.description")}>
-                    <p className="text-white/80 leading-relaxed whitespace-pre-line">{project.description}</p>
+                    <p className="text-white/80 leading-relaxed whitespace-pre-line">{localized.description}</p>
                   </Section>
                 )}
 

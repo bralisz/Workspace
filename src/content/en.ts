@@ -159,6 +159,13 @@ export const en: SiteContent = {
     },
     linkOpen: "Open",
     closeAria: "Close",
+    folders: {
+      uncategorized: "Uncategorized",
+      back: "Back",
+      emptyFolder: "No projects in this folder yet.",
+      projectOne: "project",
+      projectMany: "projects",
+    },
   },
 
   profile: {
@@ -216,7 +223,10 @@ export const en: SiteContent = {
       required: "required",
       optional: "optional",
     },
-    links: [],
+    links: [
+      { id: "resume", label: "Resume", value: "", url: "", helper: "Download my resume (PDF)" },
+      { id: "linkedin", label: "LinkedIn", value: "", url: "", helper: "My LinkedIn profile" },
+    ],
   },
 
   footer: {
@@ -234,6 +244,8 @@ export const en: SiteContent = {
       next: "Next",
       volume: "Volume",
       progress: "Progress",
+      caption:
+        "The tracks listed here are among my favorites/saved on Spotify. Click a cover to listen there.",
     },
   },
 };

@@ -121,6 +121,14 @@ export interface Projects {
   };
   linkOpen: string;
   closeAria: string;
+  /** Labels for the folder navigation view. Optional — falls back to sensible defaults. */
+  folders?: {
+    uncategorized: string;
+    back: string;
+    emptyFolder: string;
+    projectOne: string;
+    projectMany: string;
+  };
 }
 
 export interface Profile {
@@ -159,6 +167,8 @@ export interface Player {
   next: string;
   volume: string;
   progress: string;
+  /** Small caption rendered under the mini-player. Optional. */
+  caption?: string;
 }
 
 export interface Footer {

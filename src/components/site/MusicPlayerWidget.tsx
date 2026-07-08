@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Play, Pause, SkipBack, SkipForward, Music2 } from "lucide-react";
 import { motion } from "framer-motion";
-import { useT } from "@/lib/i18n";
+import { useT, useContent } from "@/lib/i18n";
 import { usePublicTracks, type MusicTrack } from "@/features/music/usePublicTracks";
 import trackAsset from "@/assets/track.mp3.asset.json";
 import coverAsset from "@/assets/album-cover.png.asset.json";
@@ -26,6 +26,8 @@ function fmt(s: number) {
 
 export function MusicPlayerWidget() {
   const t = useT();
+  const content = useContent();
+  const caption = content.globals.player.caption;
   const query = usePublicTracks();
   const tracks = useMemo<MusicTrack[]>(() => {
     const list = query.data ?? [];
@@ -171,64 +173,72 @@ export function MusicPlayerWidget() {
       />
 
       {/* Ultra-minimal dark glass mini player — on the RIGHT */}
-      <div className="pointer-events-auto music-mini rounded-lg px-2.5 py-2 flex flex-col gap-1.5" style={{ width: 158 }}>
-        {/* transport */}
-        <div className="flex items-center justify-center gap-1.5">
-          <button
-            type="button"
-            onClick={prev}
-            className="mini-btn w-6 h-6"
-            title={t("player.prev") || "Anterior"}
-            aria-label="Anterior"
+      <div className="pointer-events-auto flex flex-col items-end gap-1.5" style={{ width: 168 }}>
+        <div className="music-mini rounded-lg px-2.5 py-2 flex flex-col gap-1.5 w-full">
+          {/* transport */}
+          <div className="flex items-center justify-center gap-1.5">
+            <button
+              type="button"
+              onClick={prev}
+              className="mini-btn w-6 h-6"
+              title={t("player.prev") || "Anterior"}
+              aria-label="Anterior"
+            >
+              <SkipBack size={10} fill="currentColor" />
+            </button>
+            <button
+              type="button"
+              onClick={toggle}
+              className="mini-btn mini-btn-primary w-7 h-7"
+              title={playing ? t("player.pause") : t("player.play")}
+              aria-label={playing ? "Pausar" : "Tocar"}
+            >
+              {playing
+                ? <Pause size={11} fill="currentColor" />
+                : <Play size={11} fill="currentColor" className="ml-[1px]" />}
+            </button>
+            <button
+              type="button"
+              onClick={next}
+              className="mini-btn w-6 h-6"
+              title={t("player.next") || "Próxima"}
+              aria-label="Próxima"
+            >
+              <SkipForward size={10} fill="currentColor" />
+            </button>
+          </div>
+
+          {/* progress */}
+          <div
+            ref={progressRef}
+            className="mini-progress"
+            data-dragging={dragging ? "true" : "false"}
+            onPointerDown={onProgressPointerDown}
+            onPointerMove={onProgressPointerMove}
+            onPointerUp={onProgressPointerUp}
+            onPointerCancel={onProgressPointerUp}
+            role="slider"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={Math.round(progress)}
+            aria-label="Progresso"
           >
-            <SkipBack size={10} fill="currentColor" />
-          </button>
-          <button
-            type="button"
-            onClick={toggle}
-            className="mini-btn mini-btn-primary w-7 h-7"
-            title={playing ? t("player.pause") : t("player.play")}
-            aria-label={playing ? "Pausar" : "Tocar"}
-          >
-            {playing
-              ? <Pause size={11} fill="currentColor" />
-              : <Play size={11} fill="currentColor" className="ml-[1px]" />}
-          </button>
-          <button
-            type="button"
-            onClick={next}
-            className="mini-btn w-6 h-6"
-            title={t("player.next") || "Próxima"}
-            aria-label="Próxima"
-          >
-            <SkipForward size={10} fill="currentColor" />
-          </button>
+            <div className="mini-progress-fill" style={{ width: `${progress}%` }} />
+            <div className="mini-progress-thumb" style={{ left: `${progress}%` }} />
+          </div>
+
+          {/* time */}
+          <div className="flex justify-between font-mono text-[9px] text-white/45 tabular-nums leading-none">
+            <span>{fmt(dragPct != null ? dragPct * duration : current)}</span>
+            <span>{fmt(duration)}</span>
+          </div>
         </div>
 
-        {/* progress */}
-        <div
-          ref={progressRef}
-          className="mini-progress"
-          data-dragging={dragging ? "true" : "false"}
-          onPointerDown={onProgressPointerDown}
-          onPointerMove={onProgressPointerMove}
-          onPointerUp={onProgressPointerUp}
-          onPointerCancel={onProgressPointerUp}
-          role="slider"
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-valuenow={Math.round(progress)}
-          aria-label="Progresso"
-        >
-          <div className="mini-progress-fill" style={{ width: `${progress}%` }} />
-          <div className="mini-progress-thumb" style={{ left: `${progress}%` }} />
-        </div>
-
-        {/* time */}
-        <div className="flex justify-between font-mono text-[9px] text-white/45 tabular-nums leading-none">
-          <span>{fmt(dragPct != null ? dragPct * duration : current)}</span>
-          <span>{fmt(duration)}</span>
-        </div>
+        {caption && (
+          <p className="text-[10px] leading-snug text-white/45 text-right max-w-[180px]">
+            {caption}
+          </p>
+        )}
       </div>
     </motion.div>
   );

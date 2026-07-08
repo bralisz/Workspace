@@ -63,7 +63,11 @@ function ContactPage() {
   });
   const resume = resumeQuery.data;
   const showResume = subject === "hire";
-  const visibleLinks = content.contact.links.filter((l) => !l.hidden);
+  // Only show links the user has actually filled in — hidden or empty
+  // entries stay reserved in the config until content is added.
+  const visibleLinks = content.contact.links.filter(
+    (l) => !l.hidden && ((l.value && l.value.trim()) || (l.url && l.url.trim())),
+  );
 
 
 
@@ -226,19 +230,19 @@ function ContactPage() {
             </div>
 
             {visibleLinks.length > 0 && (
-              <div className="bg-white/[0.02] border-b border-white/5 px-4 py-2.5 flex flex-wrap gap-x-4 gap-y-1.5 text-[11px] text-white/70">
+              <div className="bg-white/[0.02] border-b border-white/5 px-4 py-2.5 flex flex-col sm:flex-row sm:flex-wrap gap-x-4 gap-y-2 text-[11px] text-white/70">
                 {visibleLinks.map((l) => (
                   <a
                     key={l.id}
                     href={l.url || undefined}
                     target={l.url ? "_blank" : undefined}
                     rel={l.url ? "noreferrer" : undefined}
-                    className="inline-flex items-center gap-1.5 hover:text-white transition-colors"
+                    className="inline-flex items-center gap-1.5 hover:text-white transition-colors min-w-0"
                     title={l.helper}
                   >
-                    <span className="text-white/45">{l.label}</span>
-                    <span>{l.value}</span>
-                    {l.url && <ExternalLink size={10} className="opacity-50" />}
+                    <span className="text-white/45 shrink-0">{l.label}</span>
+                    <span className="truncate">{l.value || l.url}</span>
+                    {l.url && <ExternalLink size={10} className="opacity-50 shrink-0" />}
                   </a>
                 ))}
               </div>

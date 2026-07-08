@@ -18,7 +18,9 @@ export const Route = createFileRoute("/miguel/projects")({
 });
 
 const EMPTY: Partial<Project> = {
-  name: "", description: "", banner_url: "", icon_url: "",
+  name: "", description: "",
+  name_pt: "", name_en: "", description_pt: "", description_en: "",
+  banner_url: "", icon_url: "",
   start_date: "", end_date: "", status: "current", category_id: null, external_url: "",
   company: "", role: "", technologies: [], tools: [], related_links: [], notes: "",
 };
@@ -151,14 +153,42 @@ function ProjectEditor({ initial, categories, onClose, onSave }: {
           <button onClick={onClose} className="p-1 text-neutral-500 hover:text-neutral-200"><X className="w-4 h-4" /></button>
         </div>
         <div className="p-6 space-y-4">
-          <Field label="Nome" required>
+          <Field label="Nome (interno / padrão)" required>
             <input value={form.name ?? ""} onChange={(e) => set("name", e.target.value)}
               className="w-full rounded-md bg-neutral-900 border border-neutral-800 px-3 py-2 text-sm" />
+            <p className="text-[10px] text-neutral-500 mt-1">Usado como fallback quando falta tradução.</p>
           </Field>
-          <Field label="Descrição">
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <Field label="Nome (PT)">
+              <input value={form.name_pt ?? ""} onChange={(e) => set("name_pt", e.target.value)}
+                placeholder="Deixe vazio para usar o nome padrão"
+                className="w-full rounded-md bg-neutral-900 border border-neutral-800 px-3 py-2 text-sm" />
+            </Field>
+            <Field label="Nome (EN)">
+              <input value={form.name_en ?? ""} onChange={(e) => set("name_en", e.target.value)}
+                placeholder="Leave blank to fall back to PT"
+                className="w-full rounded-md bg-neutral-900 border border-neutral-800 px-3 py-2 text-sm" />
+            </Field>
+          </div>
+
+          <Field label="Descrição (interna / padrão)">
             <textarea value={form.description ?? ""} onChange={(e) => set("description", e.target.value)} rows={3}
               className="w-full rounded-md bg-neutral-900 border border-neutral-800 px-3 py-2 text-sm resize-none" />
           </Field>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <Field label="Descrição (PT)">
+              <textarea value={form.description_pt ?? ""} onChange={(e) => set("description_pt", e.target.value)} rows={3}
+                placeholder="Deixe vazio para usar a descrição padrão"
+                className="w-full rounded-md bg-neutral-900 border border-neutral-800 px-3 py-2 text-sm resize-none" />
+            </Field>
+            <Field label="Descrição (EN)">
+              <textarea value={form.description_en ?? ""} onChange={(e) => set("description_en", e.target.value)} rows={3}
+                placeholder="Leave blank to fall back to PT"
+                className="w-full rounded-md bg-neutral-900 border border-neutral-800 px-3 py-2 text-sm resize-none" />
+            </Field>
+          </div>
 
           <div className="grid grid-cols-2 gap-4">
             <ImageField label="Banner" value={form.banner_url ?? ""}

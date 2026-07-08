@@ -162,6 +162,13 @@ export const pt: SiteContent = {
     },
     linkOpen: "Abrir",
     closeAria: "Fechar",
+    folders: {
+      uncategorized: "Sem categoria",
+      back: "Voltar",
+      emptyFolder: "Nenhum projeto nesta pasta.",
+      projectOne: "projeto",
+      projectMany: "projetos",
+    },
   },
 
   profile: {
@@ -219,7 +226,10 @@ export const pt: SiteContent = {
       required: "obrigatório",
       optional: "opcional",
     },
-    links: [],
+    links: [
+      { id: "resume", label: "Currículo", value: "", url: "", helper: "Baixe meu currículo em PDF" },
+      { id: "linkedin", label: "LinkedIn", value: "", url: "", helper: "Meu perfil no LinkedIn" },
+    ],
   },
 
   footer: {
@@ -237,6 +247,8 @@ export const pt: SiteContent = {
       next: "Próxima",
       volume: "Volume",
       progress: "Progresso",
+      caption:
+        "As músicas listadas aqui fazem parte das minhas favoritas/salvas no Spotify. Clique em uma capa para ouvir por lá.",
     },
   },
 };

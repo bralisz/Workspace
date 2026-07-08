@@ -1,85 +1,82 @@
-# Reestruturação de conteúdo — PT/EN centralizado
 
-## Objetivo
-Tirar todos os textos de dentro dos componentes e reuni-los em um único módulo de conteúdo, organizado por seção, com versão em português e inglês, fallback seguro e fácil expansão.
+Plano de execução — preservando 100% dos dados atuais (nomes, descrições, projetos, categorias, imagens).
 
-## Nova estrutura de arquivos
+## 1. Seção Projetos como área de trabalho com pastas
 
-```text
-src/content/
-  index.ts          → API pública: getContent(locale), tipo SiteContent, fallback
-  pt.ts             → siteContent.pt (todas as seções em PT-BR)
-  en.ts             → siteContent.en (todas as seções em EN)
-  types.ts          → tipos SiteContent / HeroContent / AboutContent / etc.
-```
+- Página pública `/projects` passa a ter dois estados:
+  - **Estado inicial (pastas)**: grade de pastas, uma por categoria ativa, com contagem de projetos. Categoria "Sem categoria" agrupa projetos sem `category_id`, mostrada apenas se houver itens.
+  - **Estado aberto (categoria)**: ao clicar numa pasta, mostra os projetos daquela categoria em grade/lista, com breadcrumb "Projetos › Nome da pasta" e botão voltar.
+- Transição suave via `AnimatePresence` (fade + slide leve). A janela "Luna" atual é mantida como moldura, mas o conteúdo interno alterna entre os dois estados.
+- Ao clicar num projeto, mantém o mesmo `ProjectDialog` já existente.
+- URL: usa search param `?cat=<slug>` para permitir voltar/compartilhar (sem nova rota).
 
-Cada arquivo de idioma exporta um objeto único com blocos nomeados por seção:
+## 2. Fallback para projetos sem imagem
 
-```text
-hero, about, site, hobbies, work, community, beforeFollow,
-projects, profile, contact, nav, footer, globals, notices
-```
+- `FolderGlyph`: já tem fallback (ícone pasta). Mantido.
+- `ProjectCard` (nova grade dentro da pasta): quando não há `banner_url` nem `icon_url`, renderiza um card só de texto (título + descrição + tags), sem espaço vazio de imagem. Quando só falta banner, usa ícone/inicial em um bloco compacto.
+- Dialog: banner vira um bloco gradiente compacto (h reduzida) quando não há `banner_url`.
 
-Cada bloco tem campos previsíveis: `section`, `title`, `subtitle`, `description`,
-`paragraphs[]`, `badge`, `note`, `buttonText`, `buttonUrl`, `items[]`, `smallText`.
+## 3. Suporte PT/EN nos projetos
 
-## Seção de contato (reformulada)
+- **Migração** aditiva (não destrói dados): adiciona colunas `name_pt`, `name_en`, `description_pt`, `description_en` em `public.projects`. Backfill: `name_pt := name`, `description_pt := description`. Colunas antigas `name`/`description` permanecem (usadas como fallback). Nenhum dado é apagado.
+- Admin de projeto (`miguel.projects.tsx`): adiciona campos separados PT/EN para nome e descrição. Se o autor deixar EN vazio, o site usa PT como fallback.
+- Front público lê via helper `pickLocalized(project, locale)` que retorna `{ name, description }` com fallback seguro.
 
-`contact` passa a expor:
-- `title`, `subtitle`, `description`, `intro`, `helperText`
-- `form`: todos os labels, placeholders, mensagens de sucesso/erro, opções do select `subject`
-- `resume`: título, botão, aviso condicional
-- `links[]`: lista editável de contatos/redes (`{ id, label, value, url, helper, hidden? }`) — reordenável e ocultável sem tocar em componente
+## 4. Admin de categorias/pastas
 
-## Camada de consumo
+- Página `/miguel/categories` já existe (criar/editar/remover). Vou revisar/melhorar apenas se faltar algo essencial (ordem, ativo). No editor de projeto o campo "Categoria" já existe — mantido.
 
-- `src/lib/i18n.tsx` deixa de carregar um dicionário flat e passa a expor:
-  - `useContent()` → devolve o bloco tipado do idioma atual (`SiteContent`)
-  - `useT()` mantido para chaves curtas globais (nav, botões), lendo de `content.globals` / `content.nav`
-  - Fallback: se `en.section.field` estiver vazio, cai em `pt.section.field`; nunca mostra `undefined`
-- Overrides do admin (`i18n_overrides`) migram para overrides por caminho (`hero.title`, `contact.form.send`, etc.) aplicáveis a qualquer idioma; painel `/miguel/texts` reconstruído para navegar por seção → campo.
+## 5. Performance mobile
 
-## Refatoração de componentes
+- Detectar mobile (`useIsMobile`) e:
+  - Desabilitar `SmoothScroll` / efeitos pesados em mobile.
+  - Reduzir animações da capa 3D do player em mobile (menor amplitude, sem faixa de luz animada).
+  - `loading="lazy"` + `decoding="async"` em todas as `<img>` de projetos/capas.
+  - Reduzir `blur/backdrop-filter` em mobile via classe utilitária.
+  - Evitar `motion` pesados em listas grandes no mobile (usar transições CSS).
 
-Substituir strings hardcoded e chamadas `t("home.s0X…")` por leitura direta do bloco:
+## 6. Contato no mobile — Currículo + LinkedIn
 
-- `HomeContent.tsx` → `useContent().hero` + `useContent().about` etc. (map dos 7 blocos)
-- `Sidebar.tsx`, `MusicPlayerWidget.tsx`, `LanguageToggle.tsx` → `content.nav`, `content.globals.player`
-- `routes/projects.tsx`, `routes/profile.tsx`, `routes/contact.tsx` → blocos correspondentes
-- `routes/index.tsx` + demais rotas → `head()` também lê `content.<page>.meta` (title/description/og)
+- Garantir que `contact.links` aceita `resume` e `linkedin` como itens configuráveis; quando `value`/`url` estão vazios, o item some (não quebra layout). Adicionar entradas padrão em `pt.ts`/`en.ts` marcadas `hidden: true` até o autor preencher. Layout mobile revisado para stack limpo.
 
-Componentes ficam puramente visuais; nenhum texto fixo permanece.
+## 7. Texto abaixo do player
 
-## Admin
+- Atualizar `pt.ts` (e `en.ts` com tradução) para:
+  - PT: "As músicas listadas aqui fazem parte das minhas favoritas/salvas no Spotify. Clique em uma capa para ouvir por lá."
+  - EN: "The tracks listed here are among my favorites/saved on Spotify. Click a cover to listen there."
+- Renderizar em `MusicPlayerWidget` com tipografia pequena/discreta.
 
-`/miguel/texts` reescrito para:
-- listar seções na ordem do site
-- para cada campo, mostrar valor PT e valor EN lado a lado
-- salvar em `i18n_overrides` como objeto aninhado `{ pt: {...}, en: {...} }`
-- botão “restaurar padrão” por campo e por seção
+## 8. Regras gerais
 
-`/miguel/hero` continua responsável só pelo estilo tipográfico do título hero.
+- **Nenhum** `DROP`, `DELETE` ou `UPDATE` destrutivo. Migração só adiciona colunas + backfill copiando valores existentes.
+- Código antigo continua funcionando via fallback.
 
 ## Detalhes técnicos
 
-- Tipos estritos: `SiteContent` derivado de `typeof pt` para garantir que `en` implemente exatamente os mesmos campos (TS acusa faltas).
-- `paragraphs` como `string[]` para permitir adicionar/remover parágrafos sem mexer no JSX.
-- `items` como array de objetos tipados por seção (ex.: `HobbyItem`, `ContactLink`, `WorkHighlight`).
-- Fallback implementado em `getContent`: `deepMerge(pt, en)` no lado EN, garantindo que campo faltando cai em PT.
-- Overrides aplicados por caminho em `getContent`, sem quebrar tipos (aplicação shallow por seção/campo).
-- Nenhum componente lê `localStorage` no SSR; o provedor de i18n já lida com isso.
+- Migração SQL:
+  ```sql
+  ALTER TABLE public.projects
+    ADD COLUMN IF NOT EXISTS name_pt text,
+    ADD COLUMN IF NOT EXISTS name_en text,
+    ADD COLUMN IF NOT EXISTS description_pt text,
+    ADD COLUMN IF NOT EXISTS description_en text;
+  UPDATE public.projects SET name_pt = COALESCE(name_pt, name) WHERE name_pt IS NULL;
+  UPDATE public.projects SET description_pt = COALESCE(description_pt, description) WHERE description_pt IS NULL;
+  ```
+- Novo componente: `ProjectsFolders` + `CategoryContents` em `src/features/projects/`.
+- Helper: `src/features/projects/localize.ts`.
+- Types: estender `Project` em `src/features/admin/types.ts` com os novos campos opcionais.
+- Player: pequeno `<p>` com `text-xs text-white/50` abaixo da capa.
 
-## Passos de execução
+Arquivos tocados (aprox.):
+- `supabase/migrations/*.sql` (novo)
+- `src/features/admin/types.ts`
+- `src/features/projects/usePublicProjects.ts` + novo `localize.ts`
+- `src/routes/projects.tsx` (refatoração da visualização)
+- `src/routes/miguel.projects.tsx` (campos PT/EN)
+- `src/components/site/MusicPlayerWidget.tsx` (texto + reduzir anim mobile)
+- `src/components/site/SmoothScroll.tsx` (desligar em mobile)
+- `src/content/pt.ts`, `src/content/en.ts` (texto do player + labels de folders)
+- `src/routes/contact.tsx` (mobile stack, itens vazios ocultos)
 
-1. Criar `src/content/{types,pt,en,index}.ts` com todo o conteúdo atual migrado.
-2. Adaptar `src/lib/i18n.tsx` para expor `useContent()` + fallback + overrides aninhados; manter `useT()` como atalho.
-3. Refatorar componentes/rotas listados acima para consumir `useContent()`; remover strings duplicadas.
-4. Atualizar `head()` de cada rota para ler metadados do bloco correspondente.
-5. Reescrever `/miguel/texts` para o novo editor PT+EN por seção.
-6. Ajustar `PT_DEFAULTS`/consumidores restantes; remover código morto do dicionário flat.
-7. Verificar build e navegar PT↔EN nas páginas principais.
-
-## Fora do escopo
-- Nenhuma mudança visual, de layout, de animação ou de rotas públicas.
-- Nenhuma alteração em uploads, música, cursor, autenticação ou schema do banco.
-- Manter comportamento atual do toggle PT/EN e do admin login.
+Confirma para eu executar?
