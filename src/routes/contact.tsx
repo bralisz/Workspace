@@ -54,7 +54,6 @@ function ContactPage() {
   const content = useContent();
   const [state, setState] = useState<FormState>("idle");
   const [subject, setSubject] = useState<string>("commercial");
-  const resumeDrag = useDragControls();
   const formDrag = useDragControls();
   const resumeQuery = useQuery({
     queryKey: ["public", "resume"],
