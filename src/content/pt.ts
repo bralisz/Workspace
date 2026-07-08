@@ -162,6 +162,13 @@ export const pt: SiteContent = {
     },
     linkOpen: "Abrir",
     closeAria: "Fechar",
+    folders: {
+      uncategorized: "Sem categoria",
+      back: "Voltar",
+      emptyFolder: "Nenhum projeto nesta pasta.",
+      projectOne: "projeto",
+      projectMany: "projetos",
+    },
   },
 
   profile: {
