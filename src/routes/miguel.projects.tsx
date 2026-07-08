@@ -18,7 +18,9 @@ export const Route = createFileRoute("/miguel/projects")({
 });
 
 const EMPTY: Partial<Project> = {
-  name: "", description: "", banner_url: "", icon_url: "",
+  name: "", description: "",
+  name_pt: "", name_en: "", description_pt: "", description_en: "",
+  banner_url: "", icon_url: "",
   start_date: "", end_date: "", status: "current", category_id: null, external_url: "",
   company: "", role: "", technologies: [], tools: [], related_links: [], notes: "",
 };
