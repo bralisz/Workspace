@@ -156,12 +156,16 @@ export type Database = {
           company: string | null
           created_at: string
           description: string | null
+          description_en: string | null
+          description_pt: string | null
           display_order: number
           end_date: string | null
           external_url: string | null
           icon_url: string | null
           id: string
           name: string
+          name_en: string | null
+          name_pt: string | null
           notes: string | null
           related_links: Json
           role: string | null
@@ -177,12 +181,16 @@ export type Database = {
           company?: string | null
           created_at?: string
           description?: string | null
+          description_en?: string | null
+          description_pt?: string | null
           display_order?: number
           end_date?: string | null
           external_url?: string | null
           icon_url?: string | null
           id?: string
           name: string
+          name_en?: string | null
+          name_pt?: string | null
           notes?: string | null
           related_links?: Json
           role?: string | null
@@ -198,12 +206,16 @@ export type Database = {
           company?: string | null
           created_at?: string
           description?: string | null
+          description_en?: string | null
+          description_pt?: string | null
           display_order?: number
           end_date?: string | null
           external_url?: string | null
           icon_url?: string | null
           id?: string
           name?: string
+          name_en?: string | null
+          name_pt?: string | null
           notes?: string | null
           related_links?: Json
           role?: string | null
