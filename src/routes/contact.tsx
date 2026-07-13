@@ -260,7 +260,9 @@ function ContactPage() {
                       <span className="mono-caption text-[9px] text-white/50">{t("contact.resume.title")}</span>
 
                       <div className="relative rounded-sm border border-white/10 bg-gradient-to-b from-white/[0.05] to-transparent aspect-[8.5/11] w-full max-h-[360px] overflow-hidden shadow-inner">
-                        {resume?.preview_url ? (
+                        {resumeQuery.isLoading ? (
+                          <div className="absolute inset-0 bg-white/5 animate-pulse" />
+                        ) : resume?.preview_url ? (
                           <img
                             src={resume.preview_url}
                             alt={t("contact.resume.preview")}
@@ -279,6 +281,7 @@ function ContactPage() {
                         )}
                         <div className="absolute inset-0 pointer-events-none ring-1 ring-inset ring-white/10 rounded-sm" />
                       </div>
+
 
                       {resume?.file_url ? (
                         <a

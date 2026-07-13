@@ -4,14 +4,32 @@ import type { SectionImages } from "@/features/site/useSectionImages";
 
 type Slot = keyof SectionImages;
 
-function useImg(slot: Slot): string | null {
-  const { data } = useSectionImages();
-  return (data?.[slot] as string | null | undefined) ?? null;
+function useImg(slot: Slot): { url: string | null; isLoading: boolean } {
+  const { data, isLoading } = useSectionImages();
+  return { url: (data?.[slot] as string | null | undefined) ?? null, isLoading };
 }
+
 
 /* ---------- Windows 2000 style hero window ---------- */
 export function HeroImageWindow({ title = "welcome.bmp" }: { title?: string }) {
-  const url = useImg("hero");
+  const { url, isLoading } = useImg("hero");
+  if (isLoading) {
+    return (
+      <div
+        className="rounded-[3px] overflow-hidden animate-pulse"
+        style={{
+          background: "#c0c0c0",
+          border: "1px solid #000",
+          boxShadow: "inset 1px 1px 0 #fff, inset -1px -1px 0 #808080, 0 30px 80px rgba(0,0,0,0.55)",
+        }}
+      >
+        <div className="h-6" style={{ background: "linear-gradient(90deg, #0a246a 0%, #a6caf0 100%)" }} />
+        <div className="p-[3px] bg-[#c0c0c0]">
+          <div className="bg-white/10" style={{ aspectRatio: "4 / 3" }} />
+        </div>
+      </div>
+    );
+  }
   if (!url) return null;
   return (
     <motion.div
@@ -89,7 +107,18 @@ function Win2kBtn({ children }: { children: React.ReactNode }) {
 
 /* ---------- Banner (panoramic) ---------- */
 export function BannerImage({ slot }: { slot: Slot }) {
-  const url = useImg(slot);
+  const { url, isLoading } = useImg(slot);
+  if (isLoading) {
+    return (
+      <div
+        className="w-full overflow-hidden rounded-xl bg-white/5 animate-pulse"
+        style={{
+          aspectRatio: "16 / 6",
+          border: "1px solid rgba(255,255,255,0.08)",
+        }}
+      />
+    );
+  }
   if (!url) return null;
   return (
     <motion.div
@@ -119,7 +148,7 @@ export function BannerImage({ slot }: { slot: Slot }) {
 
 /* ---------- Off-screen image (section 3) ---------- */
 export function OffscreenImage() {
-  const url = useImg("section_03");
+  const { url } = useImg("section_03");
   if (!url) return null;
   return (
     <div
@@ -154,9 +183,9 @@ export function OffscreenImage() {
 
 /* ---------- Section 5 cluster ---------- */
 export function ClusterImages() {
-  const a = useImg("section_05_a");
-  const b = useImg("section_05_b");
-  const c = useImg("section_05_c");
+  const { url: a } = useImg("section_05_a");
+  const { url: b } = useImg("section_05_b");
+  const { url: c } = useImg("section_05_c");
   if (!a && !b && !c) return null;
 
   const wrapStyle = (glow = 12) => ({
