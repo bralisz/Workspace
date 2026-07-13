@@ -9,6 +9,7 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as ProjectsRouteImport } from './routes/projects'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as MiguelRouteImport } from './routes/miguel'
@@ -29,6 +30,11 @@ import { Route as ApiPublicSettingsRouteImport } from './routes/api/public/setti
 import { Route as ApiPublicContactRouteImport } from './routes/api/public/contact'
 import { Route as ApiPublicAdminRouteImport } from './routes/api/public/admin'
 
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ProjectsRoute = ProjectsRouteImport.update({
   id: '/projects',
   path: '/projects',
@@ -131,6 +137,7 @@ export interface FileRoutesByFullPath {
   '/miguel': typeof MiguelRouteWithChildren
   '/profile': typeof ProfileRoute
   '/projects': typeof ProjectsRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/miguel/categories': typeof MiguelCategoriesRoute
   '/miguel/cursor': typeof MiguelCursorRoute
   '/miguel/hero': typeof MiguelHeroRoute
@@ -151,6 +158,7 @@ export interface FileRoutesByTo {
   '/contact': typeof ContactRoute
   '/profile': typeof ProfileRoute
   '/projects': typeof ProjectsRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/miguel/categories': typeof MiguelCategoriesRoute
   '/miguel/cursor': typeof MiguelCursorRoute
   '/miguel/hero': typeof MiguelHeroRoute
@@ -173,6 +181,7 @@ export interface FileRoutesById {
   '/miguel': typeof MiguelRouteWithChildren
   '/profile': typeof ProfileRoute
   '/projects': typeof ProjectsRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/miguel/categories': typeof MiguelCategoriesRoute
   '/miguel/cursor': typeof MiguelCursorRoute
   '/miguel/hero': typeof MiguelHeroRoute
@@ -196,6 +205,7 @@ export interface FileRouteTypes {
     | '/miguel'
     | '/profile'
     | '/projects'
+    | '/sitemap.xml'
     | '/miguel/categories'
     | '/miguel/cursor'
     | '/miguel/hero'
@@ -216,6 +226,7 @@ export interface FileRouteTypes {
     | '/contact'
     | '/profile'
     | '/projects'
+    | '/sitemap.xml'
     | '/miguel/categories'
     | '/miguel/cursor'
     | '/miguel/hero'
@@ -237,6 +248,7 @@ export interface FileRouteTypes {
     | '/miguel'
     | '/profile'
     | '/projects'
+    | '/sitemap.xml'
     | '/miguel/categories'
     | '/miguel/cursor'
     | '/miguel/hero'
@@ -259,6 +271,7 @@ export interface RootRouteChildren {
   MiguelRoute: typeof MiguelRouteWithChildren
   ProfileRoute: typeof ProfileRoute
   ProjectsRoute: typeof ProjectsRoute
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   ApiPublicAdminRoute: typeof ApiPublicAdminRoute
   ApiPublicContactRoute: typeof ApiPublicContactRoute
   ApiPublicSettingsRoute: typeof ApiPublicSettingsRoute
@@ -266,6 +279,13 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/projects': {
       id: '/projects'
       path: '/projects'
@@ -439,6 +459,7 @@ const rootRouteChildren: RootRouteChildren = {
   MiguelRoute: MiguelRouteWithChildren,
   ProfileRoute: ProfileRoute,
   ProjectsRoute: ProjectsRoute,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
   ApiPublicAdminRoute: ApiPublicAdminRoute,
   ApiPublicContactRoute: ApiPublicContactRoute,
   ApiPublicSettingsRoute: ApiPublicSettingsRoute,
@@ -446,13 +467,3 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}
