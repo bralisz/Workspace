@@ -2,9 +2,11 @@ import { createFileRoute } from "@tanstack/react-router";
 import { motion, useDragControls } from "framer-motion";
 import { ExternalLink, Users } from "lucide-react";
 import { PageShell } from "@/components/site/PageShell";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useT } from "@/lib/i18n";
 import { usePublicSocials, type PublicSocial } from "@/features/socials/usePublicSocials";
 import { pt } from "@/content";
+
 
 
 export const Route = createFileRoute("/profile")({
@@ -69,9 +71,8 @@ function ProfilePage() {
           </div>
 
           <div className="p-6 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5 bg-white/[0.02] backdrop-blur-md">
-            {isLoading && (
-              <div className="col-span-full text-white/50 text-sm font-mono">{t("profile.loading")}</div>
-            )}
+            {isLoading &&
+              Array.from({ length: 3 }).map((_, i) => <SocialWindowSkeleton key={`sk-${i}`} />)}
             {!isLoading && items.length === 0 && (
               <div className="col-span-full text-white/50 text-sm font-mono">
                 {t("profile.empty.prefix")} <span className="text-white/70">{t("profile.empty.path")}</span>.
@@ -208,5 +209,27 @@ function SocialWindow({ social, index, visitLabel }: { social: PublicSocial; ind
         </a>
       </div>
     </motion.div>
+  );
+}
+
+function SocialWindowSkeleton() {
+  return (
+    <div className="relative rounded-md overflow-hidden glass-panel">
+      <div className="h-6 bg-white/5 border-b border-white/10" />
+      <Skeleton className="h-24 rounded-none bg-white/5" />
+      <div className="px-4 flex gap-3 -mt-8 relative">
+        <Skeleton className="w-14 h-14 rounded-md border-2 border-neutral-950 shrink-0" />
+        <div className="pt-8 min-w-0 flex-1">
+          <Skeleton className="h-3 w-24" />
+        </div>
+      </div>
+      <div className="px-4 pt-3 space-y-2">
+        <Skeleton className="h-2.5 w-full" />
+        <Skeleton className="h-2.5 w-3/4" />
+      </div>
+      <div className="p-4">
+        <Skeleton className="h-7 w-full" />
+      </div>
+    </div>
   );
 }
