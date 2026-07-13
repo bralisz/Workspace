@@ -344,7 +344,7 @@ function CoverArt3D({
             className="absolute inset-0 w-full h-full object-cover"
           />
         ) : (
-          <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-white/10 to-white/5 text-white/40">
+          <div className="absolute inset-0 bg-white/10 animate-pulse flex items-center justify-center text-white/40">
             <Music2 size={22} />
           </div>
         )}
