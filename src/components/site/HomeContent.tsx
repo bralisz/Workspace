@@ -2,6 +2,7 @@ import { motion } from "framer-motion";
 import { useQuery } from "@tanstack/react-query";
 import { useT, useContent } from "@/lib/i18n";
 import { RevealTitle } from "@/components/site/RevealTitle";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export interface HeroTitleStyle {
   text?: string;
