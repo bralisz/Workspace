@@ -2,12 +2,6 @@ import { motion } from "framer-motion";
 import { useQuery } from "@tanstack/react-query";
 import { useT, useContent } from "@/lib/i18n";
 import { RevealTitle } from "@/components/site/RevealTitle";
-import {
-  HeroImageWindow,
-  BannerImage,
-  OffscreenImage,
-  ClusterImages,
-} from "@/components/site/SectionImages";
 
 export interface HeroTitleStyle {
   text?: string;
