@@ -84,7 +84,7 @@ function ProjectsPage() {
         {/* Desktop area — folders live here on the background */}
         <div className="relative">
           {!isLoading && folders.length === 0 && (
-            <div className="text-white/50 text-sm font-mono">
+            <div className="text-white/70 text-sm font-mono">
               {locale === "en" ? "No folders yet." : "Nenhuma pasta ainda."}
             </div>
           )}
@@ -221,7 +221,7 @@ function FolderWindow({
               {t("projects.address.value")} \ {folderName}
             </span>
           </div>
-          <span className="text-white/40 shrink-0">
+          <span className="text-white/65 shrink-0">
             {totalCount} {totalCount === 1 ? labels.projectOne : labels.projectMany}
           </span>
         </div>
@@ -229,7 +229,7 @@ function FolderWindow({
         {/* File area */}
         <div className="flex-1 overflow-y-auto p-4 sm:p-6 bg-white/[0.02] backdrop-blur-md">
           {totalCount === 0 ? (
-            <div className="text-white/50 text-sm font-mono py-6">{labels.emptyFolder}</div>
+            <div className="text-white/70 text-sm font-mono py-6">{labels.emptyFolder}</div>
           ) : (
             <div className="grid gap-4 sm:gap-5 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
               {projects.map((p) => (
@@ -271,7 +271,7 @@ function FolderTile({
       >
         {name}
       </div>
-      <div className="text-[10px] font-mono text-white/45">
+      <div className="text-[10px] font-mono text-white/65">
         {count} {countLabel}
       </div>
     </motion.button>
@@ -349,7 +349,7 @@ function ProjectCard({
             </div>
           )}
           <div className="min-w-0 flex-1">
-            <div className="text-[10px] uppercase tracking-wider text-white/40 font-mono">
+            <div className="text-[10px] uppercase tracking-wider text-white/65 font-mono">
               {project.status === "current"
                 ? (locale === "en" ? "In progress" : "Em andamento")
                 : (locale === "en" ? "Finished" : "Finalizado")}
@@ -542,7 +542,7 @@ function ProjectDialog({ project, onClose }: { project: Project | null; onClose:
                   >
                     <Calendar size={12} className="text-white/60" />
                     <span className="text-white/80">{start ?? "—"}</span>
-                    <ArrowRight size={10} className="text-white/40" />
+                    <ArrowRight size={10} className="text-white/65" />
                     <span className={project.status === "current" ? "text-emerald-300" : "text-white/80"}>
                       {end ?? "—"}
                     </span>
@@ -569,7 +569,7 @@ function ProjectDialog({ project, onClose }: { project: Project | null; onClose:
                       className="w-full h-full object-cover"
                     />
                   ) : (
-                    <div className="w-full h-full flex items-center justify-center text-2xl font-mono text-white/50">
+                    <div className="w-full h-full flex items-center justify-center text-2xl font-mono text-white/70">
                       {localized.name.slice(0, 1).toUpperCase()}
                     </div>
                   )}
@@ -645,7 +645,7 @@ function ProjectDialog({ project, onClose }: { project: Project | null; onClose:
 function Section({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <section>
-      <div className="text-[10px] uppercase tracking-[0.18em] text-white/50 font-mono mb-3">{label}</div>
+      <div className="text-[10px] uppercase tracking-[0.18em] text-white/70 font-mono mb-3">{label}</div>
       {children}
     </section>
   );

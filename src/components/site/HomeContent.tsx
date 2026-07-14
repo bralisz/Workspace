@@ -53,7 +53,7 @@ export function AboutBlocks() {
                   <p key={j}>{p}</p>
                 ))}
                 {b.note && (
-                  <p className="text-white/50 text-sm italic">{b.note}</p>
+                  <p className="text-white/70 text-sm italic">{b.note}</p>
                 )}
                 {heartIndexes.has(i) && (
                   <div className="pt-2 text-[color:var(--luna)] text-lg" aria-hidden>❤</div>
@@ -133,7 +133,7 @@ export function HomeHero() {
 
       <div className="mono-caption flex items-end justify-between">
         <div>
-          <div className="text-white/40">{t("hero.location")}</div>
+          <div className="text-white/65">{t("hero.location")}</div>
           <div className="text-white/75 mt-1">{t("hero.locationValue")}</div>
         </div>
       </div>

@@ -228,7 +228,7 @@ export function MusicPlayerWidget() {
             </div>
 
             {/* time */}
-            <div className="flex justify-between font-mono text-[9px] text-white/45 tabular-nums leading-none">
+            <div className="flex justify-between font-mono text-[9px] text-white/65 tabular-nums leading-none">
               <span>{fmt(dragPct != null ? dragPct * duration : current)}</span>
               <span>{fmt(duration)}</span>
             </div>
@@ -239,7 +239,7 @@ export function MusicPlayerWidget() {
       {/* Row 2: caption spans the width of cover + player */}
       {caption && (
         <p
-          className="pointer-events-auto text-[9.5px] leading-snug text-white/45 text-right"
+          className="pointer-events-auto text-[9.5px] leading-snug text-white/65 text-right"
           style={{ width: 72 + 8 + 168 }}
         >
           {caption}
@@ -344,7 +344,7 @@ function CoverArt3D({
             className="absolute inset-0 w-full h-full object-cover"
           />
         ) : (
-          <div className="absolute inset-0 bg-white/10 animate-pulse flex items-center justify-center text-white/40">
+          <div className="absolute inset-0 bg-white/10 animate-pulse flex items-center justify-center text-white/65">
             <Music2 size={22} />
           </div>
         )}

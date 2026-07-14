@@ -147,7 +147,7 @@ function ContactPage() {
             </div>
 
             <div className="bg-white/[0.03] backdrop-blur-md border-b border-white/5 px-3 py-1.5 mono-caption text-[9px]">
-              <span className="text-white/50">{t("contact.form.to")} </span>
+              <span className="text-white/70">{t("contact.form.to")} </span>
               <span className="text-white/80">bralisofc@gmail.com</span>
             </div>
 
@@ -249,7 +249,7 @@ function ContactPage() {
                           className="inline-flex items-center gap-1.5 hover:text-white transition-colors min-w-0"
                           title={l.helper}
                         >
-                          <span className="text-white/45 shrink-0">{l.label}</span>
+                          <span className="text-white/65 shrink-0">{l.label}</span>
                           <span className="truncate">{l.value || l.url || "—"}</span>
                           {l.url && <ExternalLink size={11} className="opacity-50 shrink-0" />}
                         </a>
@@ -259,7 +259,7 @@ function ContactPage() {
 
                   {showResume && (
                     <div className="flex flex-col gap-3 pt-2 border-t border-white/5">
-                      <span className="mono-caption text-[9px] text-white/50">{t("contact.resume.title")}</span>
+                      <span className="mono-caption text-[9px] text-white/70">{t("contact.resume.title")}</span>
 
                       <div className="relative rounded-sm border border-white/10 bg-gradient-to-b from-white/[0.05] to-transparent aspect-[8.5/11] w-full max-h-[360px] overflow-hidden shadow-inner">
                         {resumeQuery.isLoading ? (
@@ -274,7 +274,7 @@ function ContactPage() {
                           <>
                             <div className="absolute inset-0 opacity-[0.06] bg-[repeating-linear-gradient(0deg,transparent_0_28px,rgba(255,255,255,0.5)_28px_29px)]" />
                             <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-8">
-                              <span className="mono-caption text-[10px] text-white/40">
+                              <span className="mono-caption text-[10px] text-white/65">
                                 {t("contact.resume.preview")}
                               </span>
                               <span className="mt-2 text-white/25 text-xs">preview.placeholder</span>
@@ -297,7 +297,7 @@ function ContactPage() {
                           <span>{t("contact.resume.download")}</span>
                         </a>
                       ) : (
-                        <span className="mono-caption text-[10px] text-white/40 self-start">—</span>
+                        <span className="mono-caption text-[10px] text-white/65 self-start">—</span>
                       )}
                     </div>
                   )}
@@ -327,7 +327,7 @@ function Field({
       <span className="mono-caption text-[9px] flex items-center gap-1.5">
         {label}
         {required && <span className="text-[color:var(--luna)]/80 normal-case tracking-normal">· {required}</span>}
-        {optional && <span className="text-white/30 normal-case tracking-normal">· {optional}</span>}
+        {optional && <span className="text-white/60 normal-case tracking-normal">· {optional}</span>}
       </span>
       {children}
     </label>
