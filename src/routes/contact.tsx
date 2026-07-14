@@ -29,7 +29,9 @@ export const Route = createFileRoute("/contact")({
         { name: "description", content: m.description },
         { property: "og:title", content: m.ogTitle ?? m.title },
         { property: "og:description", content: m.ogDescription ?? m.description },
+        { property: "og:url", content: "https://bralis.site/contact" },
       ],
+      links: [{ rel: "canonical", href: "https://bralis.site/contact" }],
     };
   },
   component: ContactPage,
