@@ -2,6 +2,7 @@ import { motion } from "framer-motion";
 import { useQuery } from "@tanstack/react-query";
 import { useT, useContent } from "@/lib/i18n";
 import { RevealTitle } from "@/components/site/RevealTitle";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export interface HeroTitleStyle {
   text?: string;
@@ -69,7 +70,7 @@ export function AboutBlocks() {
 
 export function HomeHero() {
   const t = useT();
-  const { data: hero } = useQuery({
+  const { data: hero, isLoading } = useQuery({
     queryKey: ["public", "hero_title_style"] as const,
     queryFn: fetchHeroTitle,
     staleTime: 60_000,
@@ -92,24 +93,41 @@ export function HomeHero() {
           transition={{ duration: 1.4, ease: [0.16, 1, 0.3, 1] }}
           className="relative min-w-0"
         >
-          <RevealTitle
-            as="h1"
-            className="chroma text-white/95 select-none"
-            style={{
-              fontSize: `clamp(2.5rem, ${size}vw, 12rem)`,
-              letterSpacing: `${letter}em`,
-              lineHeight: 0.9,
-              fontWeight: weight,
-              fontFamily: family,
-            }}
-          >
-            {title}
-          </RevealTitle>
+          {isLoading ? (
+            <div className="space-y-6">
+              <Skeleton className="h-[clamp(2.5rem,11vw,12rem)] w-[80%] rounded-lg" />
+              <Skeleton className="h-[clamp(2.5rem,11vw,12rem)] w-[55%] rounded-lg" />
+            </div>
+          ) : (
+            <RevealTitle
+              as="h1"
+              className="chroma text-white/95 select-none"
+              style={{
+                fontSize: `clamp(2.5rem, ${size}vw, 12rem)`,
+                letterSpacing: `${letter}em`,
+                lineHeight: 0.9,
+                fontWeight: weight,
+                fontFamily: family,
+              }}
+            >
+              {title}
+            </RevealTitle>
+          )}
           <div className="mt-8 max-w-md text-white/60 text-sm leading-relaxed">
-            <p>{t("hero.tagline")}</p>
-            <p className="mt-1 mono-caption text-[10px]">{t("hero.subline")}</p>
+            {isLoading ? (
+              <>
+                <Skeleton className="h-4 w-64" />
+                <Skeleton className="mt-2 h-3 w-40" />
+              </>
+            ) : (
+              <>
+                <p>{t("hero.tagline")}</p>
+                <p className="mt-1 mono-caption text-[10px]">{t("hero.subline")}</p>
+              </>
+            )}
           </div>
         </motion.div>
+
 
       </div>
 
