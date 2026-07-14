@@ -85,7 +85,7 @@ export function HomeHero() {
         <span className="hidden md:inline">{t("hero.scroll")}</span>
       </div>
 
-      <div className="relative grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_minmax(280px,420px)] gap-8 md:gap-16 items-center">
+      <div className="relative">
         <motion.div
           initial={{ opacity: 0, y: 30, filter: "blur(12px)" }}
           animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
