@@ -2,12 +2,6 @@ import { motion } from "framer-motion";
 import { useQuery } from "@tanstack/react-query";
 import { useT, useContent } from "@/lib/i18n";
 import { RevealTitle } from "@/components/site/RevealTitle";
-import {
-  HeroImageWindow,
-  BannerImage,
-  OffscreenImage,
-  ClusterImages,
-} from "@/components/site/SectionImages";
 
 export interface HeroTitleStyle {
   text?: string;
@@ -40,15 +34,11 @@ export function AboutBlocks() {
   return (
     <div className="px-6 md:px-16 pb-40">
       {home.blocks.map((b, i) => {
-        const extra = extras[i];
         return (
           <section
             key={`${b.title}-${i}`}
             className={`relative max-w-4xl py-24 md:py-32 ${i % 2 ? "md:ml-auto md:mr-0 md:pl-16" : ""}`}
           >
-            {extra === "offscreen_03" && <OffscreenImage />}
-            {extra === "cluster_05" && <ClusterImages />}
-
             <div className="relative">
               <div className="mono-caption mb-6">{b.section}</div>
               <RevealTitle
@@ -68,13 +58,6 @@ export function AboutBlocks() {
                   <div className="pt-2 text-[color:var(--luna)] text-lg" aria-hidden>❤</div>
                 )}
               </div>
-
-              {extra === "banner_02" && (
-                <div className="mt-10"><BannerImage slot="section_02" /></div>
-              )}
-              {extra === "banner_04" && (
-                <div className="mt-10"><BannerImage slot="section_04" /></div>
-              )}
             </div>
           </section>
         );
@@ -102,7 +85,7 @@ export function HomeHero() {
         <span className="hidden md:inline">{t("hero.scroll")}</span>
       </div>
 
-      <div className="relative grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_minmax(280px,420px)] gap-8 md:gap-16 items-center">
+      <div className="relative">
         <motion.div
           initial={{ opacity: 0, y: 30, filter: "blur(12px)" }}
           animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
@@ -128,9 +111,6 @@ export function HomeHero() {
           </div>
         </motion.div>
 
-        <div className="hidden md:block">
-          <HeroImageWindow />
-        </div>
       </div>
 
       <div className="mono-caption flex items-end justify-between">
