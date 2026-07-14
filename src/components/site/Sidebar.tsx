@@ -64,7 +64,7 @@ export function Sidebar() {
 
             <div className="px-3 py-3 flex flex-col text-sm">
               <div className="pb-2.5 border-b border-white/5">
-                <p className="mono-caption normal-case tracking-normal text-[9px] text-white/40 leading-snug">
+                <p className="mono-caption normal-case tracking-normal text-[9px] text-white/65 leading-snug">
                   {t("sidebar.tagline")}
                 </p>
               </div>

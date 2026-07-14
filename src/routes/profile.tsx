@@ -38,7 +38,7 @@ function ProfilePage() {
             {isLoading &&
               Array.from({ length: 3 }).map((_, i) => <SocialWindowSkeleton key={`sk-${i}`} />)}
             {!isLoading && items.length === 0 && (
-              <div className="col-span-full text-white/50 text-sm font-mono">
+              <div className="col-span-full text-white/70 text-sm font-mono">
                 {t("profile.empty.prefix")} <span className="text-white/70">{t("profile.empty.path")}</span>.
               </div>
             )}
