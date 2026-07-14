@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { motion, useDragControls } from "framer-motion";
+import { motion } from "framer-motion";
 import { ExternalLink, Users } from "lucide-react";
 import { PageShell } from "@/components/site/PageShell";
 import { Skeleton } from "@/components/ui/skeleton";
