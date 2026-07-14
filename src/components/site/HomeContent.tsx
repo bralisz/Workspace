@@ -111,9 +111,6 @@ export function HomeHero() {
           </div>
         </motion.div>
 
-        <div className="hidden md:block">
-          <HeroImageWindow />
-        </div>
       </div>
 
       <div className="mono-caption flex items-end justify-between">
