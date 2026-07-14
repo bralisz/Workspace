@@ -34,15 +34,11 @@ export function AboutBlocks() {
   return (
     <div className="px-6 md:px-16 pb-40">
       {home.blocks.map((b, i) => {
-        const extra = extras[i];
         return (
           <section
             key={`${b.title}-${i}`}
             className={`relative max-w-4xl py-24 md:py-32 ${i % 2 ? "md:ml-auto md:mr-0 md:pl-16" : ""}`}
           >
-            {extra === "offscreen_03" && <OffscreenImage />}
-            {extra === "cluster_05" && <ClusterImages />}
-
             <div className="relative">
               <div className="mono-caption mb-6">{b.section}</div>
               <RevealTitle
@@ -62,13 +58,6 @@ export function AboutBlocks() {
                   <div className="pt-2 text-[color:var(--luna)] text-lg" aria-hidden>❤</div>
                 )}
               </div>
-
-              {extra === "banner_02" && (
-                <div className="mt-10"><BannerImage slot="section_02" /></div>
-              )}
-              {extra === "banner_04" && (
-                <div className="mt-10"><BannerImage slot="section_04" /></div>
-              )}
             </div>
           </section>
         );
