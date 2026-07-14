@@ -29,48 +29,12 @@ function ProfilePage() {
   const t = useT();
   const { data, isLoading } = usePublicSocials();
   const items = data ?? [];
-  const dragControls = useDragControls();
 
   return (
     <PageShell>
       <div className="px-6 md:px-16 py-24 min-h-screen">
-        <motion.div
-          initial={{ scale: 0.96, opacity: 0, y: 20 }}
-          animate={{ scale: 1, opacity: 1, y: 0 }}
-          transition={{ type: "spring", damping: 24, stiffness: 220 }}
-          drag
-          dragListener={false}
-          dragControls={dragControls}
-          dragMomentum={false}
-          dragElastic={0}
-          whileDrag={{ scale: 1.005, cursor: "grabbing" }}
-          className="glass-panel rounded-md overflow-hidden max-w-6xl"
-        >
-          <div
-            onPointerDown={(e) => dragControls.start(e)}
-            className="luna-titlebar h-8 flex items-center justify-between px-3 cursor-grab active:cursor-grabbing select-none touch-none"
-          >
-            <div className="flex items-center gap-2 text-xs font-medium">
-              <div className="w-4 h-4 rounded-sm bg-white/20 border border-white/40" />
-              <span>{t("profile.window.title")}</span>
-            </div>
-            <div className="flex gap-1">
-              <button className="win-btn" onPointerDown={(e) => e.stopPropagation()}>_</button>
-              <button className="win-btn" onPointerDown={(e) => e.stopPropagation()}>□</button>
-              <button className="win-btn win-btn-close" onPointerDown={(e) => e.stopPropagation()}>×</button>
-            </div>
-          </div>
-
-          <div className="bg-white/[0.03] backdrop-blur-md border-b border-white/5 px-4 py-2 flex items-center gap-4 mono-caption text-[10px]">
-            <span className="text-white/70">{t("profile.menu.file")}</span>
-            <span className="text-white/70">{t("profile.menu.view")}</span>
-            <span className="text-white/70">{t("profile.menu.order")}</span>
-            <span className="ml-auto text-white/40">
-              {items.length} {items.length === 1 ? t("profile.item.one") : t("profile.item.many")}
-            </span>
-          </div>
-
-          <div className="p-6 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5 bg-white/[0.02] backdrop-blur-md">
+        <div className="max-w-6xl">
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
             {isLoading &&
               Array.from({ length: 3 }).map((_, i) => <SocialWindowSkeleton key={`sk-${i}`} />)}
             {!isLoading && items.length === 0 && (
@@ -82,12 +46,7 @@ function ProfilePage() {
               <SocialWindow key={p.id} social={p} index={i} visitLabel={t("profile.visit")} />
             ))}
           </div>
-
-          <div className="bg-white/[0.02] backdrop-blur-md border-t border-white/5 px-3 py-1.5 mono-caption text-[9px] text-white/40 flex justify-between">
-            <span>{t("profile.ready")}</span>
-            <span>{t("profile.connected")}</span>
-          </div>
-        </motion.div>
+        </div>
       </div>
     </PageShell>
   );
