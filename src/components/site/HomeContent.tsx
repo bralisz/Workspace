@@ -70,7 +70,7 @@ export function AboutBlocks() {
 
 export function HomeHero() {
   const t = useT();
-  const { data: hero } = useQuery({
+  const { data: hero, isLoading } = useQuery({
     queryKey: ["public", "hero_title_style"] as const,
     queryFn: fetchHeroTitle,
     staleTime: 60_000,
