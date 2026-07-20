@@ -479,7 +479,7 @@ function ProjectDialog({ project, onClose }: { project: Project | null; onClose:
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.94, y: 12 }}
             transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
-            className="relative w-full max-w-3xl max-h-[88vh] overflow-hidden rounded-2xl flex flex-col"
+            className="relative w-full max-w-[min(560px,92vw)] md:max-w-xl lg:max-w-2xl max-h-[82vh] overflow-hidden rounded-xl flex flex-col"
             style={{
               background: "linear-gradient(180deg, rgba(28,30,42,0.72) 0%, rgba(14,15,22,0.72) 100%)",
               border: "1px solid rgba(255,255,255,0.14)",
