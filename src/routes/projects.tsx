@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useDragControls } from "framer-motion";
 import { Calendar, ArrowRight, ExternalLink, ChevronLeft } from "lucide-react";
 import { PageShell } from "@/components/site/PageShell";
@@ -153,7 +154,8 @@ function FolderWindow({
     return () => document.removeEventListener("keydown", onKey);
   }, [onClose]);
 
-  return (
+  if (typeof document === "undefined") return null;
+  return createPortal(
     <motion.div
       className="fixed inset-0 z-[90] flex items-start justify-center pt-16 md:pt-24 px-4 pointer-events-none"
       initial={{ opacity: 0 }}
@@ -239,7 +241,8 @@ function FolderWindow({
           )}
         </div>
       </motion.div>
-    </motion.div>
+    </motion.div>,
+    document.body,
   );
 }
 
@@ -455,7 +458,8 @@ function ProjectDialog({ project, onClose }: { project: Project | null; onClose:
   const showPeriod = !!(start || end);
   const hasBanner = !!project?.banner_url;
 
-  return (
+  if (typeof document === "undefined") return null;
+  return createPortal(
     <AnimatePresence>
       {project && (
         <motion.div
@@ -638,7 +642,8 @@ function ProjectDialog({ project, onClose }: { project: Project | null; onClose:
           </motion.div>
         </motion.div>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body,
   );
 }
 
