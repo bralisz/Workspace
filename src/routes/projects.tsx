@@ -581,10 +581,10 @@ function ProjectDialog({ project, onClose }: { project: Project | null; onClose:
                 initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.28, duration: 0.4 }}
-                className="pt-14 md:pt-16 px-6 md:px-10 pb-10 space-y-8"
+                className="pt-10 md:pt-11 px-5 md:px-7 pb-6 space-y-5"
               >
                 <div>
-                  <h2 className="text-3xl md:text-4xl font-medium tracking-tight text-white">{localized.name}</h2>
+                  <h2 className="text-xl md:text-2xl font-medium tracking-tight text-white">{localized.name}</h2>
                   {(project.company || project.role) && (
                     <div className="mt-2 text-sm text-white/70">
                       {project.role}
