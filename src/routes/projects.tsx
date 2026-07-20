@@ -479,7 +479,7 @@ function ProjectDialog({ project, onClose }: { project: Project | null; onClose:
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.94, y: 12 }}
             transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
-            className="relative w-full max-w-3xl max-h-[88vh] overflow-hidden rounded-2xl flex flex-col"
+            className="relative w-full max-w-[min(560px,92vw)] md:max-w-xl lg:max-w-2xl max-h-[82vh] overflow-hidden rounded-xl flex flex-col"
             style={{
               background: "linear-gradient(180deg, rgba(28,30,42,0.72) 0%, rgba(14,15,22,0.72) 100%)",
               border: "1px solid rgba(255,255,255,0.14)",
@@ -507,7 +507,7 @@ function ProjectDialog({ project, onClose }: { project: Project | null; onClose:
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   transition={{ duration: 0.6, delay: 0.05 }}
-                  className={`relative ${hasBanner ? "h-44 md:h-60" : "h-24 md:h-28"} overflow-hidden`}
+                  className={`relative ${hasBanner ? "h-32 md:h-40" : "h-16 md:h-20"} overflow-hidden`}
                   style={{
                     background: "linear-gradient(135deg, rgba(110,168,255,0.2), rgba(255,255,255,0.02))",
                   }}
@@ -553,7 +553,7 @@ function ProjectDialog({ project, onClose }: { project: Project | null; onClose:
                   initial={{ opacity: 0, y: 12, scale: 0.9 }}
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   transition={{ delay: 0.2, duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-                  className="absolute left-6 md:left-10 -bottom-8 w-20 h-20 md:w-24 md:h-24 rounded-2xl overflow-hidden border"
+                  className="absolute left-5 md:left-7 -bottom-6 w-14 h-14 md:w-16 md:h-16 rounded-xl overflow-hidden border"
                   style={{
                     borderColor: "rgba(255,255,255,0.2)",
                     background: "linear-gradient(180deg, rgba(30,32,40,0.95), rgba(15,16,20,0.95))",
@@ -581,10 +581,10 @@ function ProjectDialog({ project, onClose }: { project: Project | null; onClose:
                 initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.28, duration: 0.4 }}
-                className="pt-14 md:pt-16 px-6 md:px-10 pb-10 space-y-8"
+                className="pt-10 md:pt-11 px-5 md:px-7 pb-6 space-y-5"
               >
                 <div>
-                  <h2 className="text-3xl md:text-4xl font-medium tracking-tight text-white">{localized.name}</h2>
+                  <h2 className="text-xl md:text-2xl font-medium tracking-tight text-white">{localized.name}</h2>
                   {(project.company || project.role) && (
                     <div className="mt-2 text-sm text-white/70">
                       {project.role}
@@ -596,7 +596,7 @@ function ProjectDialog({ project, onClose }: { project: Project | null; onClose:
 
                 {localized.description && (
                   <Section label={t("projects.section.description")}>
-                    <p className="text-white/80 leading-relaxed whitespace-pre-line">{localized.description}</p>
+                    <p className="text-sm text-white/80 leading-relaxed whitespace-pre-line">{localized.description}</p>
                   </Section>
                 )}
 
