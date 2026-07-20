@@ -640,7 +640,8 @@ function ProjectDialog({ project, onClose }: { project: Project | null; onClose:
           </motion.div>
         </motion.div>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body,
   );
 }
 
