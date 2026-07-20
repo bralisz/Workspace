@@ -507,7 +507,7 @@ function ProjectDialog({ project, onClose }: { project: Project | null; onClose:
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   transition={{ duration: 0.6, delay: 0.05 }}
-                  className={`relative ${hasBanner ? "h-44 md:h-60" : "h-24 md:h-28"} overflow-hidden`}
+                  className={`relative ${hasBanner ? "h-32 md:h-40" : "h-16 md:h-20"} overflow-hidden`}
                   style={{
                     background: "linear-gradient(135deg, rgba(110,168,255,0.2), rgba(255,255,255,0.02))",
                   }}
