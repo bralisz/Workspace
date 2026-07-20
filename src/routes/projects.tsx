@@ -241,7 +241,8 @@ function FolderWindow({
           )}
         </div>
       </motion.div>
-    </motion.div>
+    </motion.div>,
+    document.body,
   );
 }
 
