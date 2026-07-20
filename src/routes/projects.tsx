@@ -596,7 +596,7 @@ function ProjectDialog({ project, onClose }: { project: Project | null; onClose:
 
                 {localized.description && (
                   <Section label={t("projects.section.description")}>
-                    <p className="text-white/80 leading-relaxed whitespace-pre-line">{localized.description}</p>
+                    <p className="text-sm text-white/80 leading-relaxed whitespace-pre-line">{localized.description}</p>
                   </Section>
                 )}
 
