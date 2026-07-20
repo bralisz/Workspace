@@ -553,7 +553,7 @@ function ProjectDialog({ project, onClose }: { project: Project | null; onClose:
                   initial={{ opacity: 0, y: 12, scale: 0.9 }}
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   transition={{ delay: 0.2, duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-                  className="absolute left-6 md:left-10 -bottom-8 w-20 h-20 md:w-24 md:h-24 rounded-2xl overflow-hidden border"
+                  className="absolute left-5 md:left-7 -bottom-6 w-14 h-14 md:w-16 md:h-16 rounded-xl overflow-hidden border"
                   style={{
                     borderColor: "rgba(255,255,255,0.2)",
                     background: "linear-gradient(180deg, rgba(30,32,40,0.95), rgba(15,16,20,0.95))",
