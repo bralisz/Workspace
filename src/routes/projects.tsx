@@ -154,7 +154,8 @@ function FolderWindow({
     return () => document.removeEventListener("keydown", onKey);
   }, [onClose]);
 
-  return (
+  if (typeof document === "undefined") return null;
+  return createPortal(
     <motion.div
       className="fixed inset-0 z-[90] flex items-start justify-center pt-16 md:pt-24 px-4 pointer-events-none"
       initial={{ opacity: 0 }}
