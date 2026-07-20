@@ -456,7 +456,8 @@ function ProjectDialog({ project, onClose }: { project: Project | null; onClose:
   const showPeriod = !!(start || end);
   const hasBanner = !!project?.banner_url;
 
-  return (
+  if (typeof document === "undefined") return null;
+  return createPortal(
     <AnimatePresence>
       {project && (
         <motion.div
