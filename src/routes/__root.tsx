@@ -90,6 +90,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { title: "Miguel Rodrigues | @Bralis" },
       { name: "description", content: "Um espaço onde organizo meus projetos, interesses e o que venho criando na internet." },
       { name: "author", content: "Miguel" },
+      { name: "google-site-verification", content: "9u5jJLzgz_Nrw95U7vl1P60l_p8KCw0eHEZKH_N5uOU" },
       { property: "og:title", content: "Miguel Rodrigues | @Bralis" },
       { property: "og:description", content: "Um espaço onde organizo meus projetos, interesses e o que venho criando na internet." },
       { property: "og:type", content: "website" },
