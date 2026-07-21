@@ -82,6 +82,9 @@ function ProjectsPage() {
   return (
     <PageShell>
       <div className="relative px-4 md:px-10 py-16 md:py-24 min-h-[80vh]">
+        <h1 className="text-2xl md:text-3xl font-medium tracking-tight text-white mb-8">
+          {t("projects.title")}
+        </h1>
         {/* Desktop area — folders live here on the background */}
         <div className="relative">
           {!isLoading && folders.length === 0 && (
