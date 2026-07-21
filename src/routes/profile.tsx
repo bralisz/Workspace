@@ -34,6 +34,9 @@ function ProfilePage() {
     <PageShell>
       <div className="px-6 md:px-16 py-24 min-h-screen">
         <div className="max-w-6xl">
+          <h1 className="text-2xl md:text-3xl font-medium tracking-tight text-white mb-8">
+            {t("profile.title")}
+          </h1>
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
             {isLoading &&
               Array.from({ length: 3 }).map((_, i) => <SocialWindowSkeleton key={`sk-${i}`} />)}

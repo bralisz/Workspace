@@ -120,6 +120,9 @@ function ContactPage() {
   return (
     <PageShell>
       <div className="px-6 md:px-16 py-24 min-h-screen">
+        <h1 className="text-2xl md:text-3xl font-medium tracking-tight text-white mb-8 max-w-3xl mx-auto">
+          {t("contact.title")}
+        </h1>
         <div className="max-w-3xl mx-auto flex flex-col gap-6">
           {/* Email form */}
           <motion.div
