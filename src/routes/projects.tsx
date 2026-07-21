@@ -194,7 +194,7 @@ function FolderWindow({
         >
           <div className="flex items-center gap-2 text-xs font-medium min-w-0">
             <FolderGlyph size={14} />
-            <span className="truncate">{folderName}</span>
+            <h2 className="truncate m-0 text-xs font-medium">{folderName}</h2>
           </div>
           <button
             type="button"
