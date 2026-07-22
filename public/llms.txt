@@ -1,0 +1,10 @@
+# Miguel Rodrigues | @Bralis
+
+> Personal archive and portfolio of Miguel Rodrigues — projects, interests, and things being built on the internet.
+
+## Pages
+
+- [Home](/): Introduction, about, and current focus.
+- [Projects](/projects): Portfolio of projects organized in folders by category.
+- [Profile](/profile): Social profiles and where to find Miguel online.
+- [Contact](/contact): Get in touch — commercial, collaboration, hiring, or general messages.
