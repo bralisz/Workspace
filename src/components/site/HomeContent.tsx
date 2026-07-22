@@ -38,7 +38,7 @@ export function AboutBlocks() {
         return (
           <section
             key={`${b.title}-${i}`}
-            className={`relative max-w-4xl py-24 md:py-32 ${i % 2 ? "md:ml-auto md:mr-0 md:pl-16" : ""}`}
+            className={`perf-cv relative max-w-4xl py-24 md:py-32 ${i % 2 ? "md:ml-auto md:mr-0 md:pl-16" : ""}`}
           >
             <div className="relative">
               <div className="mono-caption mb-6">{b.section}</div>
