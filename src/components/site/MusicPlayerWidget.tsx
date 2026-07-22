@@ -25,6 +25,22 @@ function fmt(s: number) {
 }
 
 export function MusicPlayerWidget() {
+  // Player is desktop-only (`hidden lg:flex`) — skip mounting entirely on
+  // small viewports so weak phones don't pay for audio + RAF + queries.
+  const [enabled, setEnabled] = useState(false);
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const mq = window.matchMedia("(min-width: 1024px)");
+    const sync = () => setEnabled(mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
+  if (!enabled) return null;
+  return <MusicPlayerInner />;
+}
+
+function MusicPlayerInner() {
   const t = useT();
   const content = useContent();
   const caption = content.globals.player.caption;
@@ -265,6 +281,15 @@ function CoverArt3D({
     const inner = innerRef.current;
     if (!wrap || !inner) return;
 
+    // Skip the mousemove + RAF loop entirely on touch devices and when the
+    // user prefers reduced motion. Big CPU/GPU savings on weak hardware.
+    if (typeof window !== "undefined") {
+      const reduced =
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+        window.matchMedia("(pointer: coarse)").matches;
+      if (reduced) return;
+    }
+
     let raf = 0;
     let mx = 0, my = 0;      // target -1..1
     let cx = 0, cy = 0;      // current -1..1
@@ -310,8 +335,18 @@ function CoverArt3D({
       raf = requestAnimationFrame(loop);
     };
     raf = requestAnimationFrame(loop);
+    // Pause the loop when the tab is hidden — no point spinning RAF offscreen.
+    const onVis = () => {
+      if (document.hidden) {
+        cancelAnimationFrame(raf);
+      } else {
+        raf = requestAnimationFrame(loop);
+      }
+    };
+    document.addEventListener("visibilitychange", onVis);
     return () => {
       window.removeEventListener("mousemove", onMove);
+      document.removeEventListener("visibilitychange", onVis);
       cancelAnimationFrame(raf);
     };
   }, []);
