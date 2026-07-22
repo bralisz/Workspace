@@ -113,6 +113,8 @@ export function HomeHero() {
               {title}
             </RevealTitle>
           )}
+          <span className="sr-only"> — Personal Archive & Portfolio</span>
+          )}
           <div className="mt-8 max-w-md text-white/60 text-sm leading-relaxed">
             {isLoading ? (
               <>

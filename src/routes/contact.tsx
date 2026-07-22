@@ -23,15 +23,30 @@ async function fetchResume(): Promise<ResumeConfig | null> {
 export const Route = createFileRoute("/contact")({
   head: () => {
     const m = pt.meta.contact;
+    const url = "https://bralis.site/contact";
     return {
       meta: [
         { title: m.title },
         { name: "description", content: m.description },
         { property: "og:title", content: m.ogTitle ?? m.title },
         { property: "og:description", content: m.ogDescription ?? m.description },
-        { property: "og:url", content: "https://bralis.site/contact" },
+        { property: "og:url", content: url },
+        { property: "og:type", content: "website" },
+        { name: "twitter:card", content: "summary_large_image" },
       ],
-      links: [{ rel: "canonical", href: "https://bralis.site/contact" }],
+      links: [{ rel: "canonical", href: url }],
+      scripts: [
+        {
+          type: "application/ld+json",
+          children: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "ContactPage",
+            name: m.title,
+            description: m.description,
+            url,
+          }),
+        },
+      ],
     };
   },
   component: ContactPage,

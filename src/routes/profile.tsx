@@ -117,7 +117,9 @@ function SocialWindow({ social, index, visitLabel }: { social: PublicSocial; ind
       >
         <div className="flex items-center gap-1.5 text-[10px] font-medium truncate">
           <div className="w-2.5 h-2.5 rounded-sm bg-white/30 border border-white/50 shrink-0" />
-          <span className="truncate">{social.platform.toLowerCase()}.window</span>
+          <h2 className="truncate m-0 text-[10px] font-medium" style={{ letterSpacing: 0 }}>
+            {social.platform.toLowerCase()}.window
+          </h2>
         </div>
         <div className="flex gap-1 shrink-0">
           <span className="win-btn">_</span>
