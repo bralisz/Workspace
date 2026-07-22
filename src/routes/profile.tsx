@@ -12,12 +12,35 @@ import { pt } from "@/content";
 export const Route = createFileRoute("/profile")({
   head: () => {
     const m = pt.meta.profile;
+    const url = "https://bralis.site/profile";
     return {
       meta: [
         { title: m.title },
         { name: "description", content: m.description },
         { property: "og:title", content: m.ogTitle ?? m.title },
         { property: "og:description", content: m.ogDescription ?? m.description },
+        { property: "og:url", content: url },
+        { property: "og:type", content: "profile" },
+        { name: "twitter:card", content: "summary_large_image" },
+      ],
+      links: [{ rel: "canonical", href: url }],
+      scripts: [
+        {
+          type: "application/ld+json",
+          children: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "ProfilePage",
+            name: m.title,
+            description: m.description,
+            url,
+            mainEntity: {
+              "@type": "Person",
+              name: "Miguel Rodrigues",
+              alternateName: "@Bralis",
+              url: "https://bralis.site",
+            },
+          }),
+        },
       ],
     };
   },
