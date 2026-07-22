@@ -335,8 +335,18 @@ function CoverArt3D({
       raf = requestAnimationFrame(loop);
     };
     raf = requestAnimationFrame(loop);
+    // Pause the loop when the tab is hidden — no point spinning RAF offscreen.
+    const onVis = () => {
+      if (document.hidden) {
+        cancelAnimationFrame(raf);
+      } else {
+        raf = requestAnimationFrame(loop);
+      }
+    };
+    document.addEventListener("visibilitychange", onVis);
     return () => {
       window.removeEventListener("mousemove", onMove);
+      document.removeEventListener("visibilitychange", onVis);
       cancelAnimationFrame(raf);
     };
   }, []);
