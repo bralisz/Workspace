@@ -14,12 +14,29 @@ import { pt } from "@/content";
 export const Route = createFileRoute("/projects")({
   head: () => {
     const m = pt.meta.projects;
+    const url = "https://bralis.site/projects";
     return {
       meta: [
         { title: m.title },
         { name: "description", content: m.description },
         { property: "og:title", content: m.ogTitle ?? m.title },
         { property: "og:description", content: m.ogDescription ?? m.description },
+        { property: "og:url", content: url },
+        { property: "og:type", content: "website" },
+        { name: "twitter:card", content: "summary_large_image" },
+      ],
+      links: [{ rel: "canonical", href: url }],
+      scripts: [
+        {
+          type: "application/ld+json",
+          children: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "CollectionPage",
+            name: m.title,
+            description: m.description,
+            url,
+          }),
+        },
       ],
     };
   },
@@ -271,12 +288,12 @@ function FolderTile({
       <div className="relative w-16 h-14 sm:w-[68px] sm:h-[58px] transition-transform duration-200 group-hover:-translate-y-0.5">
         <FolderGlyph size={68} withGlow />
       </div>
-      <div
-        className="text-[12px] leading-tight text-center px-1.5 py-0.5 rounded-sm max-w-full break-words"
-        style={{ color: "rgba(255,255,255,0.92)", textShadow: "0 1px 0 rgba(0,0,0,0.55)" }}
+      <h2
+        className="text-[12px] leading-tight text-center px-1.5 py-0.5 rounded-sm max-w-full break-words m-0 font-normal"
+        style={{ color: "rgba(255,255,255,0.92)", textShadow: "0 1px 0 rgba(0,0,0,0.55)", letterSpacing: 0 }}
       >
         {name}
-      </div>
+      </h2>
       <div className="text-[10px] font-mono text-white/65">
         {count} {countLabel}
       </div>
