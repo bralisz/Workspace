@@ -73,6 +73,20 @@ export function RevealTitle({
     const el = ref.current;
     if (!el || !text) return;
 
+    // Weak devices / reduced motion / touch: skip the typewriter and just show
+    // the final string. Avoids 60+ setState calls and long RAF/timer chains.
+    const reduced =
+      typeof window !== "undefined" &&
+      (window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+        window.matchMedia("(pointer: coarse)").matches ||
+        (navigator as Navigator & { deviceMemory?: number }).deviceMemory !== undefined &&
+          ((navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 8) <= 4);
+    if (reduced) {
+      setDisplayed(text);
+      setDone(true);
+      return;
+    }
+
     // Reset if the source text changes (e.g. i18n switch).
     startedRef.current = false;
     setDisplayed("");
