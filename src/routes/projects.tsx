@@ -14,12 +14,29 @@ import { pt } from "@/content";
 export const Route = createFileRoute("/projects")({
   head: () => {
     const m = pt.meta.projects;
+    const url = "https://bralis.site/projects";
     return {
       meta: [
         { title: m.title },
         { name: "description", content: m.description },
         { property: "og:title", content: m.ogTitle ?? m.title },
         { property: "og:description", content: m.ogDescription ?? m.description },
+        { property: "og:url", content: url },
+        { property: "og:type", content: "website" },
+        { name: "twitter:card", content: "summary_large_image" },
+      ],
+      links: [{ rel: "canonical", href: url }],
+      scripts: [
+        {
+          type: "application/ld+json",
+          children: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "CollectionPage",
+            name: m.title,
+            description: m.description,
+            url,
+          }),
+        },
       ],
     };
   },
