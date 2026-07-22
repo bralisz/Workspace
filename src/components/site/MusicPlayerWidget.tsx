@@ -25,6 +25,22 @@ function fmt(s: number) {
 }
 
 export function MusicPlayerWidget() {
+  // Player is desktop-only (`hidden lg:flex`) — skip mounting entirely on
+  // small viewports so weak phones don't pay for audio + RAF + queries.
+  const [enabled, setEnabled] = useState(false);
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const mq = window.matchMedia("(min-width: 1024px)");
+    const sync = () => setEnabled(mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
+  if (!enabled) return null;
+  return <MusicPlayerInner />;
+}
+
+function MusicPlayerInner() {
   const t = useT();
   const content = useContent();
   const caption = content.globals.player.caption;
