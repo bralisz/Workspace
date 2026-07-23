@@ -294,53 +294,71 @@ function CoverArt3D({
     let raf = 0;
     let mx = 0, my = 0;      // target -1..1
     let cx = 0, cy = 0;      // current -1..1
-    let vx = 0, vy = 0;      // velocity for reactive scale
+    let vx = 0, vy = 0;      // smoothed velocity (for reactive pop)
     let idle = 0;
     let hovering = false;
+    let lastT = performance.now();
 
     const onMove = (e: MouseEvent) => {
       const r = wrap.getBoundingClientRect();
       const cxp = r.left + r.width / 2;
       const cyp = r.top + r.height / 2;
-      // Wider influence radius but stronger response for reactive feel
-      const nmx = Math.max(-1.2, Math.min(1.2, (e.clientX - cxp) / 260));
-      const nmy = Math.max(-1.2, Math.min(1.2, (e.clientY - cyp) / 260));
-      vx = nmx - mx;
-      vy = nmy - my;
+      // Distance-weighted influence: strong when near, gentle when far.
+      const dx = (e.clientX - cxp) / 220;
+      const dy = (e.clientY - cyp) / 220;
+      const dist = Math.hypot(dx, dy);
+      const falloff = 1 / (1 + dist * 0.55);
+      const nmx = Math.max(-1.4, Math.min(1.4, dx * falloff));
+      const nmy = Math.max(-1.4, Math.min(1.4, dy * falloff));
+      // Exponentially smoothed velocity for buttery reactive scale
+      vx = vx * 0.75 + (nmx - mx) * 0.25;
+      vy = vy * 0.75 + (nmy - my) * 0.25;
       mx = nmx; my = nmy;
       const nearX = (e.clientX - r.left) / r.width;
       const nearY = (e.clientY - r.top) / r.height;
-      hovering = nearX >= -0.6 && nearX <= 1.6 && nearY >= -0.6 && nearY <= 1.6;
+      hovering = nearX >= -0.4 && nearX <= 1.4 && nearY >= -0.4 && nearY <= 1.4;
     };
     window.addEventListener("mousemove", onMove, { passive: true });
 
     const loop = () => {
-      idle += 0.006;
-      const idleX = Math.sin(idle) * 0.28;
-      const idleY = Math.cos(idle * 0.8) * 0.22;
-      const tx = mx + idleX * 0.5;
-      const ty = my + idleY * 0.5;
-      // Slightly faster follow for stronger reactivity, still smooth
-      cx += (tx - cx) * 0.09;
-      cy += (ty - cy) * 0.09;
-      const ry = cx * 26;   // rotate Y — stronger
-      const rx = -cy * 20;  // rotate X — stronger
-      // Reactive pop based on movement speed + hover state
-      const speed = Math.min(1, Math.hypot(vx, vy) * 6);
-      const tz = (hovering ? 14 : 4) + speed * 12;
-      const scale = 1 + (hovering ? 0.04 : 0) + speed * 0.05;
+      const now = performance.now();
+      const dt = Math.min(3, (now - lastT) / 16.67); // frames since last tick, capped
+      lastT = now;
+
+      // Subtle organic drift so the card feels alive when idle
+      idle += 0.005 * dt;
+      const idleX = Math.sin(idle) * 0.22;
+      const idleY = Math.cos(idle * 0.8) * 0.18;
+      const tx = mx + idleX * (hovering ? 0.25 : 0.6);
+      const ty = my + idleY * (hovering ? 0.25 : 0.6);
+
+      // Snappier follow when hovering, softer when idle
+      const k = hovering ? 0.14 : 0.08;
+      cx += (tx - cx) * k * dt;
+      cy += (ty - cy) * k * dt;
+
+      const ry = cx * 28;   // rotate Y
+      const rx = -cy * 22;  // rotate X
+      const speed = Math.min(1, Math.hypot(vx, vy) * 5);
+      const tz = (hovering ? 16 : 4) + speed * 14;
+      const scale = 1 + (hovering ? 0.045 : 0) + speed * 0.04;
+      // Parallax highlight point follows tilt
+      const hx = 50 + cx * 22;
+      const hy = 50 + cy * 22;
       inner.style.transform =
         `rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translateZ(${tz.toFixed(1)}px) scale(${scale.toFixed(3)})`;
-      // decay velocity so scale relaxes smoothly
-      vx *= 0.85; vy *= 0.85;
+      inner.style.setProperty("--hx", `${hx.toFixed(1)}%`);
+      inner.style.setProperty("--hy", `${hy.toFixed(1)}%`);
+      // Natural velocity decay
+      vx *= 0.9; vy *= 0.9;
       raf = requestAnimationFrame(loop);
     };
     raf = requestAnimationFrame(loop);
-    // Pause the loop when the tab is hidden — no point spinning RAF offscreen.
     const onVis = () => {
       if (document.hidden) {
         cancelAnimationFrame(raf);
       } else {
+        lastT = performance.now();
         raf = requestAnimationFrame(loop);
       }
     };
