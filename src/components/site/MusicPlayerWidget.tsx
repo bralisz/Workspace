@@ -1,3 +1,4 @@
+import { respImg, respIcon } from "@/lib/img";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Play, Pause, SkipBack, SkipForward, Music2 } from "lucide-react";
 import { motion } from "framer-motion";
