@@ -1,6 +1,7 @@
 import { motion } from "framer-motion";
 import { useSectionImages } from "@/features/site/useSectionImages";
 import type { SectionImages } from "@/features/site/useSectionImages";
+import { respImg } from "@/lib/img";
 
 type Slot = keyof SectionImages;
 
