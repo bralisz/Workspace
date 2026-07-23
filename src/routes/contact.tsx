@@ -1,3 +1,4 @@
+import { respImg, respIcon } from "@/lib/img";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -284,8 +285,10 @@ function ContactPage() {
                           <div className="absolute inset-0 bg-white/5 animate-pulse" />
                         ) : resume?.preview_url ? (
                           <img
-                            src={resume.preview_url}
+                            {...respImg(resume.preview_url, "(max-width: 768px) 100vw, 360px")}
                             alt={t("contact.resume.preview")}
+                            loading="lazy"
+                            decoding="async"
                             className="absolute inset-0 w-full h-full object-contain"
                           />
                         ) : (

@@ -1,3 +1,4 @@
+import { respImg, respIcon } from "@/lib/img";
 import { createFileRoute } from "@tanstack/react-router";
 import { motion } from "framer-motion";
 import { ExternalLink, Users } from "lucide-react";
@@ -135,8 +136,10 @@ function SocialWindow({ social, index, visitLabel }: { social: PublicSocial; ind
       >
         {social.banner_url && (
           <motion.img
-            src={social.banner_url}
+            {...respImg(social.banner_url, "(max-width: 768px) 100vw, 420px")}
             alt=""
+            loading="lazy"
+            decoding="async"
             initial={{ scale: 1.05, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
@@ -165,7 +168,7 @@ function SocialWindow({ social, index, visitLabel }: { social: PublicSocial; ind
           }}
         >
           {social.icon_url
-            ? <img src={social.icon_url} alt="" className="w-full h-full object-cover" />
+            ? <img {...respIcon(social.icon_url, 56)} alt="" loading="lazy" decoding="async" className="w-full h-full object-cover" />
             : <div className="w-full h-full flex items-center justify-center" style={{ background: `${color}33` }}>
                 <Users className="w-5 h-5" style={{ color }} />
               </div>}
