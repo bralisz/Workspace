@@ -75,11 +75,12 @@ export function HeroImageWindow({ title = "welcome.bmp" }: { title?: string }) {
             }}
           >
             <img
-              src={url}
+              {...respImg(url, "(max-width: 768px) 100vw, 640px")}
               alt=""
               className="block w-full h-full object-cover"
               style={{ aspectRatio: "4 / 3" }}
               loading="lazy"
+              decoding="async"
             />
           </div>
         </div>
@@ -136,9 +137,10 @@ export function BannerImage({ slot }: { slot: Slot }) {
       }}
     >
       <motion.img
-        src={url}
+        {...respImg(url, "100vw")}
         alt=""
         loading="lazy"
+        decoding="async"
         className="w-full h-full object-cover"
         animate={{ scale: [1, 1.02, 1] }}
         transition={{ duration: 22, repeat: Infinity, ease: "easeInOut" }}
@@ -170,9 +172,10 @@ export function OffscreenImage() {
         }}
       >
         <motion.img
-          src={url}
+          {...respImg(url, "(max-width: 768px) 100vw, 640px")}
           alt=""
           loading="lazy"
+          decoding="async"
           className="w-full h-full object-cover"
           animate={{ y: [0, -10, 0] }}
           transition={{ duration: 24, repeat: Infinity, ease: "easeInOut" }}
@@ -205,7 +208,7 @@ export function ClusterImages() {
           viewport={{ once: true }}
           transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
         >
-          <motion.img src={c} alt="" loading="lazy" className="w-full h-full object-cover"
+          <motion.img {...respImg(c, "360px")} alt="" loading="lazy" decoding="async" className="w-full h-full object-cover"
             animate={{ y: [0, -8, 0] }} transition={{ duration: 21, repeat: Infinity, ease: "easeInOut" }} />
         </motion.div>
       )}
@@ -218,7 +221,7 @@ export function ClusterImages() {
           viewport={{ once: true }}
           transition={{ duration: 1.1, ease: [0.16, 1, 0.3, 1], delay: 0.1 }}
         >
-          <motion.img src={a} alt="" loading="lazy" className="w-full h-full object-cover"
+          <motion.img {...respImg(a, "240px")} alt="" loading="lazy" decoding="async" className="w-full h-full object-cover"
             animate={{ y: [0, 6, 0] }} transition={{ duration: 17, repeat: Infinity, ease: "easeInOut" }} />
         </motion.div>
       )}
@@ -231,7 +234,7 @@ export function ClusterImages() {
           viewport={{ once: true }}
           transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1], delay: 0.2 }}
         >
-          <motion.img src={b} alt="" loading="lazy" className="w-full h-full object-cover"
+          <motion.img {...respImg(b, "300px")} alt="" loading="lazy" decoding="async" className="w-full h-full object-cover"
             animate={{ y: [0, -6, 0] }} transition={{ duration: 25, repeat: Infinity, ease: "easeInOut" }} />
         </motion.div>
       )}

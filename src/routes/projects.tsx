@@ -336,7 +336,7 @@ function ProjectCard({
       {hasBanner ? (
         <div className="relative aspect-[16/9] overflow-hidden">
           <img
-            src={project.banner_url ?? undefined}
+            {...respImg(project.banner_url ?? undefined, "(max-width: 768px) 100vw, 480px")}
             alt=""
             loading="lazy"
             decoding="async"
@@ -345,7 +345,7 @@ function ProjectCard({
           <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent pointer-events-none" />
           {hasIcon && (
             <img
-              src={project.icon_url ?? undefined}
+              {...respIcon(project.icon_url ?? undefined, 36)}
               alt=""
               loading="lazy"
               decoding="async"
@@ -357,7 +357,7 @@ function ProjectCard({
         <div className="flex items-center gap-3 px-4 pt-4">
           {hasIcon ? (
             <img
-              src={project.icon_url ?? undefined}
+              {...respIcon(project.icon_url ?? undefined, 40)}
               alt=""
               loading="lazy"
               decoding="async"
@@ -538,7 +538,7 @@ function ProjectDialog({ project, onClose }: { project: Project | null; onClose:
                 >
                   {hasBanner && (
                     <img
-                      src={project.banner_url ?? undefined}
+                      {...respImg(project.banner_url ?? undefined, "(max-width: 768px) 100vw, 960px")}
                       alt=""
                       loading="lazy"
                       decoding="async"
@@ -586,7 +586,7 @@ function ProjectDialog({ project, onClose }: { project: Project | null; onClose:
                 >
                   {project.icon_url ? (
                     <img
-                      src={project.icon_url}
+                      {...respIcon(project.icon_url, 64)}
                       alt=""
                       loading="lazy"
                       decoding="async"

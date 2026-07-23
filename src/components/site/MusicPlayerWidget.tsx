@@ -371,7 +371,7 @@ function CoverArt3D({
       >
         {src ? (
           <img
-            src={src}
+            {...respIcon(src, 160)}
             alt={alt}
             draggable={false}
             loading="lazy"
