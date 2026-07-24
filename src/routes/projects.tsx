@@ -145,6 +145,7 @@ function ProjectsPage() {
         </AnimatePresence>
       </div>
       <ProjectDialog project={selected} onClose={() => setSelected(null)} />
+      <GameEmulatorButton />
     </PageShell>
   );
 }
