@@ -11,6 +11,7 @@ import { pickLocalized } from "@/features/projects/localize";
 import type { Category, Project, RelatedLink } from "@/features/admin/types";
 import { pickCategoryName } from "@/features/projects/localizeCategory";
 import { pt } from "@/content";
+import { GameEmulatorButton } from "@/components/site/GameEmulator";
 
 export const Route = createFileRoute("/projects")({
   head: () => {
@@ -144,6 +145,7 @@ function ProjectsPage() {
         </AnimatePresence>
       </div>
       <ProjectDialog project={selected} onClose={() => setSelected(null)} />
+      <GameEmulatorButton />
     </PageShell>
   );
 }
