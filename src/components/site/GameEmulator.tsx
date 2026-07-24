@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronLeft, ChevronRight } from "lucide-react";
@@ -212,9 +212,6 @@ function LoadingScreen() {
         </div>
       </div>
 
-      <div className="absolute bottom-4 left-4 text-[10px] font-mono text-white/60">
-        Copyright © immikewing
-      </div>
     </motion.div>
   );
 }
@@ -239,7 +236,7 @@ function EmulatorScreen({ onClose }: { onClose: () => void }) {
   }, [onClose]);
 
   // Background rotates as index changes — each cover = 20deg pan
-  const bgRotate = useMemo(() => index * 20, [index]);
+  
 
   const current = GAMES[index];
 
@@ -251,60 +248,26 @@ function EmulatorScreen({ onClose }: { onClose: () => void }) {
       exit={{ opacity: 0 }}
       transition={{ duration: 0.4 }}
     >
-      {/* Rotating 3D-ish background */}
-      <div
-        className="absolute inset-0"
-        style={{ perspective: "1200px" }}
-      >
-        <motion.div
-          className="absolute inset-0"
-          animate={{ rotateY: -bgRotate }}
-          transition={{ type: "spring", stiffness: 60, damping: 18 }}
+      {/* Sketchfab 3D scene background */}
+      <div className="absolute inset-0 overflow-hidden">
+        <iframe
+          title="Silent hill-library"
+          src="https://sketchfab.com/models/7e32428e18b24ee8a83d5c2ecb5dd3e6/embed?autostart=1&ui_infos=0&ui_watermark=0&ui_watermark_link=0&ui_stop=0&ui_inspector=0&ui_settings=0&ui_vr=0&ui_fullscreen=0&ui_annotations=0&ui_help=0&ui_hint=0&ui_animations=0&ui_controls=0&transparent=0&preload=1"
+          frameBorder={0}
+          allow="autoplay; fullscreen; xr-spatial-tracking"
+          allowFullScreen
+          className="absolute pointer-events-none"
           style={{
-            transformStyle: "preserve-3d",
-            background:
-              "radial-gradient(ellipse at 50% 65%, rgba(60,70,90,0.55) 0%, rgba(10,12,18,0.95) 60%), " +
-              "linear-gradient(180deg, #0b0d13 0%, #1a1d26 50%, #0a0b10 100%)",
+            top: "-8%",
+            left: "-8%",
+            width: "116%",
+            height: "116%",
           }}
-        >
-          {/* Fake room: walls */}
-          <div
-            className="absolute inset-0 opacity-70"
-            style={{
-              background:
-                "repeating-linear-gradient(90deg, rgba(255,255,255,0.03) 0 2px, transparent 2px 80px), " +
-                "repeating-linear-gradient(0deg, rgba(255,255,255,0.02) 0 1px, transparent 1px 60px)",
-            }}
-          />
-          {/* Floor */}
-          <div
-            className="absolute left-0 right-0 bottom-0 h-1/2"
-            style={{
-              background:
-                "linear-gradient(180deg, transparent 0%, rgba(0,0,0,0.65) 100%)",
-              transform: "translateZ(0)",
-            }}
-          />
-          {/* Ambient posters spread on the wall */}
-          {[...Array(8)].map((_, i) => {
-            const left = 6 + i * 12;
-            const top = 12 + (i % 3) * 8;
-            return (
-              <div
-                key={i}
-                className="absolute rounded-sm opacity-30"
-                style={{
-                  left: `${left}%`,
-                  top: `${top}%`,
-                  width: "80px",
-                  height: "110px",
-                  background: `linear-gradient(135deg, hsl(${i * 40}, 40%, 40%), hsl(${i * 40 + 30}, 30%, 20%))`,
-                  border: "1px solid rgba(255,255,255,0.08)",
-                }}
-              />
-            );
-          })}
-        </motion.div>
+        />
+        <div
+          className="absolute inset-0"
+          style={{ background: "rgba(0,0,0,0.35)" }}
+        />
       </div>
 
       {/* Vignette */}
@@ -315,6 +278,7 @@ function EmulatorScreen({ onClose }: { onClose: () => void }) {
             "radial-gradient(ellipse at center, transparent 40%, rgba(0,0,0,0.75) 100%)",
         }}
       />
+
 
       {/* Top bar: Back + MW logo */}
       <div className="absolute top-4 left-4 z-10">
@@ -327,36 +291,6 @@ function EmulatorScreen({ onClose }: { onClose: () => void }) {
           </span>
           Back
         </button>
-      </div>
-      <div className="absolute top-4 right-4 z-10 text-right leading-none select-none">
-        <div
-          style={{
-            fontFamily: "'Bebas Neue', 'Impact', sans-serif",
-            fontSize: "34px",
-            color: "#fff",
-            letterSpacing: "0.02em",
-            WebkitTextStroke: "1px rgba(0,0,0,0.6)",
-          }}
-        >
-          MIKE
-        </div>
-        <div
-          style={{
-            fontFamily: "'Bebas Neue', 'Impact', sans-serif",
-            fontSize: "34px",
-            color: "#fff",
-            letterSpacing: "0.02em",
-            marginTop: "-6px",
-          }}
-        >
-          WING
-        </div>
-        <div
-          className="inline-block mt-1 px-2 text-[10px] font-bold tracking-widest"
-          style={{ background: "#f5c518", color: "#111" }}
-        >
-          COLLECTION
-        </div>
       </div>
 
       {/* Coverflow */}
