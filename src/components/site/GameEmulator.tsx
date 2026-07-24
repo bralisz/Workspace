@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronLeft, ChevronRight } from "lucide-react";
@@ -236,7 +236,7 @@ function EmulatorScreen({ onClose }: { onClose: () => void }) {
   }, [onClose]);
 
   // Background rotates as index changes — each cover = 20deg pan
-  const bgRotate = useMemo(() => index * 20, [index]);
+  
 
   const current = GAMES[index];
 
