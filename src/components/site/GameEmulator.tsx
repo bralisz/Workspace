@@ -292,36 +292,6 @@ function EmulatorScreen({ onClose }: { onClose: () => void }) {
           Back
         </button>
       </div>
-      <div className="absolute top-4 right-4 z-10 text-right leading-none select-none">
-        <div
-          style={{
-            fontFamily: "'Bebas Neue', 'Impact', sans-serif",
-            fontSize: "34px",
-            color: "#fff",
-            letterSpacing: "0.02em",
-            WebkitTextStroke: "1px rgba(0,0,0,0.6)",
-          }}
-        >
-          MIKE
-        </div>
-        <div
-          style={{
-            fontFamily: "'Bebas Neue', 'Impact', sans-serif",
-            fontSize: "34px",
-            color: "#fff",
-            letterSpacing: "0.02em",
-            marginTop: "-6px",
-          }}
-        >
-          WING
-        </div>
-        <div
-          className="inline-block mt-1 px-2 text-[10px] font-bold tracking-widest"
-          style={{ background: "#f5c518", color: "#111" }}
-        >
-          COLLECTION
-        </div>
-      </div>
 
       {/* Coverflow */}
       <div className="absolute inset-0 flex items-center justify-center">
