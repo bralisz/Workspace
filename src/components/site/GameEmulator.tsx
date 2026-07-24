@@ -212,9 +212,6 @@ function LoadingScreen() {
         </div>
       </div>
 
-      <div className="absolute bottom-4 left-4 text-[10px] font-mono text-white/60">
-        Copyright © immikewing
-      </div>
     </motion.div>
   );
 }
