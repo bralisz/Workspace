@@ -181,6 +181,7 @@ function SiteLayout() {
       <LanguageToggle />
       <Sidebar />
       <MusicPlayerWidget />
+      <DoomLauncher />
       <main className="relative z-10 lg:pr-[200px] lg:pl-0">
         <Outlet />
       </main>
