@@ -55,10 +55,14 @@ export function DoomLauncher() {
         if (cancelled || !canvasRef.current || !window.Dos) return;
         window.Dos(canvasRef.current, {
           wdosboxUrl: "https://js-dos.com/6.22/current/wdosbox.js",
+          onload: () => {},
         }).ready((fs, main) => {
           fs.extract(doomZip.url).then(() => {
             setStatus("ready");
-            main(["-c", "DOOM.EXE"]);
+            main(["-c", "DOOM.EXE"]).then(() => {
+              // Lock pointer so mouse look/fire works cleanly
+              canvasRef.current?.requestPointerLock?.();
+            });
           }).catch(() => setStatus("error"));
         });
       } catch {
@@ -70,6 +74,15 @@ export function DoomLauncher() {
       cancelled = true;
     };
   }, [open]);
+
+  const openGame = () => {
+    setOpen(true);
+    // Fullscreen must be requested from the click gesture
+    requestAnimationFrame(() => {
+      containerRef.current?.requestFullscreen?.().catch(() => {});
+    });
+  };
+
 
   const requestFullscreen = () => {
     const el = containerRef.current;
