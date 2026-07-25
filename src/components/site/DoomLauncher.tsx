@@ -98,7 +98,7 @@ export function DoomLauncher() {
     <>
       <button
         type="button"
-        onClick={() => setOpen(true)}
+        onClick={openGame}
         title="Play DOOM"
         aria-label="Play DOOM"
         className="fixed z-40 bottom-4 left-4 w-10 h-10 rounded-full flex items-center justify-center glass-panel text-white/70 hover:text-[color:var(--luna)] hover:border-[color:var(--luna)]/40 transition-colors"
