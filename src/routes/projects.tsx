@@ -418,38 +418,24 @@ function FolderGlyph({
     <div className="relative" style={{ width: w, height: h }}>
       {withGlow && (
         <div
-          className="absolute inset-0 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 blur-2xl"
-          style={{ background: "radial-gradient(circle at 50% 60%, rgba(140,190,255,0.45), transparent 70%)" }}
+          className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 blur-2xl"
+          style={{ background: "radial-gradient(circle at 50% 60%, rgba(200,215,240,0.35), transparent 70%)" }}
         />
       )}
-      <svg viewBox="0 0 100 86" width={w} height={h} className="relative drop-shadow-[0_6px_10px_rgba(0,0,0,0.45)]">
-        <defs>
-          <linearGradient id="tab" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#ffd980" />
-            <stop offset="100%" stopColor="#e5a03a" />
-          </linearGradient>
-          <linearGradient id="body" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#ffe08a" />
-            <stop offset="55%" stopColor="#f6c15a" />
-            <stop offset="100%" stopColor="#d99128" />
-          </linearGradient>
-          <linearGradient id="shine" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="rgba(255,255,255,0.55)" />
-            <stop offset="100%" stopColor="rgba(255,255,255,0)" />
-          </linearGradient>
-        </defs>
-        <path d="M6 14 Q6 8 12 8 H36 L44 16 H86 Q92 16 92 22 V26 H6 Z" fill="url(#tab)" />
-        <path
-          d="M6 24 Q6 20 10 20 H90 Q94 20 94 24 V76 Q94 82 88 82 H12 Q6 82 6 76 Z"
-          fill="url(#body)"
-          stroke="rgba(120,70,10,0.4)"
-          strokeWidth="0.6"
-        />
-        <path d="M8 24 H92 V34 Q50 46 8 34 Z" fill="url(#shine)" opacity="0.7" />
-      </svg>
+      <img
+        src={folderIconAsset.url}
+        alt=""
+        width={w}
+        height={h}
+        loading="lazy"
+        decoding="async"
+        draggable={false}
+        className="relative w-full h-full object-contain drop-shadow-[0_6px_10px_rgba(0,0,0,0.55)]"
+      />
     </div>
   );
 }
+
 
 /* ------------------------------ Popup ------------------------------ */
 
