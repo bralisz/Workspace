@@ -18,7 +18,6 @@ import { Effects } from "@/components/site/Effects";
 import { SmoothScroll } from "@/components/site/SmoothScroll";
 import { LanguageToggle } from "@/components/site/LanguageToggle";
 import { MusicPlayerWidget } from "@/components/site/MusicPlayerWidget";
-import { DoomLauncher } from "@/components/site/DoomLauncher";
 import { AccentTheme } from "@/components/site/AccentTheme";
 import { CursorConfigStyle } from "@/components/site/CursorConfigStyle";
 import { Toaster } from "@/components/ui/sonner";
@@ -181,7 +180,6 @@ function SiteLayout() {
       <LanguageToggle />
       <Sidebar />
       <MusicPlayerWidget />
-      <DoomLauncher />
       <main className="relative z-10 lg:pr-[200px] lg:pl-0">
         <Outlet />
       </main>
