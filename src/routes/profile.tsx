@@ -187,15 +187,17 @@ function SocialWindow({ social, index, visitLabel }: { social: PublicSocial; ind
           href={social.external_url}
           target="_blank"
           rel="noreferrer"
-          className="w-full flex items-center justify-center gap-1.5 py-2 rounded text-[10px] tracking-wider uppercase font-medium transition-all"
+          className="btn-premium w-full flex items-center justify-center gap-1.5 py-2.5 rounded text-[10px] tracking-wider uppercase font-medium"
           style={{
-            background: `linear-gradient(180deg, rgba(${rgb},0.22), rgba(${rgb},0.10))`,
+            background: `linear-gradient(180deg, rgba(${rgb},0.28), rgba(${rgb},0.10))`,
             color: "#fff",
             border: `1px solid rgba(${rgb},0.55)`,
-            boxShadow: `inset 0 1px 0 rgba(255,255,255,0.12), 0 6px 14px -6px rgba(${rgb},0.55)`,
+            boxShadow: `inset 0 1px 0 rgba(255,255,255,0.14), 0 0 14px rgba(255,255,255,0.06), 0 8px 18px -8px rgba(${rgb},0.55)`,
           }}
         >
-          {label} <ExternalLink size={10} />
+          <span className="inline-flex items-center gap-1.5">
+            {label} <ExternalLink size={10} />
+          </span>
         </a>
       </div>
     </motion.div>

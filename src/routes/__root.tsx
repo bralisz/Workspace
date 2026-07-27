@@ -20,6 +20,8 @@ import { LanguageToggle } from "@/components/site/LanguageToggle";
 import { MusicPlayerWidget } from "@/components/site/MusicPlayerWidget";
 import { AccentTheme } from "@/components/site/AccentTheme";
 import { CursorConfigStyle } from "@/components/site/CursorConfigStyle";
+import { MouseLight } from "@/components/site/MouseLight";
+import { LoadingScreen } from "@/components/site/LoadingScreen";
 import { Toaster } from "@/components/ui/sonner";
 
 function NotFoundComponent() {
@@ -175,6 +177,7 @@ function SiteLayout() {
   return (
     <div className="relative min-h-screen bg-[#090909] text-white overflow-x-hidden">
       <div className="ambient-bg" aria-hidden />
+      <MouseLight />
       <SmoothScroll />
       <Effects />
       <LanguageToggle />
@@ -183,6 +186,7 @@ function SiteLayout() {
       <main className="relative z-10 lg:pr-[200px] lg:pl-0">
         <Outlet />
       </main>
+      <LoadingScreen />
     </div>
   );
 }
