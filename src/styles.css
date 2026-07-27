@@ -667,3 +667,76 @@ html.is-scrolling *::-webkit-scrollbar-thumb {
   content-visibility: auto;
   contain-intrinsic-size: 600px;
 }
+
+/* ============ Loading screen ============ */
+@keyframes loader-in {
+  0%   { opacity: 0; transform: scale(0.85); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+/* ============ Premium "Visit Profile" button ============
+ * White glow, inner sheen, and a shimmer sweep that runs on hover.
+ * Motion is transform/opacity only for 60fps.
+ */
+.btn-premium {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  transition: transform 300ms cubic-bezier(0.16, 1, 0.3, 1),
+              box-shadow 300ms cubic-bezier(0.16, 1, 0.3, 1),
+              border-color 300ms ease;
+  will-change: transform;
+}
+.btn-premium::before {
+  /* Inner sheen highlight */
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(180deg, rgba(255,255,255,0.18), rgba(255,255,255,0) 55%);
+  pointer-events: none;
+  z-index: 1;
+}
+.btn-premium::after {
+  /* Shimmer sweep */
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -60%;
+  width: 45%;
+  height: 100%;
+  background: linear-gradient(
+    100deg,
+    transparent 0%,
+    rgba(255,255,255,0.35) 50%,
+    transparent 100%
+  );
+  transform: skewX(-18deg);
+  transition: left 700ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+  z-index: 2;
+  mix-blend-mode: screen;
+}
+.btn-premium:hover::after,
+.btn-premium:focus-visible::after {
+  left: 120%;
+}
+.btn-premium:hover,
+.btn-premium:focus-visible {
+  transform: translateY(-3px);
+  border-color: rgba(255,255,255,0.35) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.22),
+    0 0 22px rgba(255,255,255,0.18),
+    0 12px 28px -8px rgba(0,0,0,0.75),
+    0 0 0 1px rgba(255,255,255,0.10) !important;
+}
+.btn-premium:active { transform: translateY(-1px); }
+.btn-premium > * { position: relative; z-index: 3; }
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-premium,
+  .btn-premium::after { transition: none; }
+  .btn-premium:hover { transform: none; }
+}
+
