@@ -155,6 +155,7 @@ export interface Sidebar {
 export interface Nav {
   home: string;
   projects: string;
+  sites: string;
   contact: string;
   profile: string;
 }

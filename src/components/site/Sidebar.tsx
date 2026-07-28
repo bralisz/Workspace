@@ -1,12 +1,13 @@
 import { useState } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
-import { Home, FolderKanban, Mail, User } from "lucide-react";
+import { Home, FolderKanban, Mail, User, Globe } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useT } from "@/lib/i18n";
 
 const nav = [
   { to: "/", labelKey: "nav.home", icon: Home },
   { to: "/projects", labelKey: "nav.projects", icon: FolderKanban },
+  { to: "/sites", labelKey: "nav.sites", icon: Globe },
   { to: "/contact", labelKey: "nav.contact", icon: Mail },
   { to: "/profile", labelKey: "nav.profile", icon: User },
 ] as const;

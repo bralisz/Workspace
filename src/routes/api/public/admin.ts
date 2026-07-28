@@ -349,6 +349,59 @@ async function handle(action: string, payload: any) {
       return { count: count ?? 0 };
     }
 
+    // ------- Sites -------
+    case "sites.list": {
+      const { data, error } = await supabaseAdmin
+        .from("sites").select("*")
+        .order("display_order", { ascending: true });
+      if (error) throw error;
+      return { data };
+    }
+    case "sites.upsert": {
+      const { id, name, url, icon_url, cover_url, description, is_active, display_order } = payload ?? {};
+      if (!name || typeof name !== "string") throw new Error("name required");
+      if (!url || typeof url !== "string") throw new Error("url required");
+      const row: any = {
+        name,
+        url,
+        icon_url: icon_url || null,
+        cover_url: cover_url || null,
+        description: description || null,
+        is_active: is_active ?? true,
+      };
+      if (typeof display_order === "number") row.display_order = display_order;
+      if (id) {
+        const { data, error } = await supabaseAdmin
+          .from("sites").update(row).eq("id", id).select().single();
+        if (error) throw error;
+        return { data };
+      } else {
+        const { data: max } = await supabaseAdmin
+          .from("sites").select("display_order")
+          .order("display_order", { ascending: false }).limit(1).maybeSingle();
+        row.display_order = (max?.display_order ?? 0) + 1;
+        const { data, error } = await supabaseAdmin
+          .from("sites").insert(row).select().single();
+        if (error) throw error;
+        return { data };
+      }
+    }
+    case "sites.delete": {
+      const { error } = await supabaseAdmin
+        .from("sites").delete().eq("id", payload.id);
+      if (error) throw error;
+      return { ok: true };
+    }
+    case "sites.reorder": {
+      const ids: string[] = payload.ids;
+      for (let i = 0; i < ids.length; i++) {
+        await supabaseAdmin.from("sites")
+          .update({ display_order: i + 1 }).eq("id", ids[i]);
+      }
+      return { ok: true };
+    }
+
+
     // ------- App settings (generic key/value in app_settings) -------
     case "settings.get": {
       const { key } = payload ?? {};
