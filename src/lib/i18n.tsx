@@ -33,6 +33,7 @@ function projectFlatKeys(c: SiteContent): Record<string, string> {
   const flat: Record<string, string> = {
     "nav.home": c.nav.home,
     "nav.projects": c.nav.projects,
+    "nav.sites": c.nav.sites,
     "nav.contact": c.nav.contact,
     "nav.profile": c.nav.profile,
 

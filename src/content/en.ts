@@ -39,6 +39,7 @@ export const en: SiteContent = {
   nav: {
     home: "HOME",
     projects: "PROJECTS",
+    sites: "SITES",
     contact: "CONTACT",
     profile: "PROFILE",
   },
