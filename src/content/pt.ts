@@ -41,6 +41,7 @@ export const pt: SiteContent = {
   nav: {
     home: "INÍCIO",
     projects: "PROJETOS",
+    sites: "SITES",
     contact: "CONTATO",
     profile: "PERFIL",
   },
