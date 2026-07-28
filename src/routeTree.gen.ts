@@ -9,6 +9,7 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as SitesRouteImport } from './routes/sites'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as ProjectsRouteImport } from './routes/projects'
 import { Route as ProfileRouteImport } from './routes/profile'
@@ -18,6 +19,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as MiguelIndexRouteImport } from './routes/miguel.index'
 import { Route as MiguelTextsRouteImport } from './routes/miguel.texts'
 import { Route as MiguelSocialRouteImport } from './routes/miguel.social'
+import { Route as MiguelSitesRouteImport } from './routes/miguel.sites'
 import { Route as MiguelResumeRouteImport } from './routes/miguel.resume'
 import { Route as MiguelProjectsRouteImport } from './routes/miguel.projects'
 import { Route as MiguelMusicRouteImport } from './routes/miguel.music'
@@ -30,6 +32,11 @@ import { Route as ApiPublicSettingsRouteImport } from './routes/api/public/setti
 import { Route as ApiPublicContactRouteImport } from './routes/api/public/contact'
 import { Route as ApiPublicAdminRouteImport } from './routes/api/public/admin'
 
+const SitesRoute = SitesRouteImport.update({
+  id: '/sites',
+  path: '/sites',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   id: '/sitemap.xml',
   path: '/sitemap.xml',
@@ -73,6 +80,11 @@ const MiguelTextsRoute = MiguelTextsRouteImport.update({
 const MiguelSocialRoute = MiguelSocialRouteImport.update({
   id: '/social',
   path: '/social',
+  getParentRoute: () => MiguelRoute,
+} as any)
+const MiguelSitesRoute = MiguelSitesRouteImport.update({
+  id: '/sites',
+  path: '/sites',
   getParentRoute: () => MiguelRoute,
 } as any)
 const MiguelResumeRoute = MiguelResumeRouteImport.update({
@@ -138,6 +150,7 @@ export interface FileRoutesByFullPath {
   '/profile': typeof ProfileRoute
   '/projects': typeof ProjectsRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/sites': typeof SitesRoute
   '/miguel/categories': typeof MiguelCategoriesRoute
   '/miguel/cursor': typeof MiguelCursorRoute
   '/miguel/hero': typeof MiguelHeroRoute
@@ -146,6 +159,7 @@ export interface FileRoutesByFullPath {
   '/miguel/music': typeof MiguelMusicRoute
   '/miguel/projects': typeof MiguelProjectsRoute
   '/miguel/resume': typeof MiguelResumeRoute
+  '/miguel/sites': typeof MiguelSitesRoute
   '/miguel/social': typeof MiguelSocialRoute
   '/miguel/texts': typeof MiguelTextsRoute
   '/miguel/': typeof MiguelIndexRoute
@@ -159,6 +173,7 @@ export interface FileRoutesByTo {
   '/profile': typeof ProfileRoute
   '/projects': typeof ProjectsRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/sites': typeof SitesRoute
   '/miguel/categories': typeof MiguelCategoriesRoute
   '/miguel/cursor': typeof MiguelCursorRoute
   '/miguel/hero': typeof MiguelHeroRoute
@@ -167,6 +182,7 @@ export interface FileRoutesByTo {
   '/miguel/music': typeof MiguelMusicRoute
   '/miguel/projects': typeof MiguelProjectsRoute
   '/miguel/resume': typeof MiguelResumeRoute
+  '/miguel/sites': typeof MiguelSitesRoute
   '/miguel/social': typeof MiguelSocialRoute
   '/miguel/texts': typeof MiguelTextsRoute
   '/miguel': typeof MiguelIndexRoute
@@ -182,6 +198,7 @@ export interface FileRoutesById {
   '/profile': typeof ProfileRoute
   '/projects': typeof ProjectsRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/sites': typeof SitesRoute
   '/miguel/categories': typeof MiguelCategoriesRoute
   '/miguel/cursor': typeof MiguelCursorRoute
   '/miguel/hero': typeof MiguelHeroRoute
@@ -190,6 +207,7 @@ export interface FileRoutesById {
   '/miguel/music': typeof MiguelMusicRoute
   '/miguel/projects': typeof MiguelProjectsRoute
   '/miguel/resume': typeof MiguelResumeRoute
+  '/miguel/sites': typeof MiguelSitesRoute
   '/miguel/social': typeof MiguelSocialRoute
   '/miguel/texts': typeof MiguelTextsRoute
   '/miguel/': typeof MiguelIndexRoute
@@ -206,6 +224,7 @@ export interface FileRouteTypes {
     | '/profile'
     | '/projects'
     | '/sitemap.xml'
+    | '/sites'
     | '/miguel/categories'
     | '/miguel/cursor'
     | '/miguel/hero'
@@ -214,6 +233,7 @@ export interface FileRouteTypes {
     | '/miguel/music'
     | '/miguel/projects'
     | '/miguel/resume'
+    | '/miguel/sites'
     | '/miguel/social'
     | '/miguel/texts'
     | '/miguel/'
@@ -227,6 +247,7 @@ export interface FileRouteTypes {
     | '/profile'
     | '/projects'
     | '/sitemap.xml'
+    | '/sites'
     | '/miguel/categories'
     | '/miguel/cursor'
     | '/miguel/hero'
@@ -235,6 +256,7 @@ export interface FileRouteTypes {
     | '/miguel/music'
     | '/miguel/projects'
     | '/miguel/resume'
+    | '/miguel/sites'
     | '/miguel/social'
     | '/miguel/texts'
     | '/miguel'
@@ -249,6 +271,7 @@ export interface FileRouteTypes {
     | '/profile'
     | '/projects'
     | '/sitemap.xml'
+    | '/sites'
     | '/miguel/categories'
     | '/miguel/cursor'
     | '/miguel/hero'
@@ -257,6 +280,7 @@ export interface FileRouteTypes {
     | '/miguel/music'
     | '/miguel/projects'
     | '/miguel/resume'
+    | '/miguel/sites'
     | '/miguel/social'
     | '/miguel/texts'
     | '/miguel/'
@@ -272,6 +296,7 @@ export interface RootRouteChildren {
   ProfileRoute: typeof ProfileRoute
   ProjectsRoute: typeof ProjectsRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  SitesRoute: typeof SitesRoute
   ApiPublicAdminRoute: typeof ApiPublicAdminRoute
   ApiPublicContactRoute: typeof ApiPublicContactRoute
   ApiPublicSettingsRoute: typeof ApiPublicSettingsRoute
@@ -279,6 +304,13 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/sites': {
+      id: '/sites'
+      path: '/sites'
+      fullPath: '/sites'
+      preLoaderRoute: typeof SitesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/sitemap.xml': {
       id: '/sitemap.xml'
       path: '/sitemap.xml'
@@ -340,6 +372,13 @@ declare module '@tanstack/react-router' {
       path: '/social'
       fullPath: '/miguel/social'
       preLoaderRoute: typeof MiguelSocialRouteImport
+      parentRoute: typeof MiguelRoute
+    }
+    '/miguel/sites': {
+      id: '/miguel/sites'
+      path: '/sites'
+      fullPath: '/miguel/sites'
+      preLoaderRoute: typeof MiguelSitesRouteImport
       parentRoute: typeof MiguelRoute
     }
     '/miguel/resume': {
@@ -431,6 +470,7 @@ interface MiguelRouteChildren {
   MiguelMusicRoute: typeof MiguelMusicRoute
   MiguelProjectsRoute: typeof MiguelProjectsRoute
   MiguelResumeRoute: typeof MiguelResumeRoute
+  MiguelSitesRoute: typeof MiguelSitesRoute
   MiguelSocialRoute: typeof MiguelSocialRoute
   MiguelTextsRoute: typeof MiguelTextsRoute
   MiguelIndexRoute: typeof MiguelIndexRoute
@@ -445,6 +485,7 @@ const MiguelRouteChildren: MiguelRouteChildren = {
   MiguelMusicRoute: MiguelMusicRoute,
   MiguelProjectsRoute: MiguelProjectsRoute,
   MiguelResumeRoute: MiguelResumeRoute,
+  MiguelSitesRoute: MiguelSitesRoute,
   MiguelSocialRoute: MiguelSocialRoute,
   MiguelTextsRoute: MiguelTextsRoute,
   MiguelIndexRoute: MiguelIndexRoute,
@@ -460,6 +501,7 @@ const rootRouteChildren: RootRouteChildren = {
   ProfileRoute: ProfileRoute,
   ProjectsRoute: ProjectsRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
+  SitesRoute: SitesRoute,
   ApiPublicAdminRoute: ApiPublicAdminRoute,
   ApiPublicContactRoute: ApiPublicContactRoute,
   ApiPublicSettingsRoute: ApiPublicSettingsRoute,
