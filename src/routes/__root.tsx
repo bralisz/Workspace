@@ -99,14 +99,15 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: "Miguel Rodrigues | @Bralis" },
       { name: "twitter:description", content: "Um espaço onde organizo meus projetos, interesses e o que venho criando na internet." },
-      { property: "og:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/attachments/og-images/280b330e-126c-4a8a-b493-2a4cbca0d2ad" },
-      { name: "twitter:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/attachments/og-images/280b330e-126c-4a8a-b493-2a4cbca0d2ad" },
+      { property: "og:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/1rh1ZOuIQEhYfWwwMo8ajBqOLea2/social-images/social-1785207364804-Captura_de_tela_2026-07-27_235543.webp" },
+      { name: "twitter:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/1rh1ZOuIQEhYfWwwMo8ajBqOLea2/social-images/social-1785207364804-Captura_de_tela_2026-07-27_235543.webp" },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" },
+      { rel: "icon", type: "image/x-icon", href: "/favicon.ico" },
     ],
     scripts: [
       {
