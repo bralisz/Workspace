@@ -88,8 +88,7 @@ function SiteCard({
         <div className="grid h-12 w-12 shrink-0 place-items-center rounded-full overflow-hidden border border-white/10 bg-white/[0.05]">
           {icon ? (
             <img
-              src={icon}
-              srcSet={respIcon(icon)}
+              {...respIcon(icon, 48)}
               sizes="48px"
               alt=""
               loading="lazy"
@@ -113,8 +112,7 @@ function SiteCard({
       >
         {cover ? (
           <img
-            src={cover}
-            srcSet={respImg(cover)}
+            {...respImg(cover)}
             sizes="(max-width: 640px) 45vw, (max-width: 1024px) 30vw, 20vw"
             alt={name}
             loading="lazy"
