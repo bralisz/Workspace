@@ -404,15 +404,6 @@ function CoverArt3D({
         )}
         {/* Diagonal light stripe — passes across every 10s */}
         <div className="mp-shine absolute inset-0 pointer-events-none" aria-hidden />
-        {/* Parallax highlight — follows the tilt */}
-        <div
-          className="absolute inset-0 pointer-events-none transition-opacity"
-          style={{
-            background:
-              "radial-gradient(circle at var(--hx,50%) var(--hy,50%), rgba(255,255,255,0.28) 0%, rgba(255,255,255,0.08) 30%, transparent 60%)",
-            mixBlendMode: "screen",
-          }}
-        />
         <div className="absolute inset-0 rounded-md ring-1 ring-inset ring-white/10 pointer-events-none" />
       </div>
     </div>

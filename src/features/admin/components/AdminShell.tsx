@@ -1,12 +1,13 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import type { ReactNode } from "react";
-import { LayoutDashboard, FolderKanban, Tags, LogOut, ExternalLink, Music2, Users, Mail, MousePointer, Type, Image as ImageIcon, FileText, Heading } from "lucide-react";
+import { LayoutDashboard, FolderKanban, Tags, LogOut, ExternalLink, Music2, Users, Mail, MousePointer, Type, Image as ImageIcon, FileText, Heading, Globe } from "lucide-react";
 import { clearAdminPassword } from "../api";
 import { useUnreadMessagesCount } from "../hooks";
 
 const nav: Array<{ to: string; label: string; icon: any; exact?: boolean; badgeKey?: "unread" }> = [
   { to: "/miguel", label: "Dashboard", icon: LayoutDashboard, exact: true },
   { to: "/miguel/projects", label: "Projetos", icon: FolderKanban },
+  { to: "/miguel/sites", label: "Sites", icon: Globe },
   { to: "/miguel/categories", label: "Categorias", icon: Tags },
   { to: "/miguel/social", label: "Redes Sociais", icon: Users },
   { to: "/miguel/music", label: "Música", icon: Music2 },
