@@ -737,6 +737,8 @@ html.is-scrolling *::-webkit-scrollbar-thumb {
   50%      { opacity: 1;    transform: scale(1.04); }
 }
 
+.btn-no-neon::before { display: none; }
+
 @media (prefers-reduced-motion: reduce) {
   .btn-premium,
   .btn-premium::before { transition: none; animation: none; }
