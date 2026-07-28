@@ -241,6 +241,45 @@ export type Database = {
           },
         ]
       }
+      sites: {
+        Row: {
+          cover_url: string | null
+          created_at: string
+          description: string | null
+          display_order: number
+          icon_url: string | null
+          id: string
+          is_active: boolean
+          name: string
+          updated_at: string
+          url: string
+        }
+        Insert: {
+          cover_url?: string | null
+          created_at?: string
+          description?: string | null
+          display_order?: number
+          icon_url?: string | null
+          id?: string
+          is_active?: boolean
+          name: string
+          updated_at?: string
+          url: string
+        }
+        Update: {
+          cover_url?: string | null
+          created_at?: string
+          description?: string | null
+          display_order?: number
+          icon_url?: string | null
+          id?: string
+          is_active?: boolean
+          name?: string
+          updated_at?: string
+          url?: string
+        }
+        Relationships: []
+      }
       social_profiles: {
         Row: {
           banner_url: string | null
