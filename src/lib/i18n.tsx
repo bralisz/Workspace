@@ -27,9 +27,11 @@ export type { Locale };
 function projectFlatKeys(c: SiteContent): Record<string, string> {
   const home = c.home.blocks;
   const p = c.projects;
+  const s = c.sites;
   const pf = c.profile;
   const ct = c.contact;
   const pl = c.globals.player;
+
   const flat: Record<string, string> = {
     "nav.home": c.nav.home,
     "nav.projects": c.nav.projects,
@@ -73,7 +75,11 @@ function projectFlatKeys(c: SiteContent): Record<string, string> {
     "projects.link.open": p.linkOpen,
     "projects.aria.close": p.closeAria,
 
+    "sites.title": s.title,
+    "sites.empty": s.empty,
+
     "profile.section": pf.section,
+
     "profile.title": pf.title,
     "profile.visit": pf.visit,
     "profile.ready": pf.ready,

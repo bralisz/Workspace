@@ -169,7 +169,13 @@ export const en: SiteContent = {
     },
   },
 
+  sites: {
+    title: "Sites.",
+    empty: "No sites published yet.",
+  },
+
   profile: {
+
     section: "Profile",
     title: "Profiles.",
     visit: "VISIT PROFILE",
