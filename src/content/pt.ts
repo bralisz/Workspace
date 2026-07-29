@@ -172,7 +172,13 @@ export const pt: SiteContent = {
     },
   },
 
+  sites: {
+    title: "Sites.",
+    empty: "Nenhum site publicado ainda.",
+  },
+
   profile: {
+
     section: "Perfil",
     title: "Perfis.",
     visit: "VISITAR PERFIL",
