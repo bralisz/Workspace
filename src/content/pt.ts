@@ -211,11 +211,11 @@ export const pt: SiteContent = {
       subject: "Assunto",
       subjectPlaceholder: "Selecione um assunto",
       subjectOptions: {
+        hire: "Me contratar",
         commercial: "Comercial",
+        website: "Website",
         collab: "Colaboração",
         contractual: "Contratual",
-        website: "Website",
-        hire: "Me contratar",
         other: "Outro",
       },
       message: "Mensagem",

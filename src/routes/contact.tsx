@@ -59,8 +59,8 @@ const contactSchema = z.object({
   email: z.string().trim().email().max(255),
   company: z.string().trim().max(120).optional().or(z.literal("")),
   phone: z.string().trim().max(60).optional().or(z.literal("")),
-  topic: z.string().trim().max(120).optional().or(z.literal("")),
-  subject: z.enum(["commercial", "collab", "contractual", "website", "hire", "other"]),
+  topic: z.string().trim().min(1).max(120),
+  subject: z.enum(["hire", "commercial", "website", "collab", "contractual", "other"]),
   message: z.string().trim().min(1).max(5000),
 });
 
@@ -71,7 +71,7 @@ function ContactPage() {
   const { locale } = useI18n();
   const content = useContent();
   const [state, setState] = useState<FormState>("idle");
-  const [subject, setSubject] = useState<string>("commercial");
+  const [subject, setSubject] = useState<string>("");
   const formDrag = useDragControls();
   const resumeQuery = useQuery({
     queryKey: ["public", "resume"],
@@ -90,11 +90,11 @@ function ContactPage() {
 
 
   const subjects = [
+    { value: "hire", label: t("contact.form.subject.hire") },
     { value: "commercial", label: t("contact.form.subject.commercial") },
+    { value: "website", label: t("contact.form.subject.website") },
     { value: "collab", label: t("contact.form.subject.collab") },
     { value: "contractual", label: t("contact.form.subject.contractual") },
-    { value: "website", label: t("contact.form.subject.website") },
-    { value: "hire", label: t("contact.form.subject.hire") },
     { value: "other", label: t("contact.form.subject.other") },
   ];
 
@@ -184,11 +184,14 @@ function ContactPage() {
                 <Field label={t("contact.form.phone")} optional={t("contact.form.optional")}>
                   <input name="phone" type="tel" maxLength={60} className="win2k-input" />
                 </Field>
-                <Field label={t("contact.form.topic")} optional={t("contact.form.optional")}>
-                  <input name="topic" type="text" maxLength={120} className="win2k-input" />
+                <Field label={t("contact.form.topic")} required={t("contact.form.required")}>
+                  <input name="topic" type="text" required maxLength={120} className="win2k-input" />
                 </Field>
-                <Field label={t("contact.form.subject")}>
+                <Field label={t("contact.form.subject")} required={t("contact.form.required")}>
                   <select name="subject" required value={subject} onChange={(e) => setSubject(e.target.value)} className="win2k-input">
+                    <option value="" disabled className="bg-[#111]">
+                      {t("contact.form.subject.select")}
+                    </option>
                     {subjects.map((s) => (
                       <option key={s.value} value={s.value} className="bg-[#111]">
                         {s.label}
