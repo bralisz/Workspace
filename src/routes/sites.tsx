@@ -32,15 +32,10 @@ function SitesPage() {
 
   return (
     <PageShell>
-      <div className="mx-auto w-full max-w-6xl px-4 sm:px-6 py-10 sm:py-14">
-        <header className="mb-8 sm:mb-10">
-          <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-white">
-            {t("nav.sites")}
-          </h1>
-          <p className="mt-2 text-sm text-white/60 max-w-2xl">
-            Sites que desenvolvi. Clique em uma capa para abrir.
-          </p>
-        </header>
+      <div className="px-4 md:px-10 py-16 md:py-24 min-h-[80vh]">
+        <h1 className="text-2xl md:text-3xl font-medium tracking-tight text-white mb-8">
+          {t("nav.sites")}
+        </h1>
 
         {isLoading ? (
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 sm:gap-5">
@@ -56,13 +51,7 @@ function SitesPage() {
         ) : (
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 sm:gap-5">
             {sites.map((s) => (
-              <SiteCard
-                key={s.id}
-                name={s.name}
-                url={s.url}
-                icon={s.icon_url}
-                cover={s.cover_url}
-              />
+              <SiteCard key={s.id} name={s.name} url={s.url} cover={s.cover_url} />
             ))}
           </div>
         )}
