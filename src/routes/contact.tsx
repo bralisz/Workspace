@@ -59,8 +59,8 @@ const contactSchema = z.object({
   email: z.string().trim().email().max(255),
   company: z.string().trim().max(120).optional().or(z.literal("")),
   phone: z.string().trim().max(60).optional().or(z.literal("")),
-  topic: z.string().trim().max(120).optional().or(z.literal("")),
-  subject: z.enum(["commercial", "collab", "contractual", "website", "hire", "other"]),
+  topic: z.string().trim().min(1).max(120),
+  subject: z.enum(["hire", "commercial", "website", "collab", "contractual", "other"]),
   message: z.string().trim().min(1).max(5000),
 });
 
