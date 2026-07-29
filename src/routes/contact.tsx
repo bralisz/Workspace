@@ -184,11 +184,14 @@ function ContactPage() {
                 <Field label={t("contact.form.phone")} optional={t("contact.form.optional")}>
                   <input name="phone" type="tel" maxLength={60} className="win2k-input" />
                 </Field>
-                <Field label={t("contact.form.topic")} optional={t("contact.form.optional")}>
-                  <input name="topic" type="text" maxLength={120} className="win2k-input" />
+                <Field label={t("contact.form.topic")} required={t("contact.form.required")}>
+                  <input name="topic" type="text" required maxLength={120} className="win2k-input" />
                 </Field>
-                <Field label={t("contact.form.subject")}>
+                <Field label={t("contact.form.subject")} required={t("contact.form.required")}>
                   <select name="subject" required value={subject} onChange={(e) => setSubject(e.target.value)} className="win2k-input">
+                    <option value="" disabled className="bg-[#111]">
+                      {t("contact.form.subject.select")}
+                    </option>
                     {subjects.map((s) => (
                       <option key={s.value} value={s.value} className="bg-[#111]">
                         {s.label}
