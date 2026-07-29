@@ -3,7 +3,7 @@ import { Globe } from "lucide-react";
 import { PageShell } from "@/components/site/PageShell";
 import { Skeleton } from "@/components/ui/skeleton";
 import { usePublicSites } from "@/features/sites/hooks";
-import { respImg, respIcon } from "@/lib/img";
+import { respImg } from "@/lib/img";
 import { useT } from "@/lib/i18n";
 
 export const Route = createFileRoute("/sites")({
