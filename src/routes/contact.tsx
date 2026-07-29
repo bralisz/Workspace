@@ -71,7 +71,7 @@ function ContactPage() {
   const { locale } = useI18n();
   const content = useContent();
   const [state, setState] = useState<FormState>("idle");
-  const [subject, setSubject] = useState<string>("commercial");
+  const [subject, setSubject] = useState<string>("");
   const formDrag = useDragControls();
   const resumeQuery = useQuery({
     queryKey: ["public", "resume"],
