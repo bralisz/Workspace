@@ -208,11 +208,11 @@ export const en: SiteContent = {
       subject: "Subject",
       subjectPlaceholder: "Select a subject",
       subjectOptions: {
+        hire: "Hire me",
         commercial: "Commercial",
+        website: "Website",
         collab: "Collaboration",
         contractual: "Contractual",
-        website: "Website",
-        hire: "Hire me",
         other: "Other",
       },
       message: "Message",
