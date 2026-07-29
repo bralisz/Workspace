@@ -34,7 +34,7 @@ function SitesPage() {
     <PageShell>
       <div className="px-4 md:px-10 py-16 md:py-24 min-h-[80vh]">
         <h1 className="text-2xl md:text-3xl font-medium tracking-tight text-white mb-8">
-          {t("nav.sites")}
+          {t("sites.title")}
         </h1>
 
         {isLoading ? (
@@ -46,8 +46,9 @@ function SitesPage() {
         ) : sites.length === 0 ? (
           <div className="rounded-2xl border border-white/10 bg-white/[0.03] px-6 py-16 text-center">
             <Globe className="mx-auto mb-3 h-6 w-6 text-white/40" />
-            <p className="text-sm text-white/60">Nenhum site publicado ainda.</p>
+            <p className="text-sm text-white/60">{t("sites.empty")}</p>
           </div>
+
         ) : (
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 sm:gap-5">
             {sites.map((s) => (
