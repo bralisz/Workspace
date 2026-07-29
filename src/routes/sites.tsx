@@ -63,70 +63,42 @@ function SitesPage() {
 function SiteCard({
   name,
   url,
-  icon,
   cover,
 }: {
   name: string;
   url: string;
-  icon: string | null;
   cover: string | null;
 }) {
   return (
-    <article className="group site-card flex h-full flex-col rounded-2xl border border-white/10 bg-white/[0.04] p-3 transition-all duration-300 hover:-translate-y-1 hover:border-white/25 hover:bg-white/[0.06] hover:shadow-[0_18px_40px_-18px_rgba(150,120,255,0.35)]">
-      <header className="mb-3 flex items-center gap-3 min-w-0">
-        <div className="grid h-12 w-12 shrink-0 place-items-center rounded-full overflow-hidden border border-white/10 bg-white/[0.05]">
-          {icon ? (
-            <img
-              {...respIcon(icon, 48)}
-              sizes="48px"
-              alt=""
-              loading="lazy"
-              decoding="async"
-              className="h-full w-full object-cover"
-            />
-          ) : (
-            <Globe className="h-5 w-5 text-white/50" />
-          )}
+    <a
+      href={url}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={`Abrir ${name} em nova aba`}
+      className="group site-card relative block overflow-hidden rounded-2xl border border-white/10 bg-white/[0.04] transition-all duration-300 hover:-translate-y-1 hover:border-white/25 hover:bg-white/[0.06] hover:shadow-[0_18px_40px_-18px_rgba(150,120,255,0.35)]"
+      style={{ aspectRatio: "3 / 4" }}
+    >
+      {cover ? (
+        <img
+          {...respImg(cover)}
+          sizes="(max-width: 640px) 45vw, (max-width: 1024px) 30vw, 20vw"
+          alt={name}
+          loading="lazy"
+          decoding="async"
+          className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+        />
+      ) : (
+        <div className="absolute inset-0 grid place-items-center bg-gradient-to-br from-white/5 to-white/[0.02]">
+          <span className="text-xs text-white/40">{name}</span>
         </div>
-        <h2 className="truncate text-sm font-medium text-white/90">{name}</h2>
-      </header>
-
-      <a
-        href={url}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label={`Abrir ${name} em nova aba`}
-        className="relative block flex-1 overflow-hidden rounded-xl border border-white/10 bg-black/40"
-        style={{ aspectRatio: "3 / 4" }}
-      >
-        {cover ? (
-          <img
-            {...respImg(cover)}
-            sizes="(max-width: 640px) 45vw, (max-width: 1024px) 30vw, 20vw"
-            alt={name}
-            loading="lazy"
-            decoding="async"
-            className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
-          />
-        ) : (
-          <div className="absolute inset-0 grid place-items-center bg-gradient-to-br from-white/5 to-white/[0.02]">
-            <span className="text-xs text-white/40">{name}</span>
-          </div>
-        )}
-        <div className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100 bg-gradient-to-t from-black/60 via-black/10 to-transparent" />
-      </a>
-    </article>
+      )}
+      <div className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100 bg-gradient-to-t from-black/60 via-black/10 to-transparent" />
+    </a>
   );
 }
 
 function SiteCardSkeleton() {
   return (
-    <div className="flex h-full flex-col rounded-2xl border border-white/10 bg-white/[0.04] p-3">
-      <div className="mb-3 flex items-center gap-3">
-        <Skeleton className="h-12 w-12 rounded-full" />
-        <Skeleton className="h-3 w-24" />
-      </div>
-      <Skeleton className="w-full rounded-xl" style={{ aspectRatio: "3 / 4" }} />
-    </div>
+    <Skeleton className="w-full rounded-2xl" style={{ aspectRatio: "3 / 4" }} />
   );
 }
