@@ -133,6 +133,11 @@ export interface Projects {
   };
 }
 
+export interface Sites {
+  title: string;
+  empty: string;
+}
+
 export interface Profile {
   section: string;
   title: string;
@@ -146,6 +151,7 @@ export interface Profile {
   itemOne: string;
   itemMany: string;
 }
+
 
 export interface Sidebar {
   tagline: string;
@@ -194,8 +200,10 @@ export interface SiteContent {
   hero: Hero;
   home: Home;
   projects: Projects;
+  sites: Sites;
   profile: Profile;
   contact: Contact;
   footer: Footer;
   globals: Globals;
 }
+
