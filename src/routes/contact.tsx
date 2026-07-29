@@ -90,11 +90,11 @@ function ContactPage() {
 
 
   const subjects = [
+    { value: "hire", label: t("contact.form.subject.hire") },
     { value: "commercial", label: t("contact.form.subject.commercial") },
+    { value: "website", label: t("contact.form.subject.website") },
     { value: "collab", label: t("contact.form.subject.collab") },
     { value: "contractual", label: t("contact.form.subject.contractual") },
-    { value: "website", label: t("contact.form.subject.website") },
-    { value: "hire", label: t("contact.form.subject.hire") },
     { value: "other", label: t("contact.form.subject.other") },
   ];
 
