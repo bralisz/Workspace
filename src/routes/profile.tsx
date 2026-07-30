@@ -1,7 +1,7 @@
 import { respImg, respIcon } from "@/lib/img";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { motion } from "framer-motion";
-import { Users } from "lucide-react";
+import { Users, ExternalLink } from "lucide-react";
 import { PageShell } from "@/components/site/PageShell";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useT } from "@/lib/i18n";
