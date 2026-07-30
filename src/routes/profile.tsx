@@ -60,106 +60,201 @@ function ProfilePage() {
 
   return (
     <PageShell>
-      <div className="relative min-h-screen overflow-hidden">
-        {/* Wallpaper */}
-        <div
-          className="absolute inset-0 bg-cover bg-center"
-          style={{ backgroundImage: `url("${wallpaper}")` }}
-          aria-hidden
-        />
-        <div className="absolute inset-0 bg-black/25" aria-hidden />
+      {/* Wallpaper: cobre o site inteiro (viewport completo) */}
+      <div
+        className="fixed inset-0 z-0 bg-cover bg-center"
+        style={{ backgroundImage: `url("${wallpaper}")` }}
+        aria-hidden
+      />
+      <div className="fixed inset-0 z-0 bg-black/30" aria-hidden />
 
-        {/* Desktop */}
-        <div className="relative z-10 min-h-screen px-6 md:px-12 pt-24 pb-40">
-          <h1 className="text-2xl md:text-3xl font-medium tracking-tight text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)] mb-10">
-            {t("profile.title")}
-          </h1>
+      <div className="relative z-10 min-h-screen px-6 md:px-12 pt-24 pb-40">
+        <h1 className="text-2xl md:text-3xl font-medium tracking-tight text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)] mb-8">
+          {t("profile.title")}
+        </h1>
 
-          <div className="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-7 xl:grid-cols-9 gap-x-4 gap-y-8 max-w-5xl">
-            {isLoading &&
-              Array.from({ length: 6 }).map((_, i) => <DesktopIconSkeleton key={`sk-${i}`} />)}
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5 max-w-6xl">
+          {isLoading &&
+            Array.from({ length: 3 }).map((_, i) => <SocialWindowSkeleton key={`sk-${i}`} />)}
 
-            {!isLoading && items.length === 0 && (
-              <div className="col-span-full text-white/80 text-sm font-mono drop-shadow">
-                {t("profile.empty.prefix")} <span>{t("profile.empty.path")}</span>.
-              </div>
-            )}
+          {!isLoading && items.length === 0 && (
+            <div className="col-span-full text-white/80 text-sm font-mono drop-shadow">
+              {t("profile.empty.prefix")} <span>{t("profile.empty.path")}</span>.
+            </div>
+          )}
 
-            {items.map((s, i) => (
-              <DesktopIcon key={s.id} social={s} index={i} />
-            ))}
-          </div>
+          {items.map((s, i) => (
+            <SocialWindow key={s.id} social={s} index={i} visitLabel={t("profile.visit")} />
+          ))}
         </div>
-
-        {/* Dock */}
-        <Dock discordUrl={discord?.external_url} />
       </div>
+
+      {/* Dock */}
+      <Dock discordUrl={discord?.external_url} />
     </PageShell>
   );
 }
 
-function DesktopIcon({ social, index }: { social: PublicSocial; index: number }) {
+function hexToRgb(hex: string): string {
+  const h = hex.replace("#", "");
+  const n = h.length === 3 ? h.split("").map((c) => c + c).join("") : h;
+  const r = parseInt(n.slice(0, 2), 16) || 0;
+  const g = parseInt(n.slice(2, 4), 16) || 0;
+  const b = parseInt(n.slice(4, 6), 16) || 0;
+  return `${r}, ${g}, ${b}`;
+}
+
+function SocialWindow({
+  social,
+  index,
+  visitLabel,
+}: {
+  social: PublicSocial;
+  index: number;
+  visitLabel: string;
+}) {
   const color = social.color || "#6EA8FF";
-  const label = social.username?.trim() || social.platform;
+  const rgb = hexToRgb(color);
+  const label = social.button_label?.trim() || visitLabel;
 
   return (
-    <motion.a
-      href={social.external_url}
-      target="_blank"
-      rel="noreferrer"
-      initial={{ opacity: 0, y: 10 }}
+    <motion.div
+      initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: 0.05 + index * 0.04, duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-      whileHover={{ y: -3 }}
-      whileTap={{ scale: 0.96 }}
-      className="group flex flex-col items-center gap-2 text-center"
+      transition={{ delay: 0.08 + index * 0.05, duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+      whileHover={{ y: -4, scale: 1.01 }}
+      className="group relative rounded-md overflow-hidden bg-black/45 backdrop-blur-xl"
+      style={{
+        boxShadow: `inset 0 1px 0 rgba(255,255,255,0.08), 0 20px 60px rgba(0,0,0,0.55), 0 0 0 1px rgba(${rgb}, 0.16)`,
+      }}
     >
       <div
-        className="w-14 h-14 md:w-16 md:h-16 rounded-[14px] overflow-hidden bg-black/40 backdrop-blur-md ring-1 ring-white/25 shadow-[0_10px_24px_-8px_rgba(0,0,0,0.8)] transition-shadow group-hover:shadow-[0_14px_30px_-8px_rgba(0,0,0,0.9)]"
-        style={{ boxShadow: `0 10px 24px -10px rgba(0,0,0,0.85), inset 0 0 0 1px ${color}33` }}
+        className="h-6 flex items-center justify-between px-2 select-none"
+        style={{
+          background: `linear-gradient(180deg, ${color} 0%, rgba(${rgb},0.6) 45%, rgba(${rgb},0.45) 55%, ${color} 100%)`,
+          borderBottom: "1px solid rgba(0,0,0,0.4)",
+          boxShadow: "inset 0 1px 0 rgba(255,255,255,0.3)",
+          color: "#fff",
+          textShadow: "0 1px 0 rgba(0,0,0,0.4)",
+        }}
       >
-        {social.icon_url ? (
+        <div className="flex items-center gap-1.5 text-[10px] font-medium truncate">
+          <div className="w-2.5 h-2.5 rounded-sm bg-white/30 border border-white/50 shrink-0" />
+          <h2 className="truncate m-0 text-[10px] font-medium">{social.platform.toLowerCase()}.window</h2>
+        </div>
+        <div className="flex gap-1 shrink-0">
+          <span className="win-btn">_</span>
+          <span className="win-btn">□</span>
+          <span className="win-btn win-btn-close">×</span>
+        </div>
+      </div>
+
+      <div
+        className="h-24 relative overflow-hidden"
+        style={{ background: `linear-gradient(135deg, ${color}, rgba(${rgb},0.4))` }}
+      >
+        {social.banner_url && (
           <img
-            {...respIcon(social.icon_url, 128)}
+            {...respImg(social.banner_url, "(max-width: 768px) 100vw, 420px")}
             alt=""
             loading="lazy"
             decoding="async"
-            className="w-full h-full object-cover"
+            className="absolute inset-0 w-full h-full object-cover"
           />
-        ) : (
-          <div className="w-full h-full flex items-center justify-center" style={{ background: `${color}33` }}>
-            <Users className="w-6 h-6" style={{ color }} />
-          </div>
         )}
+        <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent" />
+        <div
+          className="absolute top-2 left-2 mono-caption text-[9px] text-white/85 px-1.5 py-0.5 rounded"
+          style={{ background: "rgba(0,0,0,0.45)", border: `1px solid rgba(${rgb},0.4)` }}
+        >
+          {social.platform}
+        </div>
       </div>
-      <span className="max-w-[86px] truncate text-[11px] leading-tight text-white px-1.5 py-0.5 rounded bg-black/35 backdrop-blur-sm">
-        {label}
-      </span>
-    </motion.a>
+
+      <div className="px-4 flex gap-3 -mt-8 relative">
+        <div
+          className="w-14 h-14 rounded-md shrink-0 overflow-hidden bg-neutral-900"
+          style={{ border: "2px solid #0a0a0a", boxShadow: `0 6px 14px rgba(0,0,0,0.55), 0 0 0 1px ${color}` }}
+        >
+          {social.icon_url ? (
+            <img
+              {...respIcon(social.icon_url, 56)}
+              alt=""
+              loading="lazy"
+              decoding="async"
+              className="w-full h-full object-cover"
+            />
+          ) : (
+            <div className="w-full h-full flex items-center justify-center" style={{ background: `${color}33` }}>
+              <Users className="w-5 h-5" style={{ color }} />
+            </div>
+          )}
+        </div>
+        <div className="pt-8 min-w-0">
+          {social.username && <div className="font-medium text-sm truncate">{social.username}</div>}
+        </div>
+      </div>
+
+      {social.bio && <p className="px-4 pt-3 text-xs text-white/70 leading-relaxed">{social.bio}</p>}
+
+      <div className="p-4">
+        <a
+          href={social.external_url}
+          target="_blank"
+          rel="noreferrer"
+          className="btn-premium btn-no-neon w-full flex items-center justify-center gap-1.5 py-2.5 rounded text-[10px] tracking-wider uppercase font-medium"
+          style={{
+            background: `linear-gradient(180deg, rgba(${rgb},0.28), rgba(${rgb},0.10))`,
+            color: "#fff",
+            border: `1px solid rgba(${rgb},0.55)`,
+            boxShadow: `inset 0 1px 0 rgba(255,255,255,0.14), 0 8px 18px -8px rgba(${rgb},0.55)`,
+          }}
+        >
+          <span className="inline-flex items-center gap-1.5">
+            {label} <ExternalLink size={10} />
+          </span>
+        </a>
+      </div>
+    </motion.div>
   );
 }
 
-function DesktopIconSkeleton() {
+function SocialWindowSkeleton() {
   return (
-    <div className="flex flex-col items-center gap-2">
-      <Skeleton className="w-14 h-14 md:w-16 md:h-16 rounded-[14px] bg-white/10" />
-      <Skeleton className="h-3 w-14 bg-white/10" />
+    <div className="relative rounded-md overflow-hidden bg-black/45 backdrop-blur-xl ring-1 ring-white/10">
+      <div className="h-6 bg-white/10 border-b border-white/10" />
+      <Skeleton className="h-24 rounded-none bg-white/10" />
+      <div className="px-4 flex gap-3 -mt-8 relative">
+        <Skeleton className="w-14 h-14 rounded-md border-2 border-neutral-950 shrink-0 bg-white/10" />
+        <div className="pt-8 min-w-0 flex-1">
+          <Skeleton className="h-3 w-24 bg-white/10" />
+        </div>
+      </div>
+      <div className="px-4 pt-3 space-y-2">
+        <Skeleton className="h-2.5 w-full bg-white/10" />
+        <Skeleton className="h-2.5 w-3/4 bg-white/10" />
+      </div>
+      <div className="p-4">
+        <Skeleton className="h-7 w-full bg-white/10" />
+      </div>
     </div>
   );
 }
 
 function Dock({ discordUrl }: { discordUrl?: string }) {
   return (
-    <div className="pointer-events-none absolute inset-x-0 bottom-5 z-20 flex justify-center px-4">
-      <div className="pointer-events-auto flex items-end gap-2 rounded-2xl border border-white/20 bg-white/10 px-3 py-2 backdrop-blur-2xl shadow-[0_18px_40px_-12px_rgba(0,0,0,0.8)]">
+    <div className="pointer-events-none fixed inset-x-0 bottom-4 z-30 flex justify-center px-4 lg:pr-[200px]">
+      <div className="pointer-events-auto flex items-end gap-3 rounded-2xl border border-white/25 bg-white/15 px-3 py-2 backdrop-blur-2xl shadow-[0_18px_40px_-12px_rgba(0,0,0,0.7)]">
         <DockItem to="/" label="Home" src={dockSparkle.url} />
         <DockItem to="/projects" label="Projects" src={dockFolder.url} />
         <DockItem to="/sites" label="Sites" src={dockFolder.url} />
+        <span className="mx-1 h-10 w-px self-center bg-white/30" aria-hidden />
         <DockItem href={discordUrl ?? "https://discord.com"} label="Discord" src={dockDiscord.url} />
       </div>
     </div>
   );
 }
+
 
 function DockItem({
   to,
