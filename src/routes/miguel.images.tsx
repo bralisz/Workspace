@@ -58,10 +58,13 @@ function ImagesAdminPage() {
         </button>
       }
     >
+      <WallpaperCard />
+
       {isLoading ? (
         <div className="text-sm text-neutral-500">Carregando...</div>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+
           {SECTION_IMAGE_SLOTS.map((slot) => {
             const value = (form[slot.key] as string | null | undefined) ?? "";
             return (
