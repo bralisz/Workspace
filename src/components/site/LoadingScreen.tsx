@@ -68,6 +68,9 @@ export function LoadingScreen() {
           alt=""
           width={120}
           height={120}
+          loading="eager"
+          decoding="sync"
+          fetchPriority="high"
           className="relative"
           style={{ imageRendering: "pixelated" }}
         />
