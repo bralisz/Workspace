@@ -13,7 +13,7 @@ export const pt: SiteContent = {
         "Site pessoal do Miguel — projetos criativos, música, jogos e vida cotidiana. Um sistema operacional reconstruído a partir do ano 2000.",
       ogTitle: "Miguel — Arquivo pessoal",
       ogDescription:
-        "Arquivo pessoal, projetos criativos, música, jogos e vida diária.",
+        "Site pessoal do Miguel — projetos criativos, música, jogos e vida cotidiana. Um sistema operacional reconstruído a partir do ano 2000.",
     },
     projects: {
       title: "Projetos — Miguel",
@@ -28,14 +28,17 @@ export const pt: SiteContent = {
       description:
         "Perfis do Miguel pela internet — cada rede social apresentada como uma janela independente com estética Glass Premium.",
       ogTitle: "Perfil — Miguel",
-      ogDescription: "Perfis pela internet.",
+      ogDescription:
+        "Perfis do Miguel pela internet — cada rede social apresentada como uma janela independente com estética Glass Premium.",
     },
     contact: {
       title: "Contato — Miguel",
       description: "Fale comigo — envie uma mensagem ou baixe o currículo.",
       ogTitle: "Contato — Miguel",
-      ogDescription: "Envie uma mensagem.",
+      ogDescription:
+        "Fale comigo — envie uma mensagem sobre trabalho ou colaboração, ou baixe o currículo do Miguel.",
     },
+
   },
 
   nav: {
