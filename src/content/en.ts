@@ -11,7 +11,7 @@ export const en: SiteContent = {
         "Miguel's personal site — creative projects, music, games and daily life. An operating system rebuilt from the year 2000.",
       ogTitle: "Miguel — Personal archive",
       ogDescription:
-        "Personal archive, creative projects, music, games and daily life.",
+        "Miguel's personal site — creative projects, music, games and daily life. An operating system rebuilt from the year 2000.",
     },
     projects: {
       title: "Projects — Miguel",
@@ -26,15 +26,18 @@ export const en: SiteContent = {
       description:
         "Miguel's profiles across the internet — each social network presented as an independent window with Glass Premium aesthetics.",
       ogTitle: "Profile — Miguel",
-      ogDescription: "Profiles across the internet.",
+      ogDescription:
+        "Miguel's profiles across the internet — each social network presented as an independent window with Glass Premium aesthetics.",
     },
     contact: {
       title: "Contact — Miguel",
       description: "Say hello — send a message or download the resume.",
       ogTitle: "Contact — Miguel",
-      ogDescription: "Send a message.",
+      ogDescription:
+        "Say hello — send a message about work or collaboration, or download Miguel's resume.",
     },
   },
+
 
   nav: {
     home: "HOME",
