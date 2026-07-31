@@ -10,7 +10,7 @@ export function LoadingScreen() {
 
   useEffect(() => {
     if (typeof window === "undefined") return;
-    const minShow = 900;
+    const minShow = 5000;
     const start = performance.now();
 
     const finish = () => {
@@ -27,7 +27,7 @@ export function LoadingScreen() {
     } else {
       window.addEventListener("load", finish, { once: true });
       // Safety net in case `load` never fires
-      const safety = window.setTimeout(finish, 4000);
+      const safety = window.setTimeout(finish, 7000);
       return () => {
         window.removeEventListener("load", finish);
         window.clearTimeout(safety);
