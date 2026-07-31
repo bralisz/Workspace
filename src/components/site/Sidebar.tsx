@@ -132,7 +132,7 @@ export function Sidebar() {
         className="mobile-dock lg:hidden fixed z-50 left-1/2 -translate-x-1/2 bottom-4 flex items-center gap-1 px-2 py-2 rounded-full"
         aria-label="Navegação"
       >
-        {nav.map(({ to, icon: Icon, labelKey }) => {
+        {[nav[1], nav[2], nav[0], nav[3], nav[4]].map(({ to, icon: Icon, labelKey }) => {
           const active = pathname === to;
           return (
             <Link
