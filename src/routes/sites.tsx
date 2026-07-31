@@ -45,7 +45,7 @@ function SitesPage() {
           </div>
         ) : sites.length === 0 ? (
           <div className="rounded-2xl border border-white/10 bg-white/[0.03] px-6 py-16 text-center">
-            <Globe className="mx-auto mb-3 h-6 w-6 text-white/40" />
+            <Globe className="mx-auto mb-3 h-6 w-6 text-white/60" />
             <p className="text-sm text-white/60">{t("sites.empty")}</p>
           </div>
 
@@ -90,7 +90,7 @@ function SiteCard({
         />
       ) : (
         <div className="absolute inset-0 grid place-items-center bg-gradient-to-br from-white/5 to-white/[0.02]">
-          <span className="text-xs text-white/40">{name}</span>
+          <span className="text-xs text-white/60">{name}</span>
         </div>
       )}
       <div className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100 bg-gradient-to-t from-black/60 via-black/10 to-transparent" />
