@@ -144,7 +144,7 @@ export function Sidebar() {
             </Link>
           );
         })}
-      </motion.nav>
+      </nav>
     </>
   );
 }
