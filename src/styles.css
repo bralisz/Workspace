@@ -762,5 +762,20 @@ html.is-scrolling *::-webkit-scrollbar-thumb {
   animation: mobile-dock-in 520ms cubic-bezier(0.16, 1, 0.3, 1) 150ms both;
 }
 @media (prefers-reduced-motion: reduce) {
-  .mobile-dock-enter { animation: none; }
+  /* Dock: no entrance motion, no movement — keep the glass/neon look intact */
+  .mobile-dock-enter {
+    animation: none;
+    opacity: 1;
+    transform: translate3d(-50%, 0, 0);
+  }
+  .mobile-dock {
+    will-change: auto;
+  }
+  .mobile-dock-btn {
+    transition: color .15s ease, background-color .15s ease;
+  }
+  .mobile-dock-btn:active,
+  .mobile-dock-btn:hover {
+    transform: none;
+  }
 }
