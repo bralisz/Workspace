@@ -124,14 +124,12 @@ export function Sidebar() {
         )}
       </AnimatePresence>
 
-      {/* Mobile floating glass dock */}
-      <motion.nav
-        initial={{ y: 80, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ type: "spring", damping: 22, stiffness: 220, delay: 0.2 }}
-        className="mobile-dock lg:hidden fixed z-50 left-1/2 -translate-x-1/2 bottom-4 flex items-center gap-1 px-2 py-2 rounded-full"
+      {/* Mobile floating glass dock (CSS-only animation = no JS on scroll) */}
+      <nav
+        className="mobile-dock mobile-dock-enter lg:hidden fixed z-50 left-1/2 bottom-4 flex items-center gap-1 px-2 py-2 rounded-full"
         aria-label="Navegação"
       >
+
         {[nav[1], nav[2], nav[0], nav[3], nav[4]].map(({ to, icon: Icon, labelKey }) => {
           const active = pathname === to;
           return (
@@ -146,7 +144,7 @@ export function Sidebar() {
             </Link>
           );
         })}
-      </motion.nav>
+      </nav>
     </>
   );
 }
