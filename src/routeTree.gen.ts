@@ -31,6 +31,7 @@ import { Route as MiguelCategoriesRouteImport } from './routes/miguel.categories
 import { Route as ApiPublicSettingsRouteImport } from './routes/api/public/settings'
 import { Route as ApiPublicContactRouteImport } from './routes/api/public/contact'
 import { Route as ApiPublicAdminRouteImport } from './routes/api/public/admin'
+import { Route as LovableEmailQueueProcessRouteImport } from './routes/lovable/email/queue/process'
 
 const SitesRoute = SitesRouteImport.update({
   id: '/sites',
@@ -142,6 +143,12 @@ const ApiPublicAdminRoute = ApiPublicAdminRouteImport.update({
   path: '/api/public/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LovableEmailQueueProcessRoute =
+  LovableEmailQueueProcessRouteImport.update({
+    id: '/lovable/email/queue/process',
+    path: '/lovable/email/queue/process',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -166,6 +173,7 @@ export interface FileRoutesByFullPath {
   '/api/public/admin': typeof ApiPublicAdminRoute
   '/api/public/contact': typeof ApiPublicContactRoute
   '/api/public/settings': typeof ApiPublicSettingsRoute
+  '/lovable/email/queue/process': typeof LovableEmailQueueProcessRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -189,6 +197,7 @@ export interface FileRoutesByTo {
   '/api/public/admin': typeof ApiPublicAdminRoute
   '/api/public/contact': typeof ApiPublicContactRoute
   '/api/public/settings': typeof ApiPublicSettingsRoute
+  '/lovable/email/queue/process': typeof LovableEmailQueueProcessRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -214,6 +223,7 @@ export interface FileRoutesById {
   '/api/public/admin': typeof ApiPublicAdminRoute
   '/api/public/contact': typeof ApiPublicContactRoute
   '/api/public/settings': typeof ApiPublicSettingsRoute
+  '/lovable/email/queue/process': typeof LovableEmailQueueProcessRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -240,6 +250,7 @@ export interface FileRouteTypes {
     | '/api/public/admin'
     | '/api/public/contact'
     | '/api/public/settings'
+    | '/lovable/email/queue/process'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -263,6 +274,7 @@ export interface FileRouteTypes {
     | '/api/public/admin'
     | '/api/public/contact'
     | '/api/public/settings'
+    | '/lovable/email/queue/process'
   id:
     | '__root__'
     | '/'
@@ -287,6 +299,7 @@ export interface FileRouteTypes {
     | '/api/public/admin'
     | '/api/public/contact'
     | '/api/public/settings'
+    | '/lovable/email/queue/process'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -300,6 +313,7 @@ export interface RootRouteChildren {
   ApiPublicAdminRoute: typeof ApiPublicAdminRoute
   ApiPublicContactRoute: typeof ApiPublicContactRoute
   ApiPublicSettingsRoute: typeof ApiPublicSettingsRoute
+  LovableEmailQueueProcessRoute: typeof LovableEmailQueueProcessRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -458,6 +472,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicAdminRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/lovable/email/queue/process': {
+      id: '/lovable/email/queue/process'
+      path: '/lovable/email/queue/process'
+      fullPath: '/lovable/email/queue/process'
+      preLoaderRoute: typeof LovableEmailQueueProcessRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -505,6 +526,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicAdminRoute: ApiPublicAdminRoute,
   ApiPublicContactRoute: ApiPublicContactRoute,
   ApiPublicSettingsRoute: ApiPublicSettingsRoute,
+  LovableEmailQueueProcessRoute: LovableEmailQueueProcessRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
